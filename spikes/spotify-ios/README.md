@@ -1,14 +1,16 @@
 # Spike de Spotify (D-020) — prototipo para iPhone físico
 
-Prototipo SwiftUI mínimo para responder las preguntas del spike (`product/transversal/spike-spotify.md` §5). **No se ha compilado** (el entorno donde se escribió no tiene el SDK de Spotify ni tu cuenta): puede necesitar ajustes menores. No es código de producción.
+Prototipo SwiftUI mínimo para responder las preguntas del spike (`product/transversal/spike-spotify.md` §5). Pasa la comprobación de tipos pero **no se ha ejecutado** (necesita tu cuenta y un iPhone): puede necesitar ajustes menores. No es código de producción.
 
-## Preparación (15 min)
-1. **Spotify Developer Dashboard** (cuenta con Premium): crea una app, copia el *Client ID*, añade el Redirect URI `mood-spike://spotify-callback`, marca **iOS** y pon el Bundle ID de tu proyecto (p. ej. `com.jnillo.moodspike`) y añade tu usuario en *User Management*.
-2. **Xcode:** File → New → Project → iOS App (SwiftUI), iOS 17, Bundle ID anterior. Arrastra la carpeta `Sources/` al proyecto (sin copiar el `@main` por defecto: borra el `...App.swift` generado).
-3. **SDK:** File → Add Package Dependencies → `https://github.com/spotify/ios-sdk` (rama `master` o la última versión).
-4. **Info.plist:** `LSApplicationQueriesSchemes` = `["spotify"]` y `CFBundleURLTypes` con esquema `mood-spike`. En *Build Settings* añade `-ObjC` a *Other Linker Flags*.
-5. Edita `Sources/Config.swift` con tu Client ID y URIs de una playlist propia, otra ajena, un álbum y una pista.
-6. Instala Spotify en el iPhone, inicia sesión con la cuenta **Premium** y ejecuta la app en el **dispositivo físico** (no en el simulador).
+## Preparación
+**Ya hecho por el generador del proyecto** (pasos de Xcode): proyecto `MoodSpike.xcodeproj` creado con XcodeGen (`project.yml`), iOS 17, Bundle ID `com.jnillo.moodspike`, SDK de Spotify añadido como paquete (`spotify/ios-sdk`, rama `master`), `-ObjC` en el enlazador, `LSApplicationQueriesSchemes = [spotify]` y el esquema URL `mood-spike`. Se comprobó que **el código pasa la comprobación de tipos contra el SDK de iOS y el SDK de Spotify** (`swiftc -typecheck`). No se ha podido ejecutar ni compilar completo porque en este Mac no está instalada la plataforma iOS 26.5 de Xcode.
+
+**Te toca a ti (10 min):**
+1. **Spotify Developer Dashboard** (cuenta con Premium): crea una app, copia el *Client ID*, añade el Redirect URI `mood-spike://spotify-callback`, marca **iOS** con el Bundle ID `com.jnillo.moodspike` y añade tu usuario en *User Management*.
+2. Abre `MoodSpike.xcodeproj` en Xcode. Si falta la plataforma: *Xcode → Settings → Components → iOS 26.5*. En *Signing & Capabilities* elige tu equipo (Apple ID personal sirve).
+3. Edita `Sources/Config.swift` con tu Client ID y los URIs de una playlist propia, una ajena, un álbum y una pista.
+4. Instala Spotify en el iPhone, inicia sesión con la cuenta **Premium**, conecta el iPhone y ejecuta la app en el **dispositivo físico** (no en el simulador).
+Si cambias `project.yml`, regenera con `xcodegen generate`.
 
 ## Pruebas (marca OK/KO y copia el registro)
 | # | Prueba | Cómo |
