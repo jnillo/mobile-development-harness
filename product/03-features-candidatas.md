@@ -10,7 +10,7 @@
 | F01 | Registro e inicio de sesión | M | Sign in with Apple obligatorio si se ofrecen otros logins sociales. |
 | F02 | Perfil básico (nombre visible, avatar, bio corta) | M | |
 | F03 | Conectar cuenta de Spotify (OAuth) | M | Necesaria para oír y para crear la parte musical. |
-| F07 | Conectar cuenta de YouTube (opcional) | S | D-011. Solo para elegir vídeos de mi cuenta; pegar un enlace no la requiere. |
+| F07 | Conectar cuenta de YouTube (opcional) | S → **aplazada fuera de v1 (D-032)** | D-011. Solo para elegir vídeos de mi cuenta; pegar un enlace no la requiere. |
 | F04 | Onboarding y solicitud de permisos (ubicación, notificaciones) | M | Con explicación clara del uso de la ubicación. |
 | F05 | Ajustes y borrado de cuenta | M | Borrado in-app exigido por App Store. |
 

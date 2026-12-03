@@ -171,3 +171,9 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Descartadas:** A (combinables con salvaguardas, riesgo residual por III.5); C (quitar el vídeo de v1).
 - **Pendiente:** confirmación escrita de Spotify (5 preguntas), revisión por abogado antes de lanzar públicamente; plan de segundo proveedor y modelo de negocio.
 - **Documento:** `transversal/revision-legal-spotify.md`.
+
+## D-032 · 2026-12-03 · Verificación de YouTube (F14, F07)
+- **Decisión (por defecto, revisable):** **F07 (cuenta de YouTube) se aplaza fuera de v1**; F14 solo por **enlace**, validado en el servidor con `videos.list`; reproductor oficial en `WKWebView` con `Referer` por Bundle ID, sin superposiciones, sin autoplay, pausa en segundo plano; metadatos de vídeo con caducidad ≤ 30 días; se rechazan vídeos "para niños".
+- **Motivo:** las cuotas no son problema (10 000/día), pero F07 exige verificación de Google, política de privacidad enlazada a Google y borrado en 7/30 días, para poco beneficio; oEmbed no se pudo verificar.
+- **Pendiente:** pruebas en dispositivo (Referer/Error 153, embebido y segundo plano), confirmar si `youtube.readonly` es sensible o restringido, política de privacidad.
+- **Documento:** `transversal/revision-youtube.md`.

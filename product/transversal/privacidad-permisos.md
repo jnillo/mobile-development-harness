@@ -35,6 +35,9 @@ Modo fantasma (F40), bloqueo (F42), despublicar mood, desconectar Spotify, borra
 - **RGPD:** consentimiento explícito para términos y privacidad; derechos de acceso, rectificación y supresión; encargados de tratamiento (alojamiento, moderación, Spotify) con contrato; datos en la UE.
 - **Spotify y YouTube:** cumplir sus términos de desarrollador (no almacenar contenido, mostrar atribución, límites de uso); revisión legal pendiente (R3).
 
+## 4b. YouTube (D-032)
+La incrustación del reproductor puede enviar datos a YouTube/Google: se informa en la política de privacidad, con enlace a la política de Google. Los metadatos de vídeo se guardan ≤ 30 días. F07 (cuenta de YouTube) queda fuera de v1.
+
 ## 5. Textos requeridos
 Política de privacidad, Términos de uso, textos de uso de permisos (`Info.plist`), pantallas explicativas de ubicación y notificaciones, aviso de modo fantasma, aviso de contenido en revisión.
 

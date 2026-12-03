@@ -23,13 +23,15 @@ Permitir añadir a un mood **un vídeo de YouTube** mediante su enlace, que los 
 - **RF-00 (D-031):** un mood no puede tener a la vez **vídeo y música**; añadir un vídeo a un mood con música (o al revés) pide confirmar la sustitución. Motivo: Policy III.5, III.6 y III.7 de Spotify (`transversal/revision-legal-spotify.md`). Se puede relajar si Spotify lo confirma por escrito.
 - **RF-01:** El editor (F10) incluye "Añadir vídeo": campo para pegar enlace (`youtube.com/watch`, `youtu.be`, `shorts`).
 - **RF-02:** Se extrae el identificador del vídeo y se valida con la API pública de incrustación/oEmbed: debe existir, ser público o no listado e **incrustable**. Si no, se muestra el motivo.
-- **RF-03:** Se guarda solo el identificador, título, canal y miniatura (no el vídeo).
+- **RF-03:** Se guarda solo el identificador, título, canal y miniatura (no el vídeo), con **caducidad ≤ 30 días** y refresco (políticas de YouTube, D-032).
+- **RF-03b (D-032):** La validación la hace el **servidor con `videos.list`** (1 unidad de cuota): existe, es público o no listado, `embeddable` y **no** `madeForKids`. oEmbed no se usa (no verificado).
 - **RF-04:** Una vez añadido se muestra miniatura y título con opción de quitar o reemplazar.
 - **RF-05:** El detalle del mood (F22) y la conexión (F30) muestran el vídeo incrustado con reproductor oficial de YouTube (WebView/IFrame Player); reproducción solo por acción del usuario, sin autoplay con sonido.
 - **RF-06:** Si el vídeo deja de estar disponible (borrado, privado, región), se muestra un aviso "Vídeo no disponible" sin romper el mood.
 - **RF-07:** Cambiar el vídeo en un mood publicado se propaga a los conectados en < 2 s (F34).
 - **RF-08:** Los vídeos se moderan por reporte (F42/F43); el título y canal del vídeo pasan por el filtro de texto. Un vídeo marcado por YouTube como restringido por edad no se admite.
-- **RF-09:** **F07 (opcional):** "Conectar YouTube" por OAuth (Google) con el permiso de solo lectura mínimo; permite elegir de "mis vídeos" y "vídeos que me gustan". Desconectable desde Ajustes; sin la cuenta, todo lo demás funciona.
+- **RF-09:** **F07 (aplazada fuera de v1, D-032; ver `transversal/revision-youtube.md`):** "Conectar YouTube" por OAuth (Google) con el permiso de solo lectura mínimo; permite elegir de "mis vídeos" y "vídeos que me gustan". Desconectable desde Ajustes; sin la cuenta, todo lo demás funciona.
+- **RF-11 (reproductor, D-032):** mínimo 200×200 px (recomendado 16:9); **sin superposiciones** sobre el reproductor ni sus controles; sin alterar el reproductor; `WKWebView` con `Referer` = `https://<bundle id>`; sin autoplay; **se pausa al pasar a segundo plano**; atribución de YouTube.
 - **RF-10:** La app respeta los términos del reproductor incrustado de YouTube (sin ocultar controles ni atribución, sin descarga ni reproducción en segundo plano forzada).
 
 ## 6. Casos límite
@@ -56,5 +58,5 @@ Solo se guarda el identificador y metadatos públicos. Con F07 se piden permisos
 F10, F22, F30/F34, F42/F43. Externas: reproductor incrustado y oEmbed de YouTube; OAuth de Google para F07.
 
 ## 11. Preguntas abiertas
-- ❓ **Verificar términos y cuotas** de la API de YouTube (Data API, reproductor incrustado, uso de OAuth con permisos sensibles y verificación de la app por Google para F07) — pendiente junto al spike D-020 y la revisión legal (R3/R4).
+- ✅ Términos y cuotas verificados en `transversal/revision-youtube.md` (D-032). ❓ Pruebas en dispositivo pendientes (Referer/Error 153, embebido, segundo plano).
 - ❓ Si F07 se incluye en la beta o se deja para después (no bloquea F14).
