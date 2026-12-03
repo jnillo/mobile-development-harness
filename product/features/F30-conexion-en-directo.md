@@ -54,6 +54,7 @@ Permitir que un usuario **sintonice** con el mood de otra persona cercana: ve su
 - **RF-27 (Match visible):** Mientras estoy en match, mi mood muestra en el mapa, la lista y el detalle la marca "en match con [nombre]". Si la persona de origen está en modo fantasma, la marca aparece sin nombre ("en match con alguien").
 - **RF-28 (Sin cadenas):** No se puede **hacer match** con un mood que está en match; la opción aparece desactivada con explicación. Sí se puede entrar como **invitado**. Además, quien tiene matches entrantes no puede iniciar un match propio mientras los conserve (ver casos límite).
 - **RF-26:** Se puede cambiar entre Invitado y Match sin cerrar la conexión; pasar a Match guarda mi mood (RF-22) y pasar a Invitado lo restaura.
+- **RF-30 (Match y modo fantasma):** Un usuario con **modo fantasma activo** solo puede conectarse como **Invitado** (anónimo); para hacer **Match**, que muestra su nombre en la marca "en match con [nombre]", debe desactivar antes el modo fantasma (F40 RF-05, D-023). Si activa el modo fantasma estando en match, el match se mantiene (las conexiones existentes se conservan, D-007) y la marca pasa a mostrarse anónima; no puede iniciar otro match mientras tanto.
 
 **F31 — Desconectarse y restaurar**
 - **RF-06:** Hay un botón **Desconectar** visible en todo momento mientras hay conexión (barra o banner persistente).
@@ -138,6 +139,7 @@ Entidad `Connection` (a incorporar a `transversal/modelo-de-datos.md`):
 - [ ] Dado que estoy en match, cuando intento editar mi mood, entonces se me ofrece salir del match antes.
 - [ ] Dado que estoy en match con X, entonces otros usuarios ven mi mood con la marca "en match con X".
 - [ ] Dado que estoy en match con alguien en modo fantasma, entonces la marca no muestra el nombre.
+- [ ] Dado que tengo el modo fantasma activo, cuando intento hacer match, entonces se me indica que debo desactivarlo y solo puedo conectarme como Invitado.
 - [ ] Dado un mood que está en match, cuando otro usuario abre su detalle, entonces la opción de hacer match está desactivada y la de invitado disponible.
 - [ ] Dado que tengo matches entrantes, cuando intento hacer match con otro mood, entonces se me pide que elija entre mantener mis matches o continuar como invitado.
 - [ ] Dado que tenía un mood con 4 imágenes y música, cuando hago match y me desconecto, entonces recupero las 4 imágenes y la música.
@@ -173,10 +175,13 @@ F01–F03 (cuenta, perfil, Spotify), F10 (mood), F15 (música), F14 (vídeo), F2
 - ✅ Sin límite de conectados por mood.
 - ✅ Si el dueño activa modo fantasma, las conexiones existentes se mantienen.
 
-**Abiertas:**
+**Resueltas (D-018, D-023):**
 - ✅ **Match visible** con nombre, salvo origen en modo fantasma (RF-27, D-018).
 - ✅ **Sin cadenas de match** en v1 (RF-28, D-018).
 - ✅ **El dueño distingue** invitados y matches en su lista (RF-29, D-018).
+- ✅ **Fantasma y match:** el modo fantasma solo permite Invitado anónimo (RF-30, D-023).
+
+**Abiertas:**
 - ❓ **Spotify en iOS:** App Remote controla la app de Spotify instalada en el mismo dispositivo (hay que tener la app de Spotify), requiere dispositivo físico para probar y recomienda desconectar al pasar a segundo plano. Sin verificar: si exige Premium, cómo iniciar la reproducción de una playlist concreta y qué pasa con la pantalla bloqueada. Se cierra en el PRD de F15.
 - ❓ **Segundo plano:** comportamiento de la reproducción al bloquear el teléfono o cambiar de app.
 - ❓ **Escala:** al no haber límite de conectados, definir cuántos esperamos por mood y el coste del tiempo real.

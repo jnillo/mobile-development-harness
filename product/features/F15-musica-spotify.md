@@ -33,7 +33,7 @@ Fuentes: [guía de migración](https://developer.spotify.com/documentation/web-a
 - El **contenido** (canciones) de una playlist solo se devuelve si el usuario es **propietario o colaborador**; de las demás solo hay metadatos.
 - Siguen disponibles en modo desarrollo: obtener playlist, **estado de reproducción y "reproduciendo ahora"**, iniciar/reanudar reproducción, transferir reproducción y buscar (con límite reducido a 10 resultados).
 - **Iniciar reproducción por la Web API solo funciona para usuarios con Spotify Premium.**
-- El modo desarrollo exige que el **propietario de la app** tenga Premium, un solo Client ID por desarrollador y un máximo de **5 usuarios** (R10).
+- El modo desarrollo exige que el **propietario de la app** tenga Premium, un solo Client ID por desarrollador y un máximo de **5 usuarios** según la documentación de feb-2026 (R10); la guía de migración indica 25 desde julio de 2026, por confirmar. La beta prevé **10 usuarios** (D-026).
 - Spotify recomienda, con App Remote en iOS, desconectar al pasar a segundo plano y reconectar al volver; **no está documentado** si la música continúa con la pantalla bloqueada ni los requisitos de Premium de App Remote.
 - No verificado: si las condiciones de Spotify permiten guardar en nuestro backend metadatos de canciones (título, artista, carátula) de forma duradera.
 

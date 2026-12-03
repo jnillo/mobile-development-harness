@@ -38,7 +38,7 @@ Garantizar que descubrir y conectarse a personas cercanas sea seguro: el usuario
 - **RF-02:** Activo, el usuario no se devuelve en ninguna consulta de descubrimiento de otros usuarios (mapa, lista, búsqueda de similares).
 - **RF-03:** Activo, el usuario puede ver el mapa/lista y conectarse a moods; en la conexión aparece como "Anónimo" (campo `anonymous = true` de `Connection`).
 - **RF-04:** Activar el modo fantasma **no** cierra conexiones existentes; las ya iniciadas mantienen su identidad hasta terminar. Las conexiones **nuevas** hechas en modo fantasma son anónimas.
-- **RF-05:** Un usuario en modo fantasma no puede hacer **match** (modo Match muestra "en match con [nombre]"), solo **Invitado** anónimo. Para hacer match debe desactivar el modo fantasma. ❓ confirmar al revisar F30.
+- **RF-05:** Un usuario en modo fantasma no puede hacer **match** (modo Match muestra "en match con [nombre]"), solo **Invitado** anónimo. Para hacer match debe desactivar el modo fantasma. (recogido en F30 RF-30).
 - **RF-06:** Al desactivar el modo, el usuario reaparece en su siguiente actualización de celda o de inmediato si ya tiene ubicación vigente.
 - **RF-07:** El primer uso explica con una pantalla qué hace y qué no hace el modo (sigues viendo, otros no te ven, el dueño sí cuenta tu conexión).
 
@@ -161,7 +161,7 @@ F01 (cuenta, Sign in with Apple), F04 (permisos), F05 (borrado de cuenta), F10 (
 
 **Abiertas:**
 - ❓ **Proveedor de moderación automática** (texto/imágenes): servicio gestionado de terceros vs. API de visión del proveedor cloud vs. modelo propio. Evaluar coste, latencia y retención de imágenes al diseñar el backend (F60).
-- ❓ **Match en modo fantasma:** RF-05 lo prohíbe; confirmar al revisar F30 que es coherente con "en match con [nombre]".
+- ✅ **Match en modo fantasma:** prohibido (RF-05); coherente con F30 RF-30.
 - ❓ **Almacenar fecha de nacimiento completa vs. solo mayoría de edad:** minimizar datos (recomendado: solo `isAdult` y año) frente a necesidad legal de demostrar verificación.
 - ❓ **Quién modera en beta:** el equipo de desarrollo con herramienta interna mínima (cola en panel simple).
 - ❓ **Apelaciones:** por correo en v1; flujo in-app en versión posterior.

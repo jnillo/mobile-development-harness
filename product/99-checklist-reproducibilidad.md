@@ -60,12 +60,14 @@ Un agente generador debe elegir un valor por defecto razonable para cada una, **
 4. Repetir hasta que el agente no encuentre ambigüedades bloqueantes.
 5. Generar la app dos veces y comparar el comportamiento frente a los criterios de aceptación de los PRD.
 
-## 6. Inconsistencias conocidas a revisar
-- **Match en modo fantasma:** F40 RF-05 lo prohíbe; F30 no lo recoge todavía. Revisar F30 y añadir la regla.
-- **Preguntas abiertas de `01-riesgos-y-preguntas-abiertas.md`:** la lista no está actualizada con D-016…D-029; conviene depurarla.
-- **F10:** menciona "estilo" en alguna sección residual de decisiones anteriores; la v1 no tiene estilo (D-015).
-- **F20 §15 y F60:** el límite de beta ya es 10 (D-026); revisar cualquier mención residual de "5 usuarios" en R10 y F15, que describen el límite de Spotify, no el de la beta.
-- **Numeración:** D-020 está reservado para el resultado del spike.
+## 6. Inconsistencias conocidas
+**Resueltas el 2026-12-03:**
+- ✅ Match en modo fantasma: recogido en F30 RF-30 y alineado con F40 RF-05.
+- ✅ Preguntas abiertas de `01-riesgos-y-preguntas-abiertas.md` depuradas.
+- ✅ "Estilo" en F10 y F15: solo aparece para indicar que no existe en v1 (D-015); no hay contradicción.
+- ✅ "5 usuarios" en R10 y F15: describe el límite de Spotify, no el de la beta; ahora remiten a D-026 (beta de 10, límite de 25 por confirmar).
+
+**Pendientes:** numeración D-020 reservada para el spike de Spotify.
 
 ## 7. Mantenimiento
 Cada cambio de alcance o regla debe: (1) registrarse en `02-decisiones.md`, (2) actualizarse en el PRD afectado y en `modelo-de-datos.md` si toca datos, (3) reflejarse en este checklist si cambia la cobertura.

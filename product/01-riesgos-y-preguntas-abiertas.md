@@ -13,29 +13,29 @@
 | R7 | **Batería y ubicación en segundo plano** | Actualizar posición continuamente es costoso y delicado en App Review. | Ubicación solo en uso, refresco por eventos. |
 | R8 | **Menores de edad** | Una app social con geolocalización exige cuidado especial. | Edad mínima, verificación, cumplimiento legal. |
 | R9 | **Negocios falsos o suplantación** | Cualquiera podría crear un "negocio". | Verificación de negocios. |
-| R10 | **Acceso a la API de Spotify** | En feb-2026 Spotify limita el modo desarrollo a ~5 usuarios y exige Premium al desarrollador; el modo ampliado (usuarios ilimitados) requiere solicitud y revisión, y según foros de la comunidad un umbral de unos 250k usuarios activos mensuales (cifra **no confirmada** oficialmente). Podría impedir lanzar con Spotify como único proveedor. | Verificar criterios actuales en la documentación oficial; **Decisión (D-008): se mantiene Spotify; v1 = beta cerrada hasta lograr el modo ampliado.** Diseñar la música tras una abstracción de proveedor para poder añadir Apple Music (MusicKit) después. |
+| R10 | **Acceso a la API de Spotify** | En feb-2026 Spotify limita el modo desarrollo a ~5 usuarios (25 desde julio de 2026 según la guía de migración, por confirmar; la beta prevé 10, D-026) y exige Premium al desarrollador; el modo ampliado (usuarios ilimitados) requiere solicitud y revisión, y según foros de la comunidad un umbral de unos 250k usuarios activos mensuales (cifra **no confirmada** oficialmente). Podría impedir lanzar con Spotify como único proveedor. | Verificar criterios actuales en la documentación oficial; **Decisión (D-008): se mantiene Spotify; v1 = beta cerrada hasta lograr el modo ampliado.** Diseñar la música tras una abstracción de proveedor para poder añadir Apple Music (MusicKit) después. |
 
-## Preguntas abiertas (a resolver en brainstorming)
+## Preguntas abiertas
 
-### Producto
-- ✅ Conectarse = sincronizar en directo (D-001). Visibilidad pública cercana y persistente (D-002). Foco v1 en personas (D-003).
-- ✅ Mood propio se guarda y restaura (D-005). Una conexión a la vez (D-006). El dueño ve contador y lista (D-007). Negocios fuera de v1 (D-004).
-- ❓ ¿Puedo previsualizar un mood sin conectarme?
-- ❓ ¿Puede el dueño expulsar o bloquear a alguien conectado?
-- ❓ Si no tengo cuenta del proveedor de música, ¿qué escucho?
-- ❓ ¿Qué ve el dueño de un usuario fantasma conectado?
-- ❓ ¿Cómo se sincroniza la música en directo (punto exacto de reproducción) y qué proveedor la permite?
-- ❓ "Moods similares": con negocios fuera de v1, ¿sigue la búsqueda de similares en v1 (solo entre personas) o se aplaza?
-- ❓ ¿Un usuario puede tener varios moods guardados y alternar, o uno activo?
-- ❓ ¿Hay seguidores/amigos o es solo proximidad?
-- ❓ ¿Qué significa "ver los vídeos que está viendo" en tiempo real? Es muy intrusivo; ¿pasa a ser "vídeo que elige compartir en su mood"?
-- ❓ ¿Cómo se ve el "mood de un lugar" (agregado de los moods de las personas presentes)?
+> Depurado el 2026-12-03 tras D-001…D-029. Lo resuelto remite a su decisión; lo abierto se detalla en `99-checklist-reproducibilidad.md`.
 
-### Negocio
-- ❓ ¿Cómo gana dinero? (suscripción para negocios, destacados, publicidad, gratis).
-- ❓ ¿Los negocios pagan por verificación y herramientas?
+### Producto (resueltas)
+- ✅ Conectarse = sincronizar en directo (D-001); visibilidad pública cercana y persistente (D-002); foco en personas, negocios en v2 (D-003, D-004).
+- ✅ Mood propio guardado y restaurado (D-005); una conexión a la vez (D-006); el dueño ve contador y lista (D-007).
+- ✅ Previsualizar sin conectar: todo menos el audio (D-022).
+- ✅ Expulsar a un conectado: desconecta y ofrece bloquear (D-029, F35).
+- ✅ Sin cuenta de Spotify: veo la música pero no la oigo (D-009).
+- ✅ Usuario fantasma conectado: "Anónimo" en la lista del dueño; solo Invitado (D-007, D-023).
+- ✅ Sincronización de música: playlist al ritmo propio, sin punto exacto (D-008); mecanismo por spike (D-020 pendiente).
+- ✅ Moods similares en v1: solo entre personas, por color y título (D-029, F24).
+- ✅ Varios moods guardados: hasta 10 (D-029, F16).
+- ✅ Seguidores o amigos: no en v1, solo proximidad (D-002, F53 Won't).
+- ✅ Vídeo: enlace de YouTube que el usuario elige compartir, no "lo que está viendo" (D-011).
+- ✅ Mood de un lugar: fuera de v1 (F26, v2).
+
+### Negocio (abiertas, fuera de v1)
+- ❓ Cómo gana dinero; verificación y herramientas de pago para negocios (v2).
 
 ### Técnico
-- ❓ iOS solamente, versión mínima de iOS.
-- ❓ SwiftUI nativo (asumido) y backend (Firebase / Supabase / propio).
-- ❓ Autenticación (Sign in with Apple obligatorio si hay otros logins sociales).
+- ✅ iOS 17+, SwiftUI (D-027); backend propio en Go y PostgreSQL (D-025, D-027); autenticación propia con Apple, Google y correo (D-024, D-025).
+- ❓ Spike de Spotify (D-020), términos y cuotas de YouTube, límite real de usuarios de Spotify, PaaS concreto, algoritmo de celdas, proveedor de moderación (ver checklist).
