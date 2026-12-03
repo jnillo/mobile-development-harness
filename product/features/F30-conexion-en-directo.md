@@ -36,7 +36,7 @@ Permitir que un usuario **sintonice** con el mood de otra persona cercana: ve su
 5. **Vídeo:** se reproduce de forma individual (no sincronizada entre usuarios).
 6. **Dos modos de conexión (D-017):** al conectarme elijo:
    - **Invitado:** visito el mood del otro sin cambiar el mío. Veo y oigo su mood como una **vista local**; mi mood publicado no se modifica.
-   - **Match:** **adopto** su mood, como en una *jam*: mi mood publicado pasa a reflejar el suyo (título, colores, texto, imágenes, vídeo, playlist) mientras dure el match y se mantiene sincronizado con sus cambios. Al desconectarme, **se restaura mi mood anterior** (D-005).
+   - **Match:** **adopto** su mood, como en una *jam*: mi mood publicado es un **reflejo en vivo del suyo, por referencia y sin copiar archivos** (D-033), que pasa a reflejar el suyo (título, colores, texto, imágenes, vídeo, playlist) mientras dure el match y se mantiene sincronizado con sus cambios. Al desconectarme, **se restaura mi mood anterior** (D-005).
    - Se puede pasar de Invitado a Match (y al revés) sin desconectarse.
    - En v1 Match es solo **entre personas**; con negocios (v2) permitirá adoptar el ambiente de un local.
 
@@ -54,13 +54,13 @@ Permitir que un usuario **sintonice** con el mood de otra persona cercana: ve su
 - **RF-27 (Match visible):** Mientras estoy en match, mi mood muestra en el mapa, la lista y el detalle la marca "en match con [nombre]". Si la persona de origen está en modo fantasma, la marca aparece sin nombre ("en match con alguien").
 - **RF-28 (Sin cadenas):** No se puede **hacer match** con un mood que está en match; la opción aparece desactivada con explicación. Sí se puede entrar como **invitado**. Además, quien tiene matches entrantes no puede iniciar un match propio mientras los conserve (ver casos límite).
 - **RF-26:** Se puede cambiar entre Invitado y Match sin cerrar la conexión; pasar a Match guarda mi mood (RF-22) y pasar a Invitado lo restaura.
-- **RF-30 (Match y modo fantasma):** Un usuario con **modo fantasma activo** solo puede conectarse como **Invitado** (anónimo); para hacer **Match**, que muestra su nombre en la marca "en match con [nombre]", debe desactivar antes el modo fantasma (F40 RF-05, D-023). Si activa el modo fantasma estando en match, el match se mantiene (las conexiones existentes se conservan, D-007) y la marca pasa a mostrarse anónima; no puede iniciar otro match mientras tanto.
+- **RF-30 (Match y modo fantasma):** Un usuario con **modo fantasma activo** solo puede conectarse como **Invitado** (anónimo); para hacer **Match**, que muestra su nombre en la marca "en match con [nombre]", debe desactivar antes el modo fantasma (F40 RF-05, D-023). Si activa el modo fantasma estando en match, el match se mantiene (las conexiones existentes se conservan, D-007) y la identidad de las conexiones existentes **no cambia** (`anonymous` es inmutable en la conexión, D-033) y la marca de match sigue mostrando el nombre; no puede iniciar otro match mientras el modo fantasma esté activo.
 
 **F31 — Desconectarse y restaurar**
 - **RF-06:** Hay un botón **Desconectar** visible en todo momento mientras hay conexión (barra o banner persistente).
 - **RF-07:** Al desconectar, se restaura mi vista normal (tema, contenido) y, si estaba en Match, mi mood anterior (RF-25), y se detiene la reproducción de su playlist.
-- **RF-08:** Desconexión **automática** cuando: el dueño despublica su mood, el dueño borra su cuenta, el dueño me bloquea o me expulsa (F35), o el usuario cierra sesión. Se muestra un aviso con el motivo.
-- **RF-09:** Si la app se cierra con una conexión activa, al reabrirla se restaura el estado conectado si la conexión sigue vigente; si no, vuelve a la vista normal con aviso.
+- **RF-08:** Desconexión **automática** cuando: el dueño despublica su mood (aviso "El mood ya no está disponible"), el dueño borra su cuenta, el dueño me bloquea o me expulsa (F35) o el usuario cierra sesión o borra la cuenta. Salvo el caso de despublicación, el texto visible es siempre el genérico **"La conexión terminó"** (D-023).
+- **RF-09:** Si la app se cierra o iOS la suspende, la **conexión se conserva 15 min sin socket** (D-033); al reabrirla dentro de ese plazo se restaura el estado conectado; pasado el plazo la conexión termina (`lost`) y se vuelve a la vista normal con el aviso "La conexión terminó".
 
 **F32 — Reproducción de la playlist**
 - **RF-10:** Si el usuario tiene Spotify conectado y puede reproducir, la playlist del dueño empieza a sonar al conectar.
@@ -109,8 +109,8 @@ Permitir que un usuario **sintonice** con el mood de otra persona cercana: ve su
 
 ## 9. Datos
 Entidad `Connection` (a incorporar a `transversal/modelo-de-datos.md`):
-- `id`, `connectorEntityId`, `targetMoodId`, `targetEntityId`
-- `startedAt`, `endedAt`, `endReason` (usuario | despublicado | bloqueo | expulsión | cuenta eliminada | sesión)
+- `id`, `viewerEntityId`, `ownerEntityId` (nombres según `transversal/modelo-de-datos.md`)
+- `startedAt`, `endedAt`, `endReason` (`user | owner_unpublished | owner_deleted | blocked | expelled | lost | revoked | banned | replaced`, ver `transversal/contrato-tecnico.md` §7)
 - `mode` (invitado | match)
 - `previousMoodSnapshotId` (solo en match: copia de mi mood para restaurar)
 - `anonymous` (bool, según modo fantasma)

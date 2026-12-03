@@ -177,3 +177,10 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Motivo:** las cuotas no son problema (10 000/día), pero F07 exige verificación de Google, política de privacidad enlazada a Google y borrado en 7/30 días, para poco beneficio; oEmbed no se pudo verificar.
 - **Pendiente:** pruebas en dispositivo (Referer/Error 153, embebido y segundo plano), confirmar si `youtube.readonly` es sensible o restringido, política de privacidad.
 - **Documento:** `transversal/revision-youtube.md`.
+
+## D-033 · 2026-12-03 · Contrato técnico y cierre de ambigüedades (ronda 1 de reproducibilidad)
+- **Decisiones del usuario:** navegación de 3 pestañas con **"Mood conectado" a pantalla completa**; la **conexión sobrevive 15 min** sin socket; en **Match el mood es un reflejo en vivo por referencia** (sin copiar archivos); **tokens de Spotify solo en el dispositivo**.
+- **Por defecto mías (revisables), en `transversal/contrato-tecnico.md`:** catálogo de rutas, WebSocket por roles, celdas H3 res. 9 y tramos <150/150–300/300–500 m, anti-trampas (55 m/s, 15 s), JWT 15 min y refresh 30 días, argon2id, códigos de verificación de 6 dígitos, límites de uso, moderación (texto síncrono ≤ 5 s, imágenes asíncronas), similitud ΔE2000 + Jaccard, enums en inglés y campos camelCase, borrado de cuenta con reportes anonimizados que siguen contando, Bundle ID `com.jnillo.mood`.
+- **Resoluciones de contradicciones:** miniatura de vídeo sin conectar y reproductor solo conectado (F14); lo que no se ve no se conecta (F23); `anonymous` inmutable por conexión; mensaje genérico "La conexión terminó"; veto de 24 h tras 3 expulsiones; orden aleatorio estable por sesión; despublicar no borra imágenes; detalle en vivo mediante suscripción transitoria de observador; cerrar sesión borra presencia y conserva el mood.
+- **Estado:** sustituye los "valores por defecto a elegir por el agente"; quedan pendientes OpenAPI, maquetas y catálogo de textos (ver checklist).
+- **Documentos:** `transversal/contrato-tecnico.md`, `transversal/diseno-ux.md` (§2, §2b).

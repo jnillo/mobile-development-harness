@@ -1,6 +1,6 @@
 # F14 — Vídeo de YouTube (y cuenta de YouTube)
 
-- **ID:** F14 (elemento vídeo) y F07 (conectar cuenta de YouTube, opcional)
+- **ID:** F14 (elemento vídeo). F07 (cuenta de YouTube) está **aplazada fuera de v1** (D-032)
 - **Estado:** Borrador · **Prioridad v1:** Should · **Última actualización:** 2026-12-03
 
 ## 1. Objetivo
@@ -9,10 +9,9 @@ Permitir añadir a un mood **un vídeo de YouTube** mediante su enlace, que los 
 ## 2. Historias
 - Como usuario, quiero pegar un enlace de YouTube en mi mood para compartir lo que estoy viendo.
 - Como usuario conectado, quiero ver el vídeo del mood al que me conecto.
-- Como usuario, opcionalmente quiero elegir un vídeo de mi cuenta de YouTube sin copiar enlaces.
 
 ## 3. Alcance
-**Incluye:** añadir/quitar un vídeo por enlace, validación, miniatura y título, reproducción incrustada, F07 opcional.
+**Incluye:** añadir/quitar un vídeo por enlace, validación, miniatura y título, reproducción incrustada. F07 queda fuera de v1.
 **No incluye:** alojar o subir vídeo, listas de reproducción de YouTube, sincronizar el instante de reproducción entre usuarios (cada uno reproduce a su ritmo), otros servicios de vídeo.
 
 ## 4. Decisiones (D-029)
@@ -22,7 +21,7 @@ Permitir añadir a un mood **un vídeo de YouTube** mediante su enlace, que los 
 ## 5. Requisitos funcionales
 - **RF-00 (D-031):** un mood no puede tener a la vez **vídeo y música**; añadir un vídeo a un mood con música (o al revés) pide confirmar la sustitución. Motivo: Policy III.5, III.6 y III.7 de Spotify (`transversal/revision-legal-spotify.md`). Se puede relajar si Spotify lo confirma por escrito.
 - **RF-01:** El editor (F10) incluye "Añadir vídeo": campo para pegar enlace (`youtube.com/watch`, `youtu.be`, `shorts`).
-- **RF-02:** Se extrae el identificador del vídeo y se valida con la API pública de incrustación/oEmbed: debe existir, ser público o no listado e **incrustable**. Si no, se muestra el motivo.
+- **RF-02:** Se extrae el identificador del vídeo y se valida en el servidor con `videos.list` (RF-03b): debe existir, ser público o no listado e **incrustable**. Si no, se muestra el motivo.
 - **RF-03:** Se guarda solo el identificador, título, canal y miniatura (no el vídeo), con **caducidad ≤ 30 días** y refresco (políticas de YouTube, D-032).
 - **RF-03b (D-032):** La validación la hace el **servidor con `videos.list`** (1 unidad de cuota): existe, es público o no listado, `embeddable` y **no** `madeForKids`. oEmbed no se usa (no verificado).
 - **RF-04:** Una vez añadido se muestra miniatura y título con opción de quitar o reemplazar.
@@ -38,7 +37,7 @@ Permitir añadir a un mood **un vídeo de YouTube** mediante su enlace, que los 
 Enlace de lista o canal → rechazado con mensaje. Enlace acortado con parámetros de tiempo (`t=`) → se ignora el tiempo. Sin red → el vídeo no carga y se muestra la miniatura guardada. Vídeo en directo (live) → admitido si es incrustable.
 
 ## 7. Datos
-`Mood.videoUrl` pasa a `Mood.video {youtubeId, title, channel, thumbnailUrl}`; `YouTubeLink {userId, status, tokensEnc, scopes}` solo si se implementa F07.
+`Mood.videoUrl` pasa a `Mood.video {youtubeId, title, channel, thumbnailUrl}`; (`YouTubeLink` no se implementa en v1: F07 aplazada.)
 
 ## 8. Privacidad y seguridad
 Solo se guarda el identificador y metadatos públicos. Con F07 se piden permisos de solo lectura y se explica el uso; los tokens se cifran. La incrustación de YouTube puede enviar datos a Google: se informa en la política de privacidad.
@@ -55,8 +54,8 @@ Solo se guarda el identificador y metadatos públicos. Con F07 se piden permisos
 - [ ] Dado que no conecto YouTube, entonces puedo añadir vídeos por enlace.
 
 ## 10. Dependencias
-F10, F22, F30/F34, F42/F43. Externas: reproductor incrustado y oEmbed de YouTube; OAuth de Google para F07.
+F10, F22, F30/F34, F42/F43. Externas: reproductor incrustado y `videos.list` de YouTube.
 
 ## 11. Preguntas abiertas
 - ✅ Términos y cuotas verificados en `transversal/revision-youtube.md` (D-032). ❓ Pruebas en dispositivo pendientes (Referer/Error 153, embebido, segundo plano).
-- ❓ Si F07 se incluye en la beta o se deja para después (no bloquea F14).
+- ✅ F07 aplazada fuera de v1 (D-032).

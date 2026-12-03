@@ -6,13 +6,13 @@
 ## 1. Entidades
 
 ### User
-`id`, `email?`, `emailVerified`, `passwordHash?`, `authProviders[]` (apple|google|password), `appleSub?`, `googleSub?`, `isAdult`, `birthYear`, `termsAcceptedVersion`, `termsAcceptedAt`, `status` (activo|suspendido|baneado), `ghostMode`, `searchRadius` (150|300|500), `locale`, `isSimulated`, `createdAt`.
+`id`, `email?`, `emailVerified`, `passwordHash?`, `authProviders[]` (apple|google|password), `appleSub?`, `googleSub?`, `isAdult`, `birthYear`, `termsAcceptedVersion`, `termsAcceptedAt`, `status` (`active|suspended|banned`), `ghostMode`, `searchRadius` (150|300|500), `locale`, `timeZone` (IANA), `analyticsOptOut`, `nameChangedAt[]`, `isSimulated`, `createdAt`.
 
 ### Entity (persona en v1, D-004)
 `id`, `userId` (1:1 en v1), `type` (person; futuro business), `displayName` (2–30), `avatarUrl?`, `activeMoodId?`.
 
 ### Mood
-`id`, `entityId`, `status` (activo|guardado|despublicado|oculto_por_revisión), `lastUsedAt?`, `sourceMoodId?`, `title` (≤60, obligatorio), `colorPrimary?`, `colorSecondary?` (hex), `text?` (≤280), `music?` (ver MoodMusic), `video?` ({youtubeId, title, channel, thumbnailUrl}, F14), `version` (entero que sube en cada cambio), `createdAt`, `updatedAt`.
+`id`, `entityId`, `status` (`active|saved|unpublished|hidden_by_reports`), `lastUsedAt?`, `sourceMoodId?`, `title` (≤60, obligatorio), `colorPrimary?`, `colorSecondary?` (hex), `text?` (≤280), `music?` (ver MoodMusic), `video?` ({youtubeId, title, channel, thumbnailUrl}, F14), `version` (entero que sube en cada cambio), `mirrorOfEntityId?` (si es reflejo de un match, D-033), `createdAt`, `updatedAt`.
 `music` y `video` son mutuamente excluyentes (D-031). Un único mood activo por entidad en v1 (F16 guardados es Should).
 
 ### MoodImage
@@ -41,7 +41,7 @@ Una conexión activa por viewer. Sin cadenas de match.
 `id`, `reportId?`, `contentId?`, `moderatorId`, `action` (mantener|eliminar|advertir|suspender|banear), `reason`, `createdAt`.
 
 ### SpotifyLink
-`userId`, `spotifyUserId`, `accessTokenEnc`, `refreshTokenEnc`, `scopes`, `isPremium`, `status` (conectado|requiere_reconectar), `linkedAt`.
+`userId`, `spotifyUserId`, `isPremium`, `status` (connected|reconnect_required), `linkedAt`. **Sin tokens en el servidor** (solo en el Keychain del dispositivo, D-033).
 
 ### Session / RefreshToken
 `id`, `userId`, `deviceId`, `tokenHash`, `expiresAt`, `revokedAt?`.
@@ -62,6 +62,8 @@ User 1—1 Entity 1—N Mood (1 activo) 1—N MoodImage · Mood 0..1 MoodMusic �
 - `Mood.version` incrementa de forma atómica; los eventos del canal llevan esa versión.
 - Borrado de cuenta: borra físicamente todo lo del usuario; conserva `Report` y `ModerationDecision` anonimizados (D-024).
 - Retención: presencia 1 h; logs con celda < 24 h; snapshots de reportes mientras haya revisión abierta.
+
+> **Convención (D-033):** en el contrato JSON los enums van en inglés `snake_case` y los campos en `camelCase`; ver `transversal/contrato-tecnico.md` (rutas, errores, WebSocket y valores).
 
 ## 4. Esquema de eventos en tiempo real
 `mood.updated {moodId, version, mood}` · `mood.unpublished {moodId}` · `connection.ended {reason}` · `owner.counters {connected, list[{name?, mode, anonymous}]}`.

@@ -5,12 +5,21 @@
 ## 1. Principio rector
 **El color del mood es el protagonista.** La interfaz base es neutra y limpia; el color principal de cada mood tiñe su tarjeta, su marcador en el mapa y, al conectarse, la propia app del usuario conectado (D-001). Modo claro y oscuro (F66).
 
-## 2. Navegación
+## 2. Navegación (D-033)
 Barra inferior con 3 pestañas:
-1. **Cerca** (mapa + lista, conmutables) — F20/F21.
-2. **Mi mood** — editor y estado de publicación (F10), conexión actual.
-3. **Ajustes** — perfil, privacidad, cuentas, legal (F05).
-Superficies modales: detalle de mood (hoja inferior), editor, reportar, onboarding.
+1. **Cerca** (mapa y lista conmutables con un control segmentado; se recuerda la última vista) — F20/F21. Abre el **detalle de mood** como **hoja inferior** con detents (medio y grande). Botones: recentrar y actualizar; tirar para actualizar en la lista.
+2. **Mi mood** — es el centro de lo propio: arriba el **interruptor fantasma** y el estado de publicación; después la tarjeta de mi mood con **Editar**, **Previsualizar** y **Despublicar**; **Mis moods** (guardados, F16); y, si hay conectados, **contador y lista de conectados** con marca Invitado/Match y **Expulsar** (F33, F35).
+3. **Ajustes** — perfil, cuentas conectadas, privacidad (bloqueados, analítica), radio, notificaciones, idioma, apariencia, legal, soporte, cerrar sesión, borrar cuenta.
+**Conectar abre "Mood conectado" a pantalla completa** (fuera de las pestañas): contiene el mood en vivo, un banner superior "Conectado a [nombre]" **que nunca cubre el reproductor de YouTube** (se coloca encima o debajo, no sobre él), botones **Desconectar** y **Silenciar música**, el contador de conectados y, si procede, cambiar entre Invitado y Match. La app del conectado se tiñe con el color principal solo **en esa pantalla** (la barra de pestañas vuelve a su color al desconectar).
+Otras superficies modales: editor, reportar, onboarding, solicitud de acceso a la beta.
+
+## 2b. Máquinas de estados de la interfaz (D-033)
+**Editor / publicación:** `empty → draft → publishing → published`; desde `published`: `editing → saving → published`. `publishing` bloquea el botón hasta que el servidor responde (texto: ≤ 5 s); las imágenes quedan `pending` (marcadas "En revisión") y se publican al aprobarse. Otros estados visibles: `network_error` (borrador local conservado), `moderation_rejected` (elemento marcado), `hidden_by_reports` ("Tu mood está en revisión"; no editable, sí despublicable), `suspended`/`banned` (pantalla con correo de apelación). El botón se llama **Publicar** cuando no hay mood activo y **Guardar cambios** cuando se edita uno publicado; guardar cambios vuelve a moderar y propaga.
+**Activar un guardado** publica una copia con `sourceMoodId`; si hay match activo se pide confirmar que terminará.
+**Match / Invitado:** desde Invitado, "Hacer match" pide confirmar ("Tu mood se sustituirá por el de [nombre] y se restaurará al desconectar"); desde Match, "Pasar a invitado" restaura el mío sin cerrar la conexión. En Match, "Editar" ofrece salir del match; "Despublicar" también (termina el match y despublica).
+**Conexión:** `idle → connecting → connected → reconnecting → ended`. `reconnecting` muestra "Reconectando…" con el último estado; la conexión se conserva **15 min** sin socket (D-033); pasado ese plazo termina con "La conexión terminó".
+**Sin red:** banner global "Sin conexión". El borrador del editor se guarda en local; el resto de acciones de escritura (desconectar, bloquear, reportar, fantasma, ajustes) muestran error con **Reintentar**, sin cola.
+**Moderación previa:** ver editor; el usuario ve "Publicando…" hasta ≤ 5 s y "En revisión" en imágenes.
 
 ## 3. Pantallas clave
 | Pantalla | Contenido |
@@ -19,7 +28,7 @@ Superficies modales: detalle de mood (hoja inferior), editor, reportar, onboardi
 | Onboarding | Nombre y avatar, Spotify (saltable), ubicación, notificaciones |
 | Cerca (mapa) | Marcadores de color agrupados; indicador de fantasma; botón de actualizar |
 | Cerca (lista) | Tarjetas ordenadas por tramo; tirar para actualizar |
-| Detalle de mood | Título, color, texto, carrusel de imágenes, vídeo, música (sin audio hasta conectar), conectados, botón **Conectar** / **Invitado · Match** |
+| Detalle de mood (hoja inferior) | Orden: título, color/carátula de mood, texto, carrusel de imágenes (sin avance automático), vídeo **como miniatura con botón de reproducir** (el reproductor solo estando conectado), música (sin audio hasta conectar), contador de conectados, botones **Conectar como invitado** / **Hacer match**, ⋯ (Reportar, Bloquear) |
 | Conectado | Banner persistente "Conectado a [nombre]", botón Desconectar, mute de música, aviso de cambio de playlist |
 | Mi mood (editor) | Título, color, texto, imágenes, música, vídeo, previsualizar, publicar |
 | Dueño | Contador y lista de conectados con marca Invitado/Match |

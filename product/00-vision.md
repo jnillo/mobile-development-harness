@@ -1,6 +1,6 @@
 # 00 — Visión del producto
 
-> Estado: **v0.2** · Última actualización: 2026-12-03 · Alineada con D-001 … D-027.
+> Estado: **v0.2** · Última actualización: 2026-12-03 · Alineada con D-001 … D-033.
 
 ## 1. Nombre
 **Mood** (nombre de trabajo, D-028). El nombre comercial se cierra antes del lanzamiento, tras comprobar disponibilidad en App Store y dominios.
@@ -31,7 +31,7 @@ El mood no es solo la playlist (color, texto, imágenes y vídeo lo completan), 
 
 ## 6. Alcance v1 (resumen de `03-features-candidatas.md`)
 - **Must (25):** cuenta y perfil, onboarding y permisos, ajustes y borrado; editor de mood (título, color, texto, imágenes, música Spotify); mapa, lista y detalle de cercanos; conexión en directo Invitado/Match con tiempo real; privacidad y seguridad (fantasma, ubicación por celdas, reportar y bloquear, moderación, 18+); backend propio y beta cerrada.
-- **Should (12):** YouTube (F07, F14), moods guardados, vista previa, radio configurable, moods similares, expulsar conectados, notificaciones de conexión, analítica, idiomas, accesibilidad y modo oscuro.
+- **Should (11):** YouTube (F14; F07 aplazada, D-032), moods guardados, vista previa, radio configurable, moods similares, expulsar conectados, notificaciones de conexión, analítica, idiomas, accesibilidad y modo oscuro.
 - **Could (5)** y **Won't (4)** según el documento de features.
 - **Plataforma:** iOS 17+, SwiftUI; backend propio en Go y PostgreSQL (D-025, D-027).
 - **Distribución:** **beta cerrada de 5 usuarios** (D-030), por la limitación de la API de Spotify (R10, D-020).

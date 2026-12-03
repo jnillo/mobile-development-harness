@@ -17,7 +17,7 @@ Permitir que una persona adulta cree su cuenta, defina cómo se muestra, conecte
 
 ## 3. Alcance
 **Incluye:** registro e inicio de sesión (Apple, Google, correo), recuperación de contraseña, perfil (nombre y avatar), conexión de Spotify (OAuth), onboarding, permisos de ubicación y notificaciones, pantalla de ajustes, cierre de sesión, borrado de cuenta.
-**No incluye:** conexión de YouTube (F07, Should), verificación de identidad, bio, nombre de usuario único, cambio de correo con verificación avanzada (✅ solo cambio básico, ver RF-12), segundo factor (v2).
+**No incluye:** conexión de YouTube (F07, aplazada fuera de v1, D-032), verificación de identidad, bio, nombre de usuario único, cambio de correo con verificación avanzada (✅ solo cambio básico, ver RF-12), segundo factor (v2).
 
 ## 4. Decisiones (D-024)
 | Tema | Regla |
@@ -66,7 +66,7 @@ Permitir que una persona adulta cree su cuenta, defina cómo se muestra, conecte
 
 ### Ajustes y borrado de cuenta (F05)
 - **RF-26:** Ajustes agrupa: Perfil; Cuentas conectadas (Spotify); Privacidad (modo fantasma, usuarios bloqueados); Notificaciones; Idioma (F63); Apariencia (F66); Legal (términos, privacidad, licencias); Soporte (contacto, reportar un problema); Cerrar sesión; Borrar cuenta.
-- **RF-27:** **Cerrar sesión** vuelve a la bienvenida y desconecta/despublica el estado en el servidor (deja de aparecer en el mapa).
+- **RF-27:** **Cerrar sesión** vuelve a la bienvenida, cierra la conexión activa y **borra la presencia** (deja de aparecer en el mapa); el **mood sigue guardado** y se vuelve a publicar al iniciar sesión.
 - **RF-28:** **Borrar cuenta** requiere doble confirmación (aviso de consecuencias + escribir "BORRAR" o reautenticar). Al confirmar, se elimina **de inmediato**: perfil, mood, imágenes, presencia, conexiones, bloqueos propios, tokens de Spotify y registros vinculados, y se revoca el acceso a Apple (revocación de token) y Spotify cuando existan.
 - **RF-29:** Se conservan, anonimizados, los reportes recibidos y decisiones de moderación el tiempo legal mínimo (D-023). Un usuario baneado que borra su cuenta mantiene el baneo sobre su identificador.
 - **RF-30:** Las conexiones activas del usuario que borra y de quienes están conectados a él se cierran con el aviso genérico "La conexión terminó".

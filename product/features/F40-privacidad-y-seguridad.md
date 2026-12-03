@@ -62,7 +62,7 @@ Garantizar que descubrir y conectarse a personas cercanas sea seguro: el usuario
 - **RF-22:** Reportes maliciosos masivos (un usuario que reporta a muchos objetivos sin que se confirmen) se señalan en la herramienta de moderación para revisar al reportante.
 
 ### Moderación de contenido (F43)
-- **RF-23:** Todo texto (título, texto del mood, nombre visible, bio) pasa por un filtro automático antes de hacerse visible (lista de términos + clasificación de toxicidad).
+- **RF-23:** Todo texto (título, texto del mood, nombre visible) pasa por un filtro automático antes de hacerse visible (lista de términos + clasificación de toxicidad).
 - **RF-24:** Toda imagen (mood y avatar) pasa por detección automática de contenido explícito/violento antes de hacerse visible.
 - **RF-25:** Contenido rechazado: no se publica, se informa al usuario con el motivo genérico y se puede editar y reintentar. El resto del mood sí puede publicarse (F10 RF-12).
 - **RF-26:** Contenido dudoso (puntuación intermedia) se publica pero entra en cola de revisión humana.
@@ -78,7 +78,7 @@ Garantizar que descubrir y conectarse a personas cercanas sea seguro: el usuario
 - **RF-34:** Se guarda versión del documento aceptado y fecha. Si cambian los términos, se pide re-aceptación al abrir la app.
 - **RF-35:** Los permisos del sistema (ubicación, notificaciones) se solicitan en contexto con explicación previa (ver F04).
 - **RF-36:** La política de privacidad describe: qué datos (celda, mood, cuenta Spotify/YouTube), con quién se comparten (Spotify, YouTube, proveedor de moderación), cuánto se guardan y cómo borrarlos (F05).
-- **RF-37:** El usuario puede borrar su cuenta dentro de la app (F05); se eliminan mood, imágenes, reportes realizados y vinculaciones. Los reportes recibidos y decisiones de moderación se conservan anonimizados el tiempo mínimo legal.
+- **RF-37:** El usuario puede borrar su cuenta dentro de la app (F05); se eliminan mood, imágenes y vinculaciones; los reportes realizados se **anonimizan y siguen contando** para el umbral (D-033). Los reportes recibidos y decisiones de moderación se conservan anonimizados el tiempo mínimo legal.
 - **RF-38:** Etiqueta de edad en App Store Connect: 17+ / 18+ (contenido generado por usuarios, ubicación) según el cuestionario de Apple.
 
 ## 6. Flujos y pantallas

@@ -5,11 +5,11 @@
 
 ## 1. Orden de lectura para generar la app
 1. `00-vision.md` — qué es, para quién, alcance, éxito.
-2. `02-decisiones.md` — D-001…D-029 (manda sobre cualquier otro texto en caso de conflicto).
+2. `02-decisiones.md` — D-001…D-033 (manda sobre cualquier otro texto en caso de conflicto).
 3. `01-riesgos-y-preguntas-abiertas.md` — límites conocidos (R10 Spotify).
 4. `03-features-candidatas.md` — catálogo F01–F66 con prioridad.
 5. `transversal/stack-y-arquitectura.md` → `modelo-de-datos.md` → `privacidad-permisos.md` → `diseno-ux.md`.
-6. PRD de cada feature (tabla siguiente), en este orden: F60 → F01 → F40 → F10 → F20 → F30 → F15 → Should.
+6. `transversal/contrato-tecnico.md` (rutas, WebSocket, celdas, valores y errores), después el PRD de cada feature (tabla siguiente), en este orden: F60 → F01 → F40 → F10 → F20 → F30 → F15 → Should.
 
 ## 2. Cobertura de features
 | Features | PRD | Estado |
@@ -38,7 +38,7 @@
 - [x] Análisis de condiciones de Spotify (D-031, `transversal/revision-legal-spotify.md`). [ ] Confirmación escrita de Spotify (5 preguntas) y revisión por abogado; [x] términos de YouTube (D-032, `transversal/revision-youtube.md`); [ ] política de privacidad.
 - [ ] Maquetas de baja fidelidad de las pantallas centrales.
 - [ ] Nombre comercial, logotipo y textos legales.
-- [ ] Prueba de reproducibilidad (sección 5).
+- [x] Prueba de reproducibilidad, ronda 1 (2026-12-03): dos agentes sin contexto (backend e iOS) encontraron 66 y 16+22 puntos; corregidos en D-033. [ ] **Ronda 2** tras maquetas y OpenAPI (sección 5).
 
 ## 4. Decisiones pendientes que bloquean o condicionan la generación
 | Tema | Dónde | Efecto |
@@ -51,7 +51,7 @@
 | Fecha de nacimiento completa vs `isAdult` | F40 §14 | Modelo de datos |
 | Pesos de similitud, horario silencioso, informes de fallos | F23, F51 | Should |
 
-Un agente generador debe elegir un valor por defecto razonable para cada una, **anotarlo** como decisión nueva y no bloquearse, salvo el spike de Spotify, que sí requiere dispositivo físico.
+Los valores por defecto están fijados en `transversal/contrato-tecnico.md` (D-033); un agente generador **no debe inventar valores**: si falta alguno, lo anota como decisión nueva. El spike de Spotify requiere dispositivo físico.
 
 ## 5. Prueba de reproducibilidad (a ejecutar)
 1. Lanzar un agente nuevo sin historial con solo la carpeta `product/` y la orden "genera el modelo de datos, la API y las pantallas de la v1".
@@ -67,7 +67,7 @@ Un agente generador debe elegir un valor por defecto razonable para cada una, **
 - ✅ "Estilo" en F10 y F15: solo aparece para indicar que no existe en v1 (D-015); no hay contradicción.
 - ✅ "5 usuarios" en R10 y F15: describe el límite de Spotify, no el de la beta; ahora remiten a D-026 (beta de 10, límite de 25 por confirmar).
 
-**Pendientes:** numeración D-020 reservada para el spike de Spotify.
+**Pendientes de la ronda 1 de reproducibilidad (no cubiertos todavía):** OpenAPI completo (esquemas JSON de cada ruta), maquetas de baja fidelidad, catálogo de textos es/en, tabla de límites con copy de errores, diseño de tarjeta/mapa/lista del dueño, esquema de eventos de analítica, configuración definitiva del proyecto (URLs, client IDs). D-020 reservada para el spike de Spotify.
 
 ## 7. Mantenimiento
 Cada cambio de alcance o regla debe: (1) registrarse en `02-decisiones.md`, (2) actualizarse en el PRD afectado y en `modelo-de-datos.md` si toca datos, (3) reflejarse en este checklist si cambia la cobertura.

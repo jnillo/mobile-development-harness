@@ -13,14 +13,14 @@ Dar al usuario más control sobre qué ve (radio y similitud) y sobre quién est
 ## 3. Decisiones (D-029)
 - **F23:** el radio máximo sigue siendo **500 m** (D-021); el usuario puede **reducirlo** a 150, 300 o 500 m. No se puede aumentar (limitación de celdas y privacidad).
 - **F24:** similitud por **color principal + palabras del título** (decisión del usuario); solo entre personas cercanas.
-- **F35:** expulsar **desconecta** y se ofrece **bloquear** (flujo F42); sin veto temporal.
+- **F35:** expulsar **desconecta** y se ofrece **bloquear** (flujo F42); **veto de 24 h tras 3 expulsiones del mismo dueño** (RF-15, D-029, a validar).
 
 ## 4. Requisitos funcionales
 ### F23 · Radio configurable
 - **RF-01:** Ajustes → "Radio de búsqueda": 150, 300 o 500 m (predeterminado 500). El cambio filtra mapa y lista; no cambia lo que otros ven de mí.
 - **RF-02:** Se aplica por tramos de celda; "150 m" equivale a las celdas del primer tramo de distancia.
 - **RF-03:** La preferencia se guarda en la cuenta y se aplica de inmediato sin reiniciar la app.
-- **RF-04:** Conectarse sigue permitido solo dentro de los 500 m (D-006); un radio menor no impide mantener una conexión.
+- **RF-04:** **Lo que no se ve no se conecta:** con un radio reducido solo se puede iniciar conexión con quien aparece en mapa/lista (D-021, D-033); una **conexión ya iniciada se mantiene** aunque el radio se reduzca o la persona se aleje.
 
 ### F24 · Moods similares
 - **RF-05:** En el detalle de mi mood o desde "Cerca" se activa **Similares**, que ordena los cercanos por parecido a mi mood activo.

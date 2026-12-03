@@ -102,7 +102,7 @@ Entidad `MoodMusic` (parte de `Mood`):
 - `provider` (`spotify`), `type` (`playlist` | `nowPlaying`)
 - `contextUri` (playlist/álbum) o `trackUri` (si solo canción)
 - `name`, `coverUrl`, `ownerDisplayName`
-- `trackPreview[]` (títulos y artistas de las primeras canciones; ❓ sujeto a condiciones de Spotify)
+- (eliminado, D-031/D-033) `trackPreview[]`: no se guardan canciones; solo URI y metadatos con caducidad de 24 h.
 - `updatedAt`, `availability` (disponible | no disponible)
 Entidad `ProviderAccount` (por usuario): `provider`, tokens cifrados, `scopes`, `connectedAt`, `premium` (si se sabe).
 
@@ -117,7 +117,7 @@ Antes de implementar F15, un prototipo corto debe responder, **con un dispositiv
 **Salida del spike:** decisión sobre el mecanismo, lista de scopes, y ajuste de este PRD (D-020).
 
 ## 12. Permisos, privacidad y seguridad
-- Tokens de Spotify cifrados en el servidor (o Keychain); nunca en registros.
+- **Tokens de Spotify solo en el dispositivo (Keychain, PKCE)** (D-033); el servidor solo guarda `spotifyUserId`, `isPremium` y estado; nunca en registros.
 - Se piden los permisos mínimos; se explica cada uno.
 - La música de un mood es pública para usuarios cercanos: se indica en el editor.
 - "Ahora suena" revela hábitos de escucha: se muestra una vista previa de lo que se compartirá y el usuario puede pausarlo.

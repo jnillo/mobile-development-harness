@@ -8,7 +8,7 @@
 | ID | Feature | Prio | Notas |
 |---|---|---|---|
 | F01 | Registro e inicio de sesión | M | Sign in with Apple obligatorio si se ofrecen otros logins sociales. |
-| F02 | Perfil básico (nombre visible, avatar, bio corta) | M | |
+| F02 | Perfil básico (nombre visible y avatar; sin bio, D-024) | M | |
 | F03 | Conectar cuenta de Spotify (OAuth) | M | Necesaria para oír y para crear la parte musical. |
 | F07 | Conectar cuenta de YouTube (opcional) | S → **aplazada fuera de v1 (D-032)** | D-011. Solo para elegir vídeos de mi cuenta; pegar un enlace no la requiere. |
 | F04 | Onboarding y solicitud de permisos (ubicación, notificaciones) | M | Con explicación clara del uso de la ubicación. |
@@ -19,9 +19,9 @@
 |---|---|---|---|
 | F10 | Editor de mood (título + combinar elementos) | M | Pantalla central de creación. Título obligatorio que resume el mood (D-015). |
 | F11 | Elemento: paleta de colores | M | |
-| F12 | Elemento: texto | M | Límite de caracteres por definir. |
+| F12 | Elemento: texto | M | Hasta 280 caracteres (D-013). |
 | F13 | Elemento: imágenes | M | Subida y moderación (R2). |
-| F14 | Elemento: vídeo de YouTube (excluyente con la música, D-031) (se pega un enlace o se elige de mi cuenta) | S | D-011. Reproducción incrustada, sin alojar vídeo propio. Sin moderación de archivos, pero el contenido sigue sujeto a reportes (R4). |
+| F14 | Elemento: vídeo de YouTube (excluyente con la música, D-031), se pega un enlace | S | D-011. Reproducción incrustada, sin alojar vídeo propio; **solo por enlace** (F07 aplazada). Sin moderación de archivos, pero el contenido sigue sujeto a reportes (R4). |
 | F15 | Elemento: música (playlist o "ahora suena") | M | D-010. Sin estilo en v1 (D-015). |
 | F16 | Moods guardados y alternar entre ellos | S | Se identifican por su título (D-015). |
 | F17 | Vista previa de mi mood antes de publicar | S | |
@@ -31,7 +31,7 @@
 |---|---|---|---|
 | F20 | Mapa de personas cercanas con su mood (color/avatar) | M | Con ubicación difuminada (F41). |
 | F21 | Lista de cercanos | M | Alternativa accesible al mapa. |
-| F22 | Detalle de un mood (previsualización) | M | ❓ ¿previsualizar sin conectar? |
+| F22 | Detalle de un mood (previsualización) | M | Previsualizar sin conectar: sí, todo menos el audio (D-022) |
 | F23 | Radio de proximidad configurable | S | |
 | F24 | Búsqueda de moods similares (solo entre personas) | S | Sin estilo musical: similitud por colores y título/texto. ❓ criterio a definir. |
 | F25 | Filtros (colores, título/texto; estilo musical en versión posterior) | C | |
@@ -80,7 +80,7 @@
 
 ## Resumen propuesto para la v1
 - **Must (25):** F01–F05, F10–F13, F15, F20–F22, F30–F34, F40–F44, F60, F62.
-- **Should (12):** F07, F14, F16, F17, F23, F24, F35, F51, F61, F63, F64, F66.
+- **Should (11):** F14, F16, F17, F23, F24, F35, F51, F61, F63, F64, F66.
 - **Could (5):** F25, F50, F52, F55, F65.
 - **Won't v1 (4):** F26, F27, F53, F54.
 

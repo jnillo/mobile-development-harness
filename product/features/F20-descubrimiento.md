@@ -29,9 +29,9 @@ Que un usuario vea **qué moods hay a su alrededor** (en un mapa y en una lista)
 
 ## 5. Reglas (D-021)
 1. **Radio fijo de 500 m** en v1 (F23 lo hace configurable más adelante).
-2. **Ubicación en celdas aproximadas:** el mundo se divide en celdas de unos **150 m**; cada persona se muestra en el **centro de su celda**, nunca en su punto exacto. La distancia se muestra por **tramos** ("a menos de 200 m", "a menos de 500 m"), nunca en metros exactos.
+2. **Ubicación en celdas aproximadas:** el mundo se divide en celdas de unos **150 m**; cada persona se muestra en el **centro de su celda**, nunca en su punto exacto. La distancia se muestra por **tramos** ("menos de 150 m", "300–500 m"), nunca en metros exactos.
 3. **Tarjeta de cada persona** (mapa y lista): color principal del mood y avatar, título del mood, nombre y tramo de distancia, indicador de música y número de conectados.
-4. **Lista ordenada por cercanía** (tramo de distancia y, dentro del tramo, mood publicado más recientemente). Se actualiza al abrir y con "tirar para actualizar"; no hay actualización en vivo.
+4. **Lista ordenada por cercanía** (tramo de distancia y, dentro del tramo, **orden aleatorio estable por sesión** (anti-triangulación, F40 RF-11)). Se actualiza al abrir y con "tirar para actualizar"; no hay actualización en vivo.
 5. **Quién aparece:** solo usuarios con un mood **publicado**, visibles (no en modo fantasma), no bloqueados por mí ni que me hayan bloqueado, y con ubicación **reciente**, de menos de **1 hora** (ver 7).
 
 ## 6. Requisitos funcionales
@@ -51,13 +51,13 @@ Que un usuario vea **qué moods hay a su alrededor** (en un mapa y en una lista)
 - **RF-11:** La lista es accesible por VoiceOver y ofrece el mismo contenido que el mapa.
 
 **F22 — Detalle y previsualización**
-- **RF-12:** El detalle muestra: título, nombre y avatar, colores (fondo teñido), texto, carrusel de imágenes, vídeo de YouTube (reproducible), música (carátula, nombre, canción) y número de conectados.
-- **RF-13:** **Previsualizar es posible sin conectarse:** se ve todo el contenido (título, colores, texto, imágenes, vídeo reproducible e información de la música); la **música no suena** hasta conectarse (D-022).
+- **RF-12:** El detalle muestra: título, nombre y avatar, colores (fondo teñido), texto, carrusel de imágenes, vídeo de YouTube (**miniatura con botón de reproducir; el reproductor solo estando conectado**, D-033), música (carátula, nombre, canción) y número de conectados.
+- **RF-13:** **Previsualizar es posible sin conectarse:** se ve todo el contenido (título, colores, texto, imágenes, miniatura del vídeo e información de la música); la **música no suena** hasta conectarse (D-022).
 - **RF-14:** El botón **Conectarme** ofrece "Entrar como invitado" o "Hacer match" (F30). Se desactiva con explicación si estoy fuera del radio o el mood está en match (solo el match).
 - **RF-15:** Si el mood está en match, muestra "en match con [nombre]" (F30, RF-27).
 - **RF-16:** Un menú **···** permite **reportar** el mood o **bloquear** al usuario (F42).
 - **RF-17:** Si el mood se despublica mientras lo veo, se muestra "Este mood ya no está disponible".
-- **RF-18:** El detalle se actualiza en tiempo real mientras está abierto (mismo canal que F34), sin necesidad de estar conectado.
+- **RF-18:** El detalle se actualiza en tiempo real mientras está abierto mediante una **suscripción transitoria de observador** (solo `mood.updated` y `mood.unpublished`), que se cierra al salir; no requiere estar conectado (D-033, `transversal/contrato-tecnico.md` §6).
 
 **Permisos, ubicación y actualización**
 - **RF-19:** La primera vez se pide permiso de ubicación **"al usar la app"** con una explicación clara; sin permiso, la pestaña muestra una pantalla explicativa y acceso a Ajustes.
@@ -115,7 +115,7 @@ Consulta de cercanos: usuarios con `Presence` reciente, `visible = true`, mood p
 - [ ] Dadas tres personas en la misma celda, entonces el mapa las agrupa en un marcador con el número 3.
 - [ ] Dado el modo lista, entonces las personas aparecen ordenadas por tramo de distancia.
 - [ ] Dado que hago "tirar para actualizar", entonces se recargan mapa y lista.
-- [ ] Dado que abro el detalle de un mood sin conectarme, entonces veo título, colores, texto, imágenes, vídeo reproducible y la información de la música sin que esta suene.
+- [ ] Dado que abro el detalle de un mood sin conectarme, entonces veo título, colores, texto, imágenes, miniatura del vídeo y la información de la música sin que esta suene.
 - [ ] Dado un mood a más de 500 m, entonces el botón Conectarme está desactivado con una explicación.
 - [ ] Dado un mood en match, entonces el detalle muestra "en match con [nombre]" y la opción de hacer match está desactivada.
 - [ ] Dado que el dueño despublica su mood mientras lo miro, entonces veo "Este mood ya no está disponible".

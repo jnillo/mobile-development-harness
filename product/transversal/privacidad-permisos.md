@@ -1,7 +1,7 @@
 # Privacidad y permisos (v1)
 
 - **Estado:** Borrador · **Última actualización:** 2026-12-03
-- Recoge de forma única lo que repiten los PRD (F01, F20, F40, F60). Si hay discrepancia, manda el PRD de la feature.
+- Recoge de forma única lo que repiten los PRD (F01, F20, F40, F60). Precedencia: `02-decisiones.md`, después `transversal/contrato-tecnico.md`, después los PRD.
 
 ## 1. Datos que trata la app
 | Dato | Finalidad | Dónde | Retención |
@@ -22,7 +22,7 @@
 |---|---|---|---|
 | Ubicación (mientras se usa) | Onboarding, tras pantalla explicativa | "Para mostrarte moods cerca y que otros te vean si quieres. Solo usamos una zona aproximada." | Modo limitado: editar mood, sin ver ni ser visto |
 | Notificaciones | Onboarding, tras explicación | "Para avisarte cuando alguien se conecte a tu mood." | La app funciona igual |
-| Fototeca / cámara | Al añadir imagen o avatar | "Para elegir imágenes para tu mood o tu avatar." | No se pueden añadir imágenes |
+| Fototeca (PHPicker, **sin permiso**) / cámara (con permiso) | Al añadir imagen o avatar | "Para elegir imágenes para tu mood o tu avatar." | No se pueden añadir imágenes |
 | Red local / otros | No se solicitan | | |
 
 Se pide ubicación aproximada o precisa indistintamente; el cálculo de celda funciona con ambas (RF-13 de F40).
