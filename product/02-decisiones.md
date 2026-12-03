@@ -1,0 +1,154 @@
+# 02 — Registro de decisiones
+
+Formato: ID · fecha · decisión · motivo · alternativas descartadas · documentos afectados.
+
+## D-001 · 2026-12-03 · "Conectarse a un mood" = sincronización en directo
+- **Decisión:** conectarse significa sincronizarse en directo con el mood de otra entidad mientras dura la conexión: escucho la misma playlist a la vez y mi mood refleja el suyo (colores, texto, imágenes, vídeos), y se actualiza si el suyo cambia.
+- **Motivo:** es la experiencia diferencial de la app.
+- **Descartadas para la v1:** consumir sin sincronizar, adoptar/copiar, remezclar. ❓ Queda por decidir si "ver sin conectarme" (previsualizar) existe como paso previo.
+- **Implicaciones:** requiere backend con actualizaciones en tiempo casi real; la música depende de que el oyente tenga cuenta en el proveedor (ver R3).
+
+## D-002 · 2026-12-03 · Visibilidad pública cercana y mood persistente
+- **Decisión:** el mood es visible para cualquiera dentro del radio de proximidad y persiste hasta que su dueño lo cambie. Modo fantasma opcional.
+- **Descartadas:** mood con caducidad automática, audiencias configurables (seguidores/amigos).
+- **Implicaciones:** no hay sistema de seguidores en la v1. La privacidad se resuelve con ubicación difuminada y modo fantasma (R1).
+
+## D-003 · 2026-12-03 · Usuario principal de la v1: personas en lugares compartidos
+- **Decisión:** la v1 se diseña primero para personas en lugares compartidos (gimnasio, cafetería, pub). Los negocios existen como entidades que publican su mood, de forma ligera (comportamiento "negocio proyecta su ambiente").
+- **Refinada por D-004:** los negocios quedan fuera de la v1.
+
+## D-004 · 2026-12-03 · v1 solo personas; negocios en v2
+- **Decisión:** en la v1 solo existen usuarios (personas). Los negocios llegan en la v2.
+- **Motivo:** reducir alcance, evitar verificación de negocios (R9) y centrarse en validar la experiencia de conexión.
+- **Implicación de diseño:** el modelo de datos debe usar un concepto genérico de **Entidad** (tipo = persona) para que añadir negocios no obligue a rehacerlo. La búsqueda por tipo de entidad queda para v2. El "mood del lugar" y los pines fijos en el mapa también se aplazan.
+
+## D-005 · 2026-12-03 · El mood propio se guarda y restaura al conectarse
+- **Decisión:** al conectarme a otro mood, el mío se conserva; al desconectarme, se restaura.
+
+## D-006 · 2026-12-03 · Una sola conexión a la vez
+- **Decisión:** un usuario puede estar conectado como máximo a una entidad simultáneamente.
+
+## D-007 · 2026-12-03 · La conexión es visible para el mood al que me conecto
+- **Decisión:** el dueño del mood ve un contador y la lista de usuarios conectados. Si activo el modo fantasma, me conecto de forma anónima.
+- **Pendiente:** qué ve exactamente el dueño de un usuario fantasma (¿cuenta en el contador pero sin nombre?).
+
+## D-008 · 2026-12-03 · Música: Spotify, playlist compartida a ritmo propio
+- **Decisión:** proveedor de música de la v1 = **Spotify**. La sincronización es de **playlist**: cada usuario la reproduce a su ritmo (no se sincroniza el punto exacto de la canción).
+- **Descartadas:** Apple Music en v1, sincronización a nivel de canción/segundo.
+- **Confirmada el 2026-12-03 tras evaluar R10:** se mantiene Spotify como único proveedor en v1, asumiendo el riesgo (ver `01-riesgos-y-preguntas-abiertas.md`). Consecuencia: hasta obtener el modo ampliado de Spotify, la v1 funciona como **beta cerrada** (~5 usuarios en la allowlist). Apple Music queda como alternativa futura; la capa de música debe diseñarse detrás de una abstracción de proveedor.
+
+## D-009 · 2026-12-03 · Sin cuenta de Spotify: ver pero no oír
+- **Decisión:** quien no tenga cuenta/suscripción de Spotify ve título, carátula y artista de la playlist, con aviso para suscribirse; el resto del mood (texto, colores, imágenes, vídeos) sí se sincroniza.
+
+## D-010 · 2026-12-03 · Creación de la parte musical: playlist fija o "ahora suena"
+- **Decisión:** el usuario elige entre (a) una playlist existente etiquetada con un estilo, o (b) compartir lo que suena en ese momento.
+- **Pendiente:** si el "ahora suena" también se sincroniza como playlist o como canción suelta; límites de frecuencia de consulta a la API.
+
+## D-011 · 2026-12-03 · Vídeo = enlaces de YouTube (misma estrategia que la música)
+- **Decisión:** el elemento vídeo del mood es un vídeo de YouTube: se pega un enlace o se elige desde la cuenta de YouTube enlazada (opcional). No se aloja vídeo propio.
+- **Motivo:** evita coste de almacenamiento y moderación de archivos, y es coherente con el enfoque de música.
+- **Descartada:** subida de vídeo propio.
+- **Límite conocido:** "ver lo que está viendo ahora" no es viable; solo se comparte lo que el usuario elige poner en su mood.
+- **Pendiente:** verificar en la documentación oficial las cuotas de la API de YouTube, los permisos OAuth necesarios (F07) y las condiciones del reproductor incrustado en iOS.
+
+## D-012 · 2026-12-03 · Prioridades MoSCoW de la v1 validadas
+- **Decisión:** se aprueba la lista de prioridades de `03-features-candidatas.md` sin cambios (Must 25, Should 12, Could 5, Won't 4), incluyendo F14 (vídeo) y F24 (similares) como Should y F22 (previsualizar) como Must.
+- **Siguiente paso:** redactar el PRD de cada feature Must, empezando por el núcleo.
+
+## D-013 · 2026-12-03 · Reglas de composición del mood (F10)
+- **Decisión:** un mood necesita al menos 1 elemento de cualquier tipo; colores = 1 principal + 1 secundario; texto ≤ 280 caracteres; hasta 4 imágenes; estilo musical deducido automáticamente de los géneros de Spotify.
+- **Pendiente:** verificar que la API de Spotify sigue exponiendo géneros (R10). Plan B: lista cerrada de estilos definida por nosotros.
+- **Documento:** `features/F10-editor-de-mood.md`.
+
+## D-014 · 2026-12-03 · Moderación, enlaces y Spotify opcional (F10)
+- **Decisión:** moderación automática previa + revisión humana posterior por reportes; texto del mood sin enlaces clicables; publicar un mood no requiere Spotify conectado.
+- **Nota sobre D-013:** el estilo musical queda superado por D-015.
+- **Fuentes:** [Spotify, guía de migración feb-2026](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide), [changelog feb-2026](https://developer.spotify.com/documentation/web-api/references/changes/february-2026).
+
+## D-015 · 2026-12-03 · Título del mood; estilo musical aplazado
+- **Decisión:** el mood tiene un **título** (≤ 60 caracteres, ej. "Entrenando duro en el gym") que resume el mood, lo engloba y sirve de referencia para los moods guardados. El **estilo musical se aplaza** a una versión posterior; en v1 la playlist se comparte sin estilo.
+- **Reemplaza:** la parte de D-013 sobre estilo automático por géneros de Spotify.
+- **Efectos:** F15 sin estilo; F24 (similares) debe basarse en colores y título/texto; F25 (filtros) sin estilo; R10 pierde la dependencia de géneros.
+- **Confirmado:** el título es **obligatorio**; un mood con solo título es válido. Sustituye la regla de D-013 de "al menos 1 elemento".
+
+## D-016 · 2026-12-03 · Reglas de la conexión en directo (F30–F34)
+- **Decisión:** se inicia la conexión solo dentro del radio, pero permanece al alejarse; se sincronizan título, colores, texto, imágenes, vídeo de YouTube y playlist de Spotify; si el dueño cambia la playlist, la mía cambia sola con aviso (y puedo silenciar la música sin desconectar); al desconectarme, la reproducción se detiene.
+- **Documento:** `features/F30-conexion-en-directo.md`.
+- **Pendientes:** qué ocurre con mi mood publicado mientras estoy conectado, límites de conectados por mood, reproducción en segundo plano y mecanismo de Spotify (F15).
+
+## D-017 · 2026-12-03 · Conexión con dos modos: Invitado y Match (jam)
+- **Decisión:** al conectarse a un mood se elige entre **Invitado** (visito su mood sin cambiar el mío) y **Match** (adopto su mood: mi mood publicado refleja el suyo mientras dure, como una jam, y se restaura el mío al desconectar). En v1 Match es solo entre personas; con negocios (v2) permitirá adoptar su ambiente.
+- **Complementa:** D-001, D-005, D-016.
+- **Otras decisiones de F30–F34:** un conectado ve solo el contador; sin límite de conectados por mood; si el dueño pasa a modo fantasma las conexiones existentes se mantienen.
+- **Documento:** `features/F30-conexion-en-directo.md`.
+- **Pendientes:** visibilidad del match para los demás, cadenas de match, mecanismo de Spotify (F15).
+
+## D-018 · 2026-12-03 · Match visible, sin cadenas, lista con marca
+- **Decisión:** un mood en match muestra "en match con [nombre]" (sin nombre si el origen está en modo fantasma); no se puede hacer match con alguien que ya está en match (sí entrar como invitado); el dueño ve en su lista quién es Invitado y quién Match.
+- **Regla añadida (propuesta mía, a validar):** quien tiene matches entrantes no puede iniciar un match propio sin antes resolverlos, para que no haya cadenas de más de un nivel.
+- **Documento:** `features/F30-conexion-en-directo.md`.
+
+## D-019 · 2026-12-03 · Reglas de la música (F15)
+- **Decisión:** solo se pueden elegir playlists **propias o colaborativas** (Spotify solo da el contenido de esas); "ahora suena" comparte el **contexto** (playlist/álbum) o, si no hay, la **canción**; el mecanismo de reproducción en el oyente (Web API de Spotify o App Remote) se decide **tras una prueba técnica** con dispositivo físico.
+- **Hechos verificados:** iniciar reproducción por la Web API exige Premium en el oyente; el contenido de playlists ajenas no se devuelve; el modo desarrollo exige Premium al propietario y limita a 5 usuarios.
+- **Documento:** `features/F15-musica-spotify.md`.
+- **Pendiente:** D-020 con el resultado del spike.
+
+## D-021 · 2026-12-03 · Reglas de descubrimiento (F20–F22)
+- **Decisión:** radio fijo de 500 m en v1; ubicación en celdas aproximadas (~150 m) con distancia por tramos; tarjeta con color y avatar, título, nombre y distancia aproximada, indicador de música y número de conectados; lista ordenada por cercanía que se actualiza al abrir y al tirar para actualizar (sin tiempo real); máximo de 100 personas.
+- **Propuestas mías a validar:** frescura de 3 horas, previsualización completa sin música audible, ubicación solo con la app abierta, agrupación de marcadores por celda.
+- **Documento:** `features/F20-descubrimiento.md`. (D-020 queda reservado para el resultado del spike de música, F15.)
+
+## D-022 · 2026-12-03 · Frescura, previsualización, celda y anti-trampas (F20–F22)
+- **Decisión:** una persona aparece en el mapa si su ubicación se actualizó en la última **hora**; el detalle se puede previsualizar completo salvo el audio; la **celda se calcula en el dispositivo** (el servidor nunca recibe la posición exacta); se rechazan cambios de celda imposibles por velocidad.
+- **Efecto:** sustituye la frescura de 3 horas propuesta en D-021.
+- **Riesgo anotado:** con 1 hora y una beta de unos 5 usuarios, el mapa estará casi vacío; planificar datos simulados o modo de prueba (F62).
+
+## D-023 · 2026-12-03 · Privacidad y seguridad (F40–F44)
+**Decisión:**
+- **Modo fantasma:** no aparezco en mapa ni lista, pero veo a los demás y puedo conectarme; mi conexión es anónima ("Anónimo" en la lista del dueño, cuenta en el contador). Mantiene conexiones existentes (D-007). No permite Match (solo Invitado) mientras esté activo.
+- **Bloqueo:** invisibilidad mutua; cierra conexiones activas entre ambos; el bloqueado no recibe aviso.
+- **Edad mínima:** 18+, declarada por fecha de nacimiento; términos y privacidad con aceptación explícita.
+- **Reportes:** 3 reportes de usuarios distintos ocultan preventivamente el mood o perfil hasta revisión humana; 1–2 entran en cola. Reportes de menor de edad, prioritarios.
+- **Moderación:** automática previa (texto e imágenes) + humana posterior (D-014); vídeo y música se moderan por reporte.
+**Motivo:** cumplir App Store 1.2 y 5.1, reducir riesgo legal (ubicación entre desconocidos) y abuso de reportes.
+**Descartadas:** fantasma solo observador o total; bloqueo unidireccional; edad 13+/16+; ocultar con 1 reporte (abusable); solo revisión humana sin ocultación.
+**Pendiente:** proveedor de moderación automática, guardar fecha de nacimiento completa o solo `isAdult`, quién modera en la beta, verificación de edad.
+
+## D-024 · 2026-12-03 · Cuenta, perfil, onboarding y ajustes (F01–F05)
+- **Decisión:** acceso con **Apple, Google y correo + contraseña** (Apple siempre ofrecido); perfil = nombre visible (2–30) + avatar opcional, sin bio; Spotify como paso opcional y saltable del onboarding; borrado de cuenta **inmediato e irreversible** con doble confirmación.
+- **Motivo:** máxima facilidad de entrada, perfil mínimo (el mood expresa la identidad), menos moderación y fricción.
+- **Descartadas:** solo Apple; bio de 140 caracteres; Spotify obligatorio; borrado con 30 días de gracia.
+- **Efecto:** el baneo es menos fuerte con varios métodos (ver F01 sección 14); se acepta en beta cerrada.
+- **Pendiente:** proveedor de autenticación (con F60), baneo efectivo antes de beta abierta.
+- **Documento:** `features/F01-cuenta-perfil-onboarding.md`.
+
+## D-025 · 2026-12-03 · Backend, tiempo real y beta (F60, F62)
+- **Decisión:** **backend propio** (también autenticación propia, resuelve la pendiente de D-024); tiempo real por **WebSocket, un canal por mood conectado** (<2 s), con descubrimiento por consulta; **lista de acceso por correos aprobados** con solicitud de acceso; **usuarios simulados solo en staging/desarrollo**, bloqueados en producción.
+- **Motivo:** control total del modelo de ubicación por celdas y de la privacidad; la beta con pocos usuarios necesita datos simulados para probar el mapa.
+- **Descartadas:** BaaS (Supabase/Firebase); sondeo; códigos de invitación; modo demo dentro de la app; sin simulación.
+- **Pendiente:** stack y alojamiento (región UE), proveedor de moderación automática, Hide My Email vs allowlist, límite de beta 5 o 25.
+- **Documento:** `features/F60-backend-y-beta.md`.
+
+## D-026 · 2026-12-03 · Beta cerrada de 10 usuarios (F62, R10)
+- **Decisión:** la beta cerrada admite hasta **10 usuarios activos** (límite configurable en la lista de acceso).
+- **Condición:** el modo desarrollo de Spotify limitaba a 5 usuarios; la guía de migración indica 25 desde julio de 2026. Se debe **confirmar en el panel de Spotify** antes de invitar a más de 5. Si el límite real fuese 5, se solicita el modo ampliado o los usuarios 6–10 entrarían sin Spotify.
+- **Efecto:** sustituye "~5 usuarios" en F62, F20 y F60; mejora algo la densidad del mapa, que sigue necesitando datos simulados.
+
+## D-027 · 2026-12-03 · Stack técnico y dirección visual
+- **Decisión:** backend en **Go + PostgreSQL**; alojamiento en **PaaS de la UE**; app **SwiftUI, iOS 17+**; dirección visual con **el color del mood como protagonista**, interfaz neutra y modo claro/oscuro.
+- **Motivo:** concurrencia barata para WebSocket, despliegue simple para 10 usuarios, MapKit y APIs modernas, coherencia con D-001.
+- **Descartadas:** Node, Swift/Vapor; AWS/GCP y VPS; iOS 16 y UIKit; estilo siempre oscuro.
+- **Pendiente:** PaaS concreto, Redis vs LISTEN/NOTIFY, algoritmo de celdas, proveedor de moderación.
+- **Documentos:** `transversal/stack-y-arquitectura.md`, `modelo-de-datos.md`, `diseno-ux.md`, `privacidad-permisos.md`.
+
+## D-028 · 2026-12-03 · Nombre, usuario objetivo y criterios de éxito (visión)
+- **Decisión:** nombre de trabajo **Mood** (el comercial se cierra antes del lanzamiento); usuario objetivo **amantes de la música**, adultos que usan Spotify; éxito de la beta: ≥80 % publica mood el primer día, ≥20 conexiones reales entre testers en 2 semanas, p95 de propagación < 2 s.
+- **Descartadas:** adultos 18–35 en espacios compartidos (genérico) y asistentes a eventos (exige escala); incluir "sin incidentes de privacidad" como métrica (queda como requisito).
+- **Documento:** `00-vision.md` v0.2.
+
+## D-029 · 2026-12-03 · Features Should
+- **Decisión (validada por el usuario):** vídeo de YouTube por **enlace pegado**, cuenta de YouTube opcional (F14/F07); hasta **10 moods guardados** con activación de un toque (F16); similitud por **color + título** (F24); expulsar **desconecta y ofrece bloquear** (F35).
+- **Propuestas mías por defecto (revisables):** radio reducible a 150/300/500 m sin superar 500 m (F23); push de conexión agrupado, sin identidad de anónimos (F51); analítica propia sin SDK de terceros y sin ubicación ni contenido (F61); español e inglés (F63); WCAG 2.2 AA (F64); modo oscuro que sigue al sistema (F66); veto de 24 h tras 3 expulsiones del mismo dueño (F35, a validar).
+- **Pendiente:** términos y cuotas de YouTube, pesos de similitud, horario silencioso de push, proveedor de informes de fallos.
+- **Documentos:** `features/F14-video-youtube.md`, `F16-moods-guardados-y-vista-previa.md`, `F23-descubrimiento-ampliado.md`, `F51-plataforma-notificaciones-idiomas-accesibilidad.md`.

@@ -1,0 +1,147 @@
+# F01 — Cuenta, perfil, onboarding y ajustes
+
+- **ID:** F01 (agrupa F02 perfil, F03 conectar Spotify, F04 onboarding y permisos, F05 ajustes y borrado de cuenta)
+- **Estado:** Borrador
+- **Prioridad v1:** Must
+- **Última actualización:** 2026-12-03
+
+## 1. Objetivo
+Permitir que una persona adulta cree su cuenta, defina cómo se muestra, conecte Spotify si quiere y conceda los permisos necesarios entendiendo para qué sirven, y que pueda gestionar y borrar su cuenta dentro de la app.
+
+## 2. Historias de usuario
+- Como persona nueva, quiero registrarme con Apple, Google o correo y contraseña, para usar el método que prefiera.
+- Como usuario, quiero un nombre y un avatar para que me reconozcan al conectarse a mi mood.
+- Como usuario, quiero conectar Spotify durante el onboarding o más tarde, sin que sea obligatorio.
+- Como usuario, quiero entender por qué se pide la ubicación antes de concederla.
+- Como usuario, quiero borrar mi cuenta y mis datos desde la app.
+
+## 3. Alcance
+**Incluye:** registro e inicio de sesión (Apple, Google, correo), recuperación de contraseña, perfil (nombre y avatar), conexión de Spotify (OAuth), onboarding, permisos de ubicación y notificaciones, pantalla de ajustes, cierre de sesión, borrado de cuenta.
+**No incluye:** conexión de YouTube (F07, Should), verificación de identidad, bio, nombre de usuario único, cambio de correo con verificación avanzada (✅ solo cambio básico, ver RF-12), segundo factor (v2).
+
+## 4. Decisiones (D-024)
+| Tema | Regla |
+|---|---|
+| **Métodos de acceso** | **Sign in with Apple, Google y correo + contraseña** (los tres). Con Google o correo se ofrece Apple obligatoriamente (guideline 4.8). |
+| **Identidad** | Una cuenta = un usuario; si el mismo correo llega por varios métodos, se vinculan a la misma cuenta tras verificación. |
+| **Perfil** | **Nombre visible (2–30 caracteres) + avatar opcional.** Sin avatar: iniciales sobre el color principal del mood. Sin bio. |
+| **Spotify** | **Paso opcional y saltable del onboarding**; si se salta, se solicita al añadir o escuchar música. |
+| **Borrado** | **Inmediato e irreversible** con doble confirmación. |
+| **Edad y términos** | Fecha de nacimiento 18+ y aceptación de términos antes de crear la cuenta (D-023, F44). |
+
+## 5. Requisitos funcionales
+
+### Registro e inicio de sesión (F01)
+- **RF-01:** La pantalla de bienvenida ofrece "Continuar con Apple", "Continuar con Google" y "Continuar con correo".
+- **RF-02:** Con correo: campos correo y contraseña (mín. 10 caracteres, no en lista de contraseñas comunes); se envía un **correo de verificación** y no se puede continuar hasta verificarlo.
+- **RF-03:** Recuperar contraseña por correo con enlace de un solo uso que caduca a las 60 minutos.
+- **RF-04:** Tras la primera autenticación (cualquier método), si no hay cuenta, se pasa a pedir fecha de nacimiento y aceptación de términos (F44). Si es < 18, se rechaza (D-023).
+- **RF-05:** Si una cuenta existente se intenta crear con otro método y el mismo correo verificado, se pide iniciar sesión por el método original y vincular (no se duplican cuentas).
+- **RF-06:** La sesión persiste en el dispositivo (token seguro en Keychain) y se renueva sin pedir credenciales mientras sea válida. Cerrar sesión borra el token local.
+- **RF-07:** Cuentas suspendidas o baneadas ven un mensaje y no pueden entrar (F40). El baneo se asocia al identificador de la cuenta de Apple/Google/correo y al dispositivo (limitado, ver sección 14).
+- **RF-08:** Se limita el número de intentos de acceso fallidos (5 por 15 min por correo/IP) con mensaje genérico para no revelar si el correo existe.
+- **RF-09:** Allowlist de beta (F62): si el correo/identificador no está en la lista, se muestra "Beta cerrada" y se ofrece pedir acceso.
+
+### Perfil (F02)
+- **RF-10:** El onboarding pide **nombre visible** (2–30 caracteres, sin saltos de línea) y, opcionalmente, **avatar** desde fototeca o cámara (recorte cuadrado, EXIF eliminado). Se modera igual que el contenido (F43).
+- **RF-11:** El nombre y el avatar se muestran en el mapa/lista (si no estoy en fantasma), en el detalle del mood y en la lista del dueño al conectarme.
+- **RF-12:** El usuario puede cambiar nombre y avatar en Ajustes → Perfil; el cambio se propaga a las conexiones activas. Cambiar el correo exige confirmar con contraseña (o reautenticar con Apple/Google) y verificar el nuevo correo.
+- **RF-13:** Sin avatar se muestran las iniciales sobre el color principal del mood (o el neutro).
+
+### Conectar Spotify (F03)
+- **RF-14:** El onboarding incluye un paso "Conecta Spotify" con explicación (para oír las playlists de otros y compartir la tuya) y botón **Saltar**.
+- **RF-15:** La conexión usa OAuth con PKCE mediante `ASWebAuthenticationSession`; solo se piden los permisos necesarios (ver F15 sección 5). Tokens guardados en Keychain; el servidor solo guarda lo imprescindible.
+- **RF-16:** El estado de Spotify (conectado / no conectado / requiere Premium / error) se muestra en Ajustes → Cuentas conectadas, con **Desconectar**.
+- **RF-17:** Si el usuario salta el paso, al añadir o escuchar música se le ofrece conectar en ese momento (D-014).
+- **RF-18:** Si el usuario no es Premium, se informa de que verá la música pero no la oirá (D-009).
+- **RF-19:** Desconectar Spotify elimina los tokens locales y remotos y retira la música del mood publicado con aviso.
+
+### Onboarding y permisos (F04)
+- **RF-20:** Flujo: bienvenida → acceso/registro → fecha de nacimiento y términos → nombre y avatar → Spotify (opcional) → **ubicación** → notificaciones → crear primer mood (o saltar).
+- **RF-21:** Antes del diálogo del sistema de ubicación, una pantalla propia explica: se usa solo con la app abierta, se calcula una zona aproximada en el dispositivo y no se comparte la posición exacta (D-022). Se pide "Mientras se usa la app".
+- **RF-22:** Si deniega la ubicación, la app queda en modo limitado: puede editar su mood pero no ver ni ser visto; pantalla con explicación y acceso directo a Ajustes del sistema.
+- **RF-23:** Las notificaciones se piden con una pantalla previa que explica cuándo se usarán (p. ej. alguien se conectó a tu mood, F51); si deniega, la app funciona igual.
+- **RF-24:** El onboarding se puede interrumpir y se retoma en el paso pendiente al reabrir la app.
+- **RF-25:** El primer mood se ofrece al final del onboarding con el editor (F10); saltarlo lleva al mapa con un aviso "Aún no tienes mood".
+
+### Ajustes y borrado de cuenta (F05)
+- **RF-26:** Ajustes agrupa: Perfil; Cuentas conectadas (Spotify); Privacidad (modo fantasma, usuarios bloqueados); Notificaciones; Idioma (F63); Apariencia (F66); Legal (términos, privacidad, licencias); Soporte (contacto, reportar un problema); Cerrar sesión; Borrar cuenta.
+- **RF-27:** **Cerrar sesión** vuelve a la bienvenida y desconecta/despublica el estado en el servidor (deja de aparecer en el mapa).
+- **RF-28:** **Borrar cuenta** requiere doble confirmación (aviso de consecuencias + escribir "BORRAR" o reautenticar). Al confirmar, se elimina **de inmediato**: perfil, mood, imágenes, presencia, conexiones, bloqueos propios, tokens de Spotify y registros vinculados, y se revoca el acceso a Apple (revocación de token) y Spotify cuando existan.
+- **RF-29:** Se conservan, anonimizados, los reportes recibidos y decisiones de moderación el tiempo legal mínimo (D-023). Un usuario baneado que borra su cuenta mantiene el baneo sobre su identificador.
+- **RF-30:** Las conexiones activas del usuario que borra y de quienes están conectados a él se cierran con el aviso genérico "La conexión terminó".
+- **RF-31:** Tras borrar, la app muestra confirmación y vuelve a la bienvenida; se puede volver a registrar con el mismo método como cuenta nueva.
+- **RF-32:** Ajustes muestra la versión de la app y un enlace a la política de privacidad.
+
+## 6. Flujos y pantallas
+**Feliz:** bienvenida → Continuar con Apple → fecha de nacimiento + términos → nombre y avatar → Spotify (conectar) → ubicación (explicación + diálogo) → notificaciones → editor de mood → mapa.
+**Alternativos:** correo → verificación → continúa; denegar ubicación → modo limitado; saltar Spotify; menor de 18 → rechazo; correo ya existente por otro método → vincular; olvido de contraseña; borrar cuenta.
+**Pantallas:** bienvenida, correo/contraseña, verificación de correo, recuperar contraseña, fecha de nacimiento, términos, nombre y avatar, conectar Spotify, explicación de ubicación, explicación de notificaciones, ajustes (y subpantallas), confirmación de borrado.
+**Estados de sesión:** sin sesión, registrando, onboarding incompleto, activo, en modo limitado (sin ubicación), suspendido, baneado.
+
+## 7. Reglas de negocio y casos límite
+- Un correo sin verificar no puede crear cuenta ni vincularse a otra.
+- Si Apple oculta el correo ("Hide My Email"), se usa el relé de Apple como correo de la cuenta; los avisos por correo llegan al relé.
+- Si el nombre visible es rechazado por moderación, se pide otro; no se crea la cuenta sin nombre válido.
+- Un usuario puede cambiar su nombre un máximo de 3 veces cada 30 días (anti-suplantación).
+- Si el token de Spotify expira o se revoca desde Spotify, el estado pasa a "requiere reconectar" sin perder el mood; la música muestra aviso.
+- Si el usuario borra la app sin borrar cuenta, la cuenta y su mood siguen existiendo hasta que la presencia caduque (1 h, D-022); no es borrado.
+- Borrado de cuenta mientras hay una operación de moderación en curso: el contenido se elimina, pero el reporte se conserva anonimizado.
+
+## 8. Datos
+- `User`: `id`, `email` (opcional si Apple lo oculta), `emailVerified`, `authProviders[]` (apple|google|password), `displayName`, `avatarUrl`, `isAdult`, `birthYear`, `termsAcceptedVersion`, `termsAcceptedAt`, `status`, `ghostMode`, `locale`, `createdAt`, `deletedAt` (nulo; se borra físicamente).
+- `Entity` (tipo persona) enlazada 1:1 con `User` (D-004).
+- `SpotifyLink`: `userId`, estado, tokens cifrados, `isPremium`, `scopes`, `linkedAt`.
+- `Session`/`RefreshToken`: dispositivo, caducidad, revocación.
+- `OnboardingProgress`: paso actual.
+
+## 9. Permisos, privacidad y seguridad
+- Permisos: ubicación (When In Use), notificaciones, fototeca/cámara para avatar (contextual).
+- Contraseñas con hash robusto (argon2/bcrypt) en el servidor; nunca en registros.
+- Tokens en Keychain; cierre de sesión revoca el refresh token.
+- Borrado cumple App Store 5.1.1(v) y RGPD (supresión); se documenta qué se conserva y por qué.
+- No se muestra el correo a otros usuarios.
+
+## 10. Requisitos no funcionales
+- Registro con Apple/Google en menos de 30 s sin contar el onboarding.
+- Sesión persistente; reapertura de la app sin pedir login mientras el refresh token sea válido.
+- Borrado de cuenta completado en menos de 10 s para el usuario; limpieza de almacenamiento (imágenes) completada en menos de 24 h con registro.
+- Accesibilidad: VoiceOver y Dynamic Type en todo el onboarding; no depender solo del color.
+- Textos en español e inglés (F63).
+
+## 11. Criterios de aceptación
+- [ ] Dada la bienvenida, entonces aparecen Apple, Google y correo, y Apple siempre está disponible.
+- [ ] Dado un registro con correo sin verificar, entonces no puedo continuar al onboarding.
+- [ ] Dada una contraseña de 6 caracteres, entonces se rechaza con el motivo.
+- [ ] Dado un registro con fecha de nacimiento de menor de 18, entonces se rechaza y no se crea cuenta.
+- [ ] Dado un correo ya registrado con Apple, cuando intento crear cuenta con Google con el mismo correo verificado, entonces se me pide vincular, no se crea una cuenta duplicada.
+- [ ] Dado un nombre de 1 carácter o de 31, entonces no se acepta.
+- [ ] Dado un perfil sin avatar, entonces se muestran iniciales sobre el color del mood.
+- [ ] Dado el paso de Spotify, cuando pulso Saltar, entonces continúo y más tarde se me ofrece al añadir música.
+- [ ] Dado un usuario sin Premium, cuando conecta Spotify, entonces se le informa de que no oirá la música.
+- [ ] Dada la explicación de ubicación, cuando acepto, entonces aparece el diálogo del sistema; si deniego, la app queda en modo limitado con acceso a Ajustes.
+- [ ] Dado que interrumpo el onboarding, cuando reabro la app, entonces continúo en el paso pendiente.
+- [ ] Dado que cierro sesión, entonces dejo de aparecer en el mapa de otros.
+- [ ] Dado que confirmo el borrado de cuenta, entonces mi perfil, mood, imágenes y tokens se eliminan y me desconecto.
+- [ ] Dado el borrado de cuenta, entonces las personas conectadas a mi mood se desconectan con aviso.
+- [ ] Dado un correo fuera de la allowlist de beta, entonces veo "Beta cerrada" y puedo solicitar acceso.
+- [ ] Dados 5 intentos fallidos, entonces se bloquea el acceso temporalmente con mensaje genérico.
+
+## 12. Dependencias
+F40–F44 (edad, términos, fantasma, baneo), F10 (primer mood), F15 y F03 (Spotify), F43 (moderación de nombre y avatar), F60 (backend de autenticación), F62 (allowlist), F63 (idiomas), F66 (modo oscuro).
+
+## 13. Métricas
+- Conversión por paso del onboarding.
+- % que conecta Spotify en el onboarding y después.
+- % que concede ubicación y notificaciones.
+- Tiempo del registro al primer mood.
+- Cuentas borradas.
+
+## 14. Preguntas resueltas y abiertas
+**Resueltas (D-024):** métodos Apple, Google y correo; perfil nombre + avatar; Spotify opcional saltable; borrado inmediato.
+
+**Abiertas:**
+- ❓ **Proveedor de autenticación:** servicio gestionado (p. ej. Firebase Auth, Supabase, Auth0) vs. propio. Se decide con el backend (F60).
+- ❓ **Baneo efectivo:** con tres métodos, un usuario baneado puede crear otra cuenta con otro correo; aceptable en beta cerrada (allowlist), revisar antes de abrir la beta.
+- ❓ **Correo de soporte y dominio** para correos de verificación.
+- ❓ **Nombre visible duplicado:** permitido en v1 (sin nombre único).

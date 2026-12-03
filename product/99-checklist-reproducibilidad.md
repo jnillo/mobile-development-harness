@@ -1,0 +1,71 @@
+# 99 — Checklist de reproducibilidad
+
+- **Estado:** v0.1 · **Última actualización:** 2026-12-03
+- **Objetivo:** que un agente (o persona) sin contexto previo pueda generar la app **Mood** desde cero leyendo solo `product/`. Este documento indica el orden de lectura, qué está cerrado y qué falta.
+
+## 1. Orden de lectura para generar la app
+1. `00-vision.md` — qué es, para quién, alcance, éxito.
+2. `02-decisiones.md` — D-001…D-029 (manda sobre cualquier otro texto en caso de conflicto).
+3. `01-riesgos-y-preguntas-abiertas.md` — límites conocidos (R10 Spotify).
+4. `03-features-candidatas.md` — catálogo F01–F66 con prioridad.
+5. `transversal/stack-y-arquitectura.md` → `modelo-de-datos.md` → `privacidad-permisos.md` → `diseno-ux.md`.
+6. PRD de cada feature (tabla siguiente), en este orden: F60 → F01 → F40 → F10 → F20 → F30 → F15 → Should.
+
+## 2. Cobertura de features
+| Features | PRD | Estado |
+|---|---|---|
+| F01–F05 | `features/F01-cuenta-perfil-onboarding.md` | Escrito |
+| F10–F13 | `features/F10-editor-de-mood.md` | Escrito |
+| F15 | `features/F15-musica-spotify.md` | Escrito; **spike pendiente (D-020)** |
+| F20–F22 | `features/F20-descubrimiento.md` | Escrito |
+| F30–F34 | `features/F30-conexion-en-directo.md` | Escrito |
+| F40–F44 | `features/F40-privacidad-y-seguridad.md` | Escrito |
+| F60, F62 | `features/F60-backend-y-beta.md` | Escrito |
+| F07, F14 | `features/F14-video-youtube.md` | Escrito (Should) |
+| F16, F17 | `features/F16-moods-guardados-y-vista-previa.md` | Escrito (Should) |
+| F23, F24, F35 | `features/F23-descubrimiento-ampliado.md` | Escrito (Should) |
+| F51, F61, F63, F64, F66 | `features/F51-plataforma-notificaciones-idiomas-accesibilidad.md` | Escrito (Should) |
+| F25, F50, F52, F55, F65 | — | Could: sin PRD (fuera de v1) |
+| F26, F27, F53, F54 | — | Won't v1 |
+
+## 3. Comprobaciones de completitud
+- [x] Cada Must (25) y Should (12) tiene PRD con requisitos, flujos, datos y criterios de aceptación.
+- [x] Modelo de datos, arquitectura, UX y privacidad consolidados.
+- [x] Decisiones numeradas con motivo y alternativas descartadas.
+- [ ] Spike de Spotify (D-020): mecanismo de reproducción, segundo plano, metadatos.
+- [ ] Verificación de YouTube: términos, cuotas, OAuth (F07).
+- [ ] Confirmar límite real de usuarios del modo desarrollo de Spotify (5 vs 25, D-026).
+- [ ] Revisión legal de términos de Spotify/YouTube y política de privacidad (R3).
+- [ ] Maquetas de baja fidelidad de las pantallas centrales.
+- [ ] Nombre comercial, logotipo y textos legales.
+- [ ] Prueba de reproducibilidad (sección 5).
+
+## 4. Decisiones pendientes que bloquean o condicionan la generación
+| Tema | Dónde | Efecto |
+|---|---|---|
+| Mecanismo de reproducción Spotify | F15 §11, D-020 | Define F32 y la sincronización de música |
+| PaaS concreto, Redis vs `LISTEN/NOTIFY`, almacenamiento | stack §9 | Infraestructura |
+| Algoritmo de celdas (rejilla vs H3) y tamaño | F20 §15, stack §4 | Presencia y consultas |
+| Proveedor de moderación automática | F40 §14, F60 §14 | F43 |
+| Hide My Email vs allowlist | F60 §14 | Registro en beta |
+| Fecha de nacimiento completa vs `isAdult` | F40 §14 | Modelo de datos |
+| Pesos de similitud, horario silencioso, informes de fallos | F23, F51 | Should |
+
+Un agente generador debe elegir un valor por defecto razonable para cada una, **anotarlo** como decisión nueva y no bloquearse, salvo el spike de Spotify, que sí requiere dispositivo físico.
+
+## 5. Prueba de reproducibilidad (a ejecutar)
+1. Lanzar un agente nuevo sin historial con solo la carpeta `product/` y la orden "genera el modelo de datos, la API y las pantallas de la v1".
+2. Pedirle que liste, antes de escribir código, **todas las ambigüedades** que encuentre.
+3. Cada ambigüedad se resuelve en el documento correspondiente (no en el chat) y se registra en `02-decisiones.md`.
+4. Repetir hasta que el agente no encuentre ambigüedades bloqueantes.
+5. Generar la app dos veces y comparar el comportamiento frente a los criterios de aceptación de los PRD.
+
+## 6. Inconsistencias conocidas a revisar
+- **Match en modo fantasma:** F40 RF-05 lo prohíbe; F30 no lo recoge todavía. Revisar F30 y añadir la regla.
+- **Preguntas abiertas de `01-riesgos-y-preguntas-abiertas.md`:** la lista no está actualizada con D-016…D-029; conviene depurarla.
+- **F10:** menciona "estilo" en alguna sección residual de decisiones anteriores; la v1 no tiene estilo (D-015).
+- **F20 §15 y F60:** el límite de beta ya es 10 (D-026); revisar cualquier mención residual de "5 usuarios" en R10 y F15, que describen el límite de Spotify, no el de la beta.
+- **Numeración:** D-020 está reservado para el resultado del spike.
+
+## 7. Mantenimiento
+Cada cambio de alcance o regla debe: (1) registrarse en `02-decisiones.md`, (2) actualizarse en el PRD afectado y en `modelo-de-datos.md` si toca datos, (3) reflejarse en este checklist si cambia la cobertura.

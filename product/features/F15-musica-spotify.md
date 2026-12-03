@@ -1,0 +1,161 @@
+# F15 — Elemento música (Spotify)
+
+- **ID:** F15 (incluye la parte de música de F03, conexión con Spotify)
+- **Estado:** Borrador, con **prueba técnica pendiente** (sección 11)
+- **Prioridad v1:** Must
+- **Última actualización:** 2026-12-03
+
+## 1. Objetivo
+Permitir que un usuario ponga **música** en su mood (una playlist o lo que suena ahora) y que quienes se conecten a ese mood puedan **escucharla** o, si no pueden, al menos **verla**.
+
+## 2. Historias de usuario
+- Como usuario, quiero conectar mi cuenta de Spotify para elegir una de mis playlists como música de mi mood.
+- Como usuario, quiero compartir lo que estoy escuchando ahora mismo como música de mi mood.
+- Como usuario conectado a otro mood, quiero escuchar su playlist y ver título, carátula y artistas.
+- Como usuario sin Spotify o sin Premium, quiero ver qué música tiene un mood aunque no pueda oírla.
+
+## 3. Alcance
+**Incluye:** conexión con Spotify (OAuth); elegir una playlist propia o colaborativa; modo "ahora suena"; reproducción en el oyente; estado "ver pero no oír"; desconexión de Spotify.
+**No incluye:** estilo o género musical (aplazado, D-015); sincronización al segundo de la canción (D-008); otros proveedores como Apple Music (previsto tras una abstracción de proveedor, ver 8); playlists ajenas o editoriales de Spotify (D-019); crear o editar playlists desde la app.
+
+## 4. Decisiones que fundamentan este PRD
+| Decisión | Efecto |
+|---|---|
+| D-008 | Spotify, sincronización por playlist, cada uno a su ritmo. |
+| D-009 | Sin cuenta/suscripción: se ve la música pero no se oye. |
+| D-010 | La música del mood es una playlist fija o "ahora suena". |
+| D-014 | Spotify no es obligatorio para publicar un mood. |
+| D-015 | Sin estilo musical en v1. |
+| D-019 (nueva) | Solo playlists propias o colaborativas; "ahora suena" comparte el contexto o la canción; mecanismo de reproducción por decidir tras prueba técnica. |
+
+## 5. Restricciones conocidas de Spotify (verificadas en su documentación, feb-2026)
+Fuentes: [guía de migración](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide), [changelog](https://developer.spotify.com/documentation/web-api/references/changes/february-2026), [iniciar reproducción](https://developer.spotify.com/documentation/web-api/reference/start-a-users-playback), [ciclo de vida iOS](https://developer.spotify.com/documentation/ios/guides/application-lifecycle/).
+- El **contenido** (canciones) de una playlist solo se devuelve si el usuario es **propietario o colaborador**; de las demás solo hay metadatos.
+- Siguen disponibles en modo desarrollo: obtener playlist, **estado de reproducción y "reproduciendo ahora"**, iniciar/reanudar reproducción, transferir reproducción y buscar (con límite reducido a 10 resultados).
+- **Iniciar reproducción por la Web API solo funciona para usuarios con Spotify Premium.**
+- El modo desarrollo exige que el **propietario de la app** tenga Premium, un solo Client ID por desarrollador y un máximo de **5 usuarios** (R10).
+- Spotify recomienda, con App Remote en iOS, desconectar al pasar a segundo plano y reconectar al volver; **no está documentado** si la música continúa con la pantalla bloqueada ni los requisitos de Premium de App Remote.
+- No verificado: si las condiciones de Spotify permiten guardar en nuestro backend metadatos de canciones (título, artista, carátula) de forma duradera.
+
+## 6. Reglas (D-019)
+1. **Origen de la playlist:** solo playlists **propias o colaborativas** del usuario. Se elige desde "mis playlists".
+2. **Ahora suena:** se comparte el **contexto** (playlist o álbum) desde el que escucha el usuario; si no hay contexto, se comparte solo la **canción**. Se actualiza mientras la app está abierta.
+3. **Reproducción en el oyente:** el mecanismo (Web API de Spotify, App Remote, o una combinación) se decide tras la **prueba técnica** de la sección 11.
+4. **Sin Premium o sin Spotify:** se ve título, carátula y artistas, no se oye (D-009).
+5. Un mood tiene **una sola música** a la vez.
+
+## 7. Requisitos funcionales
+**Conectar Spotify (F03)**
+- **RF-01:** El usuario puede conectar su cuenta de Spotify desde Ajustes o desde el editor al añadir música, mediante OAuth con los permisos mínimos necesarios (ver playlists propias, ver reproducción actual, controlar reproducción).
+- **RF-02:** Se explica antes de la autorización para qué se usa Spotify y qué datos se leen.
+- **RF-03:** El usuario puede **desconectar** Spotify en cualquier momento; se borran los tokens y la música de su mood activo se elimina tras confirmación.
+- **RF-04:** Si el token caduca o el usuario revoca el acceso, la app lo detecta, avisa y pide reconectar sin perder el resto del mood.
+
+**Elegir playlist**
+- **RF-05:** En el editor (F10), el elemento Música permite elegir **Playlist** o **Ahora suena**.
+- **RF-06:** "Playlist" muestra la lista de **mis playlists** (propias y colaborativas), con carátula y nombre, buscable por nombre.
+- **RF-07:** Al elegir una playlist, se guarda en el mood una **referencia** (identificador, nombre, carátula) y una instantánea de su contenido visible (títulos y artistas de las primeras canciones) para mostrarla a quien no pueda oírla ❓ sujeto a la verificación de condiciones de Spotify (sección 5).
+- **RF-08:** Si la playlist es modificada después por su propietario, la instantánea se refresca al abrir la app o al editar el mood ❓ (frecuencia).
+- **RF-09:** Si el usuario no tiene playlists, se muestra un estado vacío con instrucciones.
+
+**Ahora suena**
+- **RF-10:** "Ahora suena" activa la lectura de la reproducción actual del usuario y publica su contexto (playlist/álbum) o la canción.
+- **RF-11:** Se actualiza cuando cambia el contexto o la canción, mientras la app está en primer plano, con un límite de **una actualización cada 10 s**.
+- **RF-12:** Si el usuario no está escuchando nada, el mood muestra "Sin música ahora" y se mantiene el último estado durante ❓ un tiempo antes de ocultar el elemento.
+- **RF-13:** El usuario puede **pausar** el compartir "ahora suena" en cualquier momento, sin perder el resto del mood.
+- **RF-14:** Si el contexto es una playlist **ajena o editorial**, no se puede compartir su contenido; se comparte solo la canción actual (regla 1).
+
+**Reproducción en el oyente (F32)**
+- **RF-15:** Al conectarse a un mood con música, si el oyente tiene Spotify conectado y puede reproducir, la playlist del mood se inicia en su Spotify (modo y mecanismo según la prueba técnica).
+- **RF-16:** El oyente ve en la pantalla del mood conectado: carátula, nombre de la playlist, canción actual y control de **silenciar la música sincronizada** (RF-12 de F30).
+- **RF-17:** Si el oyente **no** puede reproducir (sin Spotify, sin Premium, sin dispositivo activo, app de Spotify ausente), ve la información de la música con un mensaje que explica el motivo y cómo solucionarlo; el resto de la conexión funciona.
+- **RF-18:** Al cambiar el dueño la playlist, la reproducción cambia con aviso (F30, RF-11), respetando el límite de un cambio cada 10 s.
+- **RF-19:** Al desconectar, la reproducción se detiene.
+
+**En match (F30)**
+- **RF-20:** Si estoy en match, mi mood adopta la música del otro como referencia; no necesito tener esa playlist, solo poder oírla. Al restaurar mi mood anterior, recupero mi playlist original.
+
+## 8. Arquitectura de proveedor (diseño)
+La música se modela **detrás de una abstracción de proveedor** (`MusicProvider`) con operaciones: autenticar, listar playlists propias, obtener metadatos, leer reproducción actual, reproducir, detener. La v1 implementa Spotify; Apple Music (MusicKit) queda como proveedor futuro sin cambiar el modelo del mood (R10, D-008).
+
+## 9. Flujos y pantallas
+**Añadir música (flujo feliz):** Editor → Música → (si no hay Spotify) Conectar Spotify → autorizar → elegir **Playlist** → lista de mis playlists → elegir → vuelve al editor con carátula y nombre → Publicar.
+
+**Ahora suena:** Editor → Música → Ahora suena → (mostrar qué se compartirá) → activar → el mood muestra lo que suena.
+
+**Oyente:** Detalle del mood (F22) → Conectarme → empieza a sonar la playlist → pantalla del mood conectado con reproductor.
+
+**Alternativos:**
+- Autorización rechazada → mensaje y opción de reintentar.
+- Sin Premium → "ver pero no oír" con explicación.
+- Playlist borrada o privada tras publicarse → el elemento pasa a "No disponible" y el resto del mood se mantiene.
+- Pérdida de red → se mantiene lo último y se reintenta.
+- Spotify devuelve error de límite de peticiones → se reduce la frecuencia y se informa si persiste.
+
+**Pantallas:** (1) Conectar Spotify, (2) Selector de música (Playlist / Ahora suena), (3) Lista de mis playlists, (4) Reproductor del mood conectado, (5) Estados de error y "ver pero no oír".
+
+## 10. Datos
+Entidad `MoodMusic` (parte de `Mood`):
+- `provider` (`spotify`), `type` (`playlist` | `nowPlaying`)
+- `contextUri` (playlist/álbum) o `trackUri` (si solo canción)
+- `name`, `coverUrl`, `ownerDisplayName`
+- `trackPreview[]` (títulos y artistas de las primeras canciones; ❓ sujeto a condiciones de Spotify)
+- `updatedAt`, `availability` (disponible | no disponible)
+Entidad `ProviderAccount` (por usuario): `provider`, tokens cifrados, `scopes`, `connectedAt`, `premium` (si se sabe).
+
+## 11. Prueba técnica previa (spike) — bloquea el diseño final
+Antes de implementar F15, un prototipo corto debe responder, **con un dispositivo físico**:
+1. ¿Se puede iniciar una playlist del oyente vía **Web API** (requiere Premium y dispositivo activo)? ¿Cómo se activa un dispositivo si no hay ninguno?
+2. ¿Qué hace **App Remote** y qué requiere (app de Spotify, Premium)? ¿Puede iniciar una playlist concreta?
+3. ¿Sigue sonando la música con la **pantalla bloqueada** o la app en segundo plano en cada mecanismo?
+4. ¿Qué tan fiable es **leer la reproducción actual** y con qué frecuencia permiten consultarla?
+5. ¿Qué permisos (scopes) hacen falta y cuáles aprueba Spotify en modo desarrollo?
+6. ¿Pueden guardarse metadatos de canciones en nuestro backend según las condiciones de Spotify?
+**Salida del spike:** decisión sobre el mecanismo, lista de scopes, y ajuste de este PRD (D-020).
+
+## 12. Permisos, privacidad y seguridad
+- Tokens de Spotify cifrados en el servidor (o Keychain); nunca en registros.
+- Se piden los permisos mínimos; se explica cada uno.
+- La música de un mood es pública para usuarios cercanos: se indica en el editor.
+- "Ahora suena" revela hábitos de escucha: se muestra una vista previa de lo que se compartirá y el usuario puede pausarlo.
+- Cumplir las condiciones de la plataforma de Spotify (atribución, uso de carátulas, enlace a Spotify); revisión legal (R3).
+
+## 13. Requisitos no funcionales
+- Iniciar la reproducción en el oyente en menos de ❓ 5 s tras conectarse, con buena red.
+- Lista de playlists cargada en menos de 2 s para hasta 200 playlists (paginado).
+- Respetar límites de peticiones de Spotify con reintentos con espera creciente.
+- Accesibilidad: controles y estados anunciados por VoiceOver; carátulas con texto alternativo.
+- Textos en español e inglés.
+
+## 14. Criterios de aceptación
+- [ ] Dado un usuario sin Spotify conectado, cuando añade música, entonces se le pide conectar Spotify y, al hacerlo, vuelve al editor.
+- [ ] Dado un usuario con Spotify conectado, cuando abre "Playlist", entonces ve solo sus playlists propias y colaborativas.
+- [ ] Dado que elige una playlist, entonces el mood muestra su carátula y nombre al publicar.
+- [ ] Dado un oyente con Premium y Spotify disponible, cuando se conecta a un mood con playlist, entonces la playlist empieza a sonar (según mecanismo del spike).
+- [ ] Dado un oyente sin Premium, cuando se conecta, entonces ve título, carátula y artistas con un mensaje que explica por qué no se oye.
+- [ ] Dado un oyente sin Spotify conectado, cuando se conecta, entonces ve la música sin oírla y puede conectar Spotify desde el aviso.
+- [ ] Dado que el dueño cambia la playlist, entonces la reproducción del oyente cambia con aviso, y no más de una vez cada 10 s.
+- [ ] Dado "ahora suena" con un contexto de playlist propia, entonces el mood comparte la playlist, no solo la canción.
+- [ ] Dado "ahora suena" con un contexto de playlist ajena, entonces el mood comparte solo la canción actual.
+- [ ] Dado que el usuario pausa "ahora suena", entonces la música desaparece o queda fija y el resto del mood no cambia.
+- [ ] Dado que el usuario desconecta Spotify, entonces sus tokens se borran y su mood deja de mostrar música tras confirmar.
+- [ ] Dado que una playlist deja de estar disponible, entonces el elemento muestra "No disponible" y el resto del mood se mantiene.
+- [ ] Dado que el oyente se desconecta, entonces la reproducción se detiene.
+- [ ] Dado un usuario sin Spotify, entonces puede publicar y editar un mood completo sin música.
+
+## 15. Dependencias
+F01–F03, F10 (editor), F22 (detalle), F30–F34 (conexión), F60 (backend), revisión legal de condiciones de Spotify, R10 (límite de usuarios en modo desarrollo).
+
+## 16. Métricas
+- % de moods con música.
+- % de conexiones en las que la música se reproduce vs. "ver pero no oír".
+- Tasa de errores de reproducción por motivo.
+- % de usuarios que conectan Spotify.
+
+## 17. Preguntas abiertas
+- ❓ Resultado del spike (sección 11) y mecanismo definitivo.
+- ❓ Condiciones de Spotify sobre almacenar metadatos (RF-07, RF-08).
+- ❓ Cuánto tiempo se mantiene "ahora suena" tras dejar de escuchar música (RF-12).
+- ❓ Qué pasa si la playlist del dueño es privada: ¿pueden reproducirla otros usuarios?
+- ❓ Cómo se activa un dispositivo de Spotify si el oyente no tiene ninguno activo.
+- ❓ "Ahora suena" cuando la app está en segundo plano: no se actualiza (limitación aceptada en v1).
