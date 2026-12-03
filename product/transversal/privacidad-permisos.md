@@ -11,7 +11,7 @@
 | Fecha de nacimiento → `isAdult`, año | Edad 18+ | Servidor | Hasta borrar |
 | Mood (título, color, texto, imágenes, enlaces) | Producto | Servidor + almacenamiento | Mientras esté publicado o hasta borrar |
 | Celda de ubicación (~150 m) | Descubrimiento | Servidor (Presence) | 1 hora; < 24 h en logs |
-| Tokens de Spotify | Música | Servidor cifrado | Hasta desconectar o borrar |
+| Tokens de Spotify | Música | **Solo en el dispositivo (Keychain)**; el servidor guarda `spotifyUserId`, `isPremium` y estado (D-033) | Hasta desconectar o borrar |
 | Reportes y decisiones | Seguridad | Servidor | Tiempo legal mínimo, anonimizados |
 | Aceptación de términos | Cumplimiento | Servidor | Hasta borrar |
 

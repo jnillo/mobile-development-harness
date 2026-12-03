@@ -65,9 +65,9 @@ Los valores por defecto están fijados en `transversal/contrato-tecnico.md` (D-0
 - ✅ Match en modo fantasma: recogido en F30 RF-30 y alineado con F40 RF-05.
 - ✅ Preguntas abiertas de `01-riesgos-y-preguntas-abiertas.md` depuradas.
 - ✅ "Estilo" en F10 y F15: solo aparece para indicar que no existe en v1 (D-015); no hay contradicción.
-- ✅ "5 usuarios" en R10 y F15: describe el límite de Spotify, no el de la beta; ahora remiten a D-026 (beta de 10, límite de 25 por confirmar).
+- ✅ "5 usuarios" en R10 y F15: describe el límite de Spotify, no el de la beta; ahora remiten a D-030 (beta de 5, tope verificado).
 
-**Pendientes de la ronda 1 de reproducibilidad (no cubiertos todavía):** OpenAPI completo (esquemas JSON de cada ruta), maquetas de baja fidelidad, catálogo de textos es/en, tabla de límites con copy de errores, diseño de tarjeta/mapa/lista del dueño, esquema de eventos de analítica, configuración definitiva del proyecto (URLs, client IDs). D-020 reservada para el spike de Spotify.
+**Entregados tras la ronda 1:** `backend/openapi.yaml` (50 operaciones, 75 esquemas, 26 `x-todo`) y `transversal/catalogo-textos.md` (466 claves es/en). **Pendientes:** maquetas de baja fidelidad, diseño de tarjeta/mapa/lista del dueño, configuración definitiva del proyecto (URLs, client IDs), resolver los `x-todo` del OpenAPI y las 12 contradicciones listadas al final del catálogo. D-020 reservada para el spike de Spotify.
 
 ## 7. Mantenimiento
 Cada cambio de alcance o regla debe: (1) registrarse en `02-decisiones.md`, (2) actualizarse en el PRD afectado y en `modelo-de-datos.md` si toca datos, (3) reflejarse en este checklist si cambia la cobertura.

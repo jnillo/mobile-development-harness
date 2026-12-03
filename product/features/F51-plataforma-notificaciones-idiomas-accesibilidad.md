@@ -16,7 +16,7 @@ Completar la experiencia de plataforma de la v1: avisar al dueño de nuevas cone
 ## 3. F51 · Notificaciones de conexión
 - **RF-01:** Si el dueño concedió notificaciones, recibe un push "[Nombre] se conectó a tu mood" (o "Alguien se conectó a tu mood" si es anónimo o hay agrupación).
 - **RF-02:** Se agrupan: si hay más de una conexión en 10 minutos, un solo push "N personas se conectaron a tu mood".
-- **RF-03:** Límite de 1 push cada 5 minutos por usuario y máx. 10 al día; sin pushes entre 23:00 y 08:00 hora local por defecto ❓.
+- **RF-03:** El **primer push se envía a los 60 s** del primer evento y los posteriores se agrupan en ventanas de 10 min (RF-02); máximo 10 pushes al día; **silencio de 23:00 a 08:00** en la hora local del usuario (`User.timeZone`) (D-033).
 - **RF-04:** Ajustes → Notificaciones permite activar/desactivar "Conexiones a mi mood".
 - **RF-05:** Tocar el push abre la lista de conectados (F33).
 - **RF-06:** No se envían pushes si la app está abierta en primer plano (se actualiza el contador).

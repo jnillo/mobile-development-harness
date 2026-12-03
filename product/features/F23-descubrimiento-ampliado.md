@@ -32,14 +32,14 @@ Dar al usuario más control sobre qué ve (radio y similitud) y sobre quién est
 
 ### F35 · Expulsar a un conectado
 - **RF-11:** En la lista del dueño (F33), cada conectado tiene "Expulsar". Aplica también a anónimos.
-- **RF-12:** Expulsar cierra la conexión con `endReason = expulsado`; la persona ve "La conexión terminó" (mensaje genérico, sin saber el motivo).
+- **RF-12:** Expulsar cierra la conexión con `endReason = expelled`; la persona ve "La conexión terminó" (mensaje genérico, sin saber el motivo).
 - **RF-13:** Tras expulsar se ofrece **Bloquear** (F42); sin bloqueo, la persona puede volver a conectarse.
 - **RF-14:** El dueño en Match también puede expulsar; las conexiones Match del expulsado restauran su mood previo (D-005).
 - **RF-15:** Un usuario expulsado repetidamente (≥ 3 veces por el mismo dueño en 24 h) no puede reconectarse a ese dueño durante 24 h ❓ (anti-acoso, a validar).
 - **RF-16:** Las expulsiones se registran para moderación (no son un reporte).
 
 ## 5. Datos
-`User.searchRadius` (150|300|500); cálculo de similitud sin almacenar; `Connection.endReason` incluye `expulsado`.
+`User.searchRadius` (150|300|500); cálculo de similitud sin almacenar; `Connection.endReason` incluye `expelled`.
 
 ## 6. Criterios de aceptación
 - [ ] Dado un radio de 150 m, entonces solo veo cercanos del primer tramo.

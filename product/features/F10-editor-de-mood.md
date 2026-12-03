@@ -23,7 +23,7 @@ Permitir que un usuario cree y publique su **mood** combinando libremente elemen
 | **Composición** | Un mood es válido con **título obligatorio (D-015)**; los demás elementos (color, texto, imágenes, música, vídeo) son opcionales y combinables, **salvo música y vídeo, que son mutuamente excluyentes (D-031)**. Un mood con solo título es válido. |
 | **Título (nuevo, D-015)** | Texto corto, hasta **60 caracteres** (ej. "Entrenando duro en el gym"). Es el **resumen del mood**, lo engloba todo y sirve de **referencia/nombre** en los moods guardados (F16). Se muestra en el mapa, la lista y el detalle. **Obligatorio.** |
 | **Colores (F11)** | **1 color principal + 1 color secundario**, elegidos con selector. El principal representa al mood en el mapa y tiñe la app del usuario conectado. El secundario es complementario. Si no hay colores, se usa un color neutro por defecto. |
-| **Texto (F12)** | Hasta **280 caracteres**. Texto plano (sin formato, sin enlaces clicables en v1 ❓). |
+| **Texto (F12)** | Hasta **280 caracteres**. Texto plano (sin formato). **Los enlaces se rechazan** con `validation_failed` (D-033); los vídeos se comparten con el elemento de vídeo. |
 | **Imágenes (F13)** | Hasta **4 imágenes** por mood, en orden (carrusel). |
 | **Música (F15)** | Una playlist de Spotify o "ahora suena". **Sin estilo musical en v1** (D-015): el título del mood engloba el ambiente. Detalles en el PRD de F15. |
 | **Vídeo (F14)** | Un vídeo de YouTube. Detalles en el PRD de F14. |
@@ -115,7 +115,7 @@ F01–F02 (cuenta y perfil), F15 (música), F14 (vídeo), F22 (previsualización
 
 ## 14. Preguntas resueltas y abiertas
 **Resueltas (D-014):**
-- ✅ **Enlaces en el texto:** texto plano, no clicables. Los vídeos se comparten con el elemento de vídeo (F14).
+- ✅ **Enlaces en el texto:** texto plano; el servidor **rechaza** las URL (D-033, supersede "no clicables" de D-014). Los vídeos se comparten con el elemento de vídeo (F14).
 - ✅ **Moderación:** automática **previa** a publicar (segundos) + revisión humana **posterior** activada por reportes (F42/F43). Un elemento rechazado no se publica y se informa al usuario (RF-12).
 - ✅ **Spotify no obligatorio:** se puede publicar un mood sin Spotify conectado; solo se necesita para añadir u oír música.
 

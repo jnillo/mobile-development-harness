@@ -34,7 +34,7 @@ Permitir que una persona adulta cree su cuenta, defina cómo se muestra, conecte
 ### Registro e inicio de sesión (F01)
 - **RF-01:** La pantalla de bienvenida ofrece "Continuar con Apple", "Continuar con Google" y "Continuar con correo".
 - **RF-02:** Con correo: campos correo y contraseña (mín. 10 caracteres, no en lista de contraseñas comunes); se envía un **correo de verificación** y no se puede continuar hasta verificarlo.
-- **RF-03:** Recuperar contraseña por correo con enlace de un solo uso que caduca a las 60 minutos.
+- **RF-03:** Recuperar contraseña por correo con un **código de 6 dígitos** que se introduce en la app: caduca a los 15 min, 5 intentos y reenvío cada 60 s (D-033, `contrato-tecnico.md` §3).
 - **RF-04:** Tras la primera autenticación (cualquier método), si no hay cuenta, se pasa a pedir fecha de nacimiento y aceptación de términos (F44). Si es < 18, se rechaza (D-023).
 - **RF-05:** Si una cuenta existente se intenta crear con otro método y el mismo correo verificado, se pide iniciar sesión por el método original y vincular (no se duplican cuentas).
 - **RF-06:** La sesión persiste en el dispositivo (token seguro en Keychain) y se renueva sin pedir credenciales mientras sea válida. Cerrar sesión borra el token local.
@@ -54,7 +54,7 @@ Permitir que una persona adulta cree su cuenta, defina cómo se muestra, conecte
 - **RF-16:** El estado de Spotify (conectado / no conectado / requiere Premium / error) se muestra en Ajustes → Cuentas conectadas, con **Desconectar**.
 - **RF-17:** Si el usuario salta el paso, al añadir o escuchar música se le ofrece conectar en ese momento (D-014).
 - **RF-18:** Si el usuario no es Premium, se informa de que verá la música pero no la oirá (D-009).
-- **RF-19:** Desconectar Spotify elimina los tokens locales y remotos y retira la música del mood publicado con aviso.
+- **RF-19:** Desconectar Spotify elimina los tokens del dispositivo y el vínculo en el servidor (`SpotifyLink`) y retira la música del mood publicado con aviso.
 
 ### Onboarding y permisos (F04)
 - **RF-20:** Flujo: bienvenida → acceso/registro → fecha de nacimiento y términos → nombre y avatar → Spotify (opcional) → **ubicación** → notificaciones → crear primer mood (o saltar).
@@ -91,7 +91,7 @@ Permitir que una persona adulta cree su cuenta, defina cómo se muestra, conecte
 ## 8. Datos
 - `User`: `id`, `email` (opcional si Apple lo oculta), `emailVerified`, `authProviders[]` (apple|google|password), `displayName`, `avatarUrl`, `isAdult`, `birthYear`, `termsAcceptedVersion`, `termsAcceptedAt`, `status`, `ghostMode`, `locale`, `createdAt`, `deletedAt` (nulo; se borra físicamente).
 - `Entity` (tipo persona) enlazada 1:1 con `User` (D-004).
-- `SpotifyLink`: `userId`, estado, tokens cifrados, `isPremium`, `scopes`, `linkedAt`.
+- `SpotifyLink`: `userId`, `spotifyUserId`, estado, `isPremium`, `linkedAt` (sin tokens en el servidor, D-033).
 - `Session`/`RefreshToken`: dispositivo, caducidad, revocación.
 - `OnboardingProgress`: paso actual.
 

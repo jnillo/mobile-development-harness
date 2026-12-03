@@ -184,3 +184,8 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Resoluciones de contradicciones:** miniatura de vídeo sin conectar y reproductor solo conectado (F14); lo que no se ve no se conecta (F23); `anonymous` inmutable por conexión; mensaje genérico "La conexión terminó"; veto de 24 h tras 3 expulsiones; orden aleatorio estable por sesión; despublicar no borra imágenes; detalle en vivo mediante suscripción transitoria de observador; cerrar sesión borra presencia y conserva el mood.
 - **Estado:** sustituye los "valores por defecto a elegir por el agente"; quedan pendientes OpenAPI, maquetas y catálogo de textos (ver checklist).
 - **Documentos:** `transversal/contrato-tecnico.md`, `transversal/diseno-ux.md` (§2, §2b).
+
+## D-034 · 2026-12-03 · OpenAPI y catálogo de textos
+- **Entregado:** `backend/openapi.yaml` (OpenAPI 3.1, 50 operaciones, 75 esquemas, mensajes WebSocket como esquemas, 26 puntos `x-todo` donde el contrato era silencioso) y `transversal/catalogo-textos.md` (466 claves es/en, 24 sin fuente marcadas "propuesto"). Prototipo del spike de Spotify en `spikes/spotify-ios/` (no compilado).
+- **Contradicciones resueltas:** los tokens de Spotify solo en el dispositivo; código de 6 dígitos en lugar de enlace; ritmo de push del contrato; "Entrar como invitado"; enlaces en el texto del mood rechazados; `expelled`.
+- **Pendiente de decidir:** correo de soporte y apelación, palabra de confirmación de borrado en inglés, código de error del veto de 24 h (el OpenAPI devuelve 404 provisional), `notifyConnections` y cambio de correo sin ruta, rol admin/moderador, resto de `x-todo`.

@@ -28,7 +28,7 @@ Otras superficies modales: editor, reportar, onboarding, solicitud de acceso a l
 | Onboarding | Nombre y avatar, Spotify (saltable), ubicación, notificaciones |
 | Cerca (mapa) | Marcadores de color agrupados; indicador de fantasma; botón de actualizar |
 | Cerca (lista) | Tarjetas ordenadas por tramo; tirar para actualizar |
-| Detalle de mood (hoja inferior) | Orden: título, color/carátula de mood, texto, carrusel de imágenes (sin avance automático), vídeo **como miniatura con botón de reproducir** (el reproductor solo estando conectado), música (sin audio hasta conectar), contador de conectados, botones **Conectar como invitado** / **Hacer match**, ⋯ (Reportar, Bloquear) |
+| Detalle de mood (hoja inferior) | Orden: título, color/carátula de mood, texto, carrusel de imágenes (sin avance automático), vídeo **como miniatura con botón de reproducir** (el reproductor solo estando conectado), música (sin audio hasta conectar), contador de conectados, botón **Conectarme** con las opciones **Entrar como invitado** / **Hacer match**, ⋯ (Reportar, Bloquear) |
 | Conectado | Banner persistente "Conectado a [nombre]", botón Desconectar, mute de música, aviso de cambio de playlist |
 | Mi mood (editor) | Título, color, texto, imágenes, música, vídeo, previsualizar, publicar |
 | Dueño | Contador y lista de conectados con marca Invitado/Match |

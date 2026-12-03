@@ -1,0 +1,2034 @@
+openapi: 3.1.0
+info:
+  title: Mood API
+  version: 1.0.0-draft.1
+  summary: API REST v1 de la app iOS "Mood" (beta cerrada).
+  description: |
+    Traducción fiel de `product/transversal/contrato-tecnico.md` (D-033), `modelo-de-datos.md`,
+    `02-decisiones.md` y los PRD F01, F10, F14, F15, F16, F20, F23, F30, F40, F51 y F60.
+    **Precedencia:** `02-decisiones.md` manda; después el contrato técnico; después los PRD.
+
+    ## Convenciones
+    - Base `/v1`, JSON UTF-8, campos `camelCase`, enums en inglés `snake_case`.
+    - Ids UUID v7; tiempos RFC 3339 en UTC.
+    - Autenticación: `Authorization: Bearer <JWT>` (EdDSA, 15 min; claims `sub`, `sid`, `iat`, `exp`) salvo rutas de acceso y `/beta/request-access`.
+    - Errores: `{ code, message, fields? }`; la app traduce por `code` (F51 RF-17). Ver `Error` y `ErrorCode`.
+    - Paginación por cursor opaco: `?cursor=&limit=` (por defecto 50, máx. 100); respuesta `{ items, nextCursor }`.
+    - Control optimista del mood: `If-Match: <version>`; si no coincide, `409 version_conflict`.
+    - `entityRef`: identificador opaco estable por entidad (distinto del `entityId` interno) usado en detalle, conexión, reporte y bloqueo.
+    - Nunca se envían ni devuelven coordenadas: la app calcula la celda H3 (resolución 9) y solo envía `cell`.
+
+    ## Límites de uso (`x-rate-limit` en cada operación)
+    General 120 req/min por usuario · acceso 5/15 min por correo y por IP · presencia 4/min (mín. 15 s entre
+    actualizaciones) · reportes 10/h · subidas 20/h · publicar/editar mood 30/h · solicitudes de acceso 3/h por IP.
+    Al excederlos: `429 rate_limited` con cabecera `Retry-After`.
+
+    ## Tiempo real (WebSocket `/v1/ws`)
+    **OpenAPI no puede expresar WebSocket.** Esta sección y los esquemas `Ws*` de `components/schemas` son la
+    fuente normativa (contrato técnico §6); los esquemas son informativos y no se enlazan desde ninguna operación.
+    - Handshake: `GET /v1/ws` con `Authorization: Bearer`. Si el JWT caduca con el socket abierto, el servidor
+      cierra con código **4002** y el cliente renueva y reconecta. Un segundo dispositivo desplaza al primero con **4001**.
+    - Mensajes JSON con discriminador `type`. Cliente → servidor: `WsSubscribe`, `WsUnsubscribe`, `WsPing`.
+      Servidor → cliente: `WsMoodUpdated`, `WsMoodUnpublished`, `WsConnectionEnded`, `WsOwnerCounters`,
+      `WsMoodCounter`, `WsPong`.
+    - Roles de suscripción: *dueño* (`owner.counters`, `mood.counter`), *conectado* (`mood.updated`,
+      `mood.unpublished`, `connection.ended`, `mood.counter`), *observador* (detalle abierto sin conexión; solo
+      `mood.updated` y `mood.unpublished`; suscripción transitoria que se cierra al salir del detalle).
+    - Latido: `ping` cada 30 s; sin latido en 90 s el **socket** se considera caído. La `Connection` sobrevive 15 min
+      sin socket; al reabrir dentro del plazo se restaura con `lastVersion`; pasado el plazo termina con `lost`.
+      El contador del dueño no cuenta a quien lleva > 90 s sin socket.
+    - Reconexión: el cliente envía `subscribe` con `lastVersion`; si hay cambios recibe `mood.updated` con el estado
+      actual, sin duplicados ni pérdidas (versión de estado por mood). Propagación objetivo p95 < 2 s.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://api.example.invalid/v1
+    description: Producción (URL definitiva al contratar el PaaS).
+    x-todo: "URLs reales de api-dev / api-staging / api pendientes (contrato técnico §12)."
+  - url: https://api-staging.example.invalid/v1
+    description: Staging (admite usuarios simulados).
+  - url: https://api-dev.example.invalid/v1
+    description: Desarrollo.
+security:
+  - bearerAuth: []
+tags:
+  - name: Acceso
+  - name: Beta
+  - name: Yo
+  - name: Perfil
+  - name: Mood activo
+  - name: Guardados
+  - name: Imágenes
+  - name: Vídeo
+  - name: Música
+  - name: Presencia
+  - name: Cercanos
+  - name: Detalle
+  - name: Conexión
+  - name: Bloqueos
+  - name: Reportes
+  - name: Analítica
+  - name: Admin
+  - name: Tiempo real
+
+paths:
+  # ------------------------------------------------------------------ Acceso
+  /auth/apple:
+    post:
+      tags: [Acceso]
+      operationId: authApple
+      summary: Acceso o alta con Sign in with Apple.
+      description: |
+        Valida el `identityToken` de Apple. Si no existe cuenta, es un **alta** y `birthDate` es obligatoria
+        (solo se envía en el alta; el servidor valida >= 18 y guarda `isAdult` y `birthYear`; si es menor responde
+        `403 age_restricted` y no persiste nada, ni el correo). Comprueba la allowlist de beta (`403 beta_closed`).
+        Límite: 5 intentos/15 min por correo y por IP.
+      security: []
+      x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SocialAuthRequest'}
+      responses:
+        '200': {$ref: '#/components/responses/AuthSession'}
+        '201': {$ref: '#/components/responses/AuthSessionCreated'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccess'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/google:
+    post:
+      tags: [Acceso]
+      operationId: authGoogle
+      summary: Acceso o alta con Google.
+      description: Igual que `/auth/apple` con el `idToken` de Google. Límite 5 intentos/15 min por correo y por IP.
+      security: []
+      x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SocialAuthRequest'}
+      responses:
+        '200': {$ref: '#/components/responses/AuthSession'}
+        '201': {$ref: '#/components/responses/AuthSessionCreated'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccess'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/password/register:
+    post:
+      tags: [Acceso]
+      operationId: authPasswordRegister
+      summary: Alta con correo y contraseña.
+      description: |
+        Valida allowlist, edad (>= 18, `403 age_restricted`) y contraseña (mín. 10 caracteres, fuera de la lista de
+        comunes; argon2id). Envía un **código de 6 dígitos** al correo y responde `202` neutro: no se puede continuar
+        hasta verificarlo con `/auth/email/verify`. Límite 5/15 min por correo y por IP.
+      security: []
+      x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PasswordRegisterRequest'}
+      responses:
+        '202': {$ref: '#/components/responses/NeutralAccepted'}
+        '403': {$ref: '#/components/responses/ForbiddenAccess'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/email/verify:
+    post:
+      tags: [Acceso]
+      operationId: authEmailVerify
+      summary: Verifica el correo con el código de 6 dígitos.
+      description: |
+        Código de 6 dígitos, caduca a los 15 min, 5 intentos, reenvío cada 60 s (el reenvío se pide repitiendo
+        `/auth/password/register`; x-todo). Devuelve la sesión.
+      x-todo: "El contrato no define ruta de reenvío del código; se asume repetir register/forgot (respuesta neutra)."
+      security: []
+      x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CodeVerifyRequest'}
+      responses:
+        '200': {$ref: '#/components/responses/AuthSession'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/password/login:
+    post:
+      tags: [Acceso]
+      operationId: authPasswordLogin
+      summary: Acceso con correo y contraseña.
+      description: |
+        Mensaje genérico `401 unauthorized` para no revelar si el correo existe. Cuentas suspendidas o baneadas:
+        `403 account_suspended`. Se comprueba la allowlist en cada inicio de sesión (`403 beta_closed`).
+        Límite 5 intentos/15 min por correo y por IP.
+      security: []
+      x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PasswordLoginRequest'}
+      responses:
+        '200': {$ref: '#/components/responses/AuthSession'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccess'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/password/forgot:
+    post:
+      tags: [Acceso]
+      operationId: authPasswordForgot
+      summary: Solicita código de recuperación de contraseña.
+      description: Respuesta neutra siempre (`202`). Envía un código de 6 dígitos (caduca a los 15 min). Límite 5/15 min por correo y por IP.
+      security: []
+      x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: {$ref: '#/components/schemas/Email'}
+      responses:
+        '202': {$ref: '#/components/responses/NeutralAccepted'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/password/reset:
+    post:
+      tags: [Acceso]
+      operationId: authPasswordReset
+      summary: Restablece la contraseña con el código recibido.
+      description: |
+        Revoca todas las sesiones del usuario. 5 intentos por código. Límite 5/15 min por correo y por IP.
+      security: []
+      x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code, newPassword]
+              properties:
+                email: {$ref: '#/components/schemas/Email'}
+                code: {$ref: '#/components/schemas/VerificationCode'}
+                newPassword: {$ref: '#/components/schemas/Password'}
+      responses:
+        '204': {description: Contraseña actualizada.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/refresh:
+    post:
+      tags: [Acceso]
+      operationId: authRefresh
+      summary: Rota el refresh token y emite un nuevo JWT.
+      description: |
+        Refresh de 30 días con rotación en cada uso. **Reutilizar un refresh ya rotado revoca toda la familia**
+        (`401 unauthorized`). Máx. 5 sesiones por usuario. Límite de acceso: 5/15 min por IP.
+      security: []
+      x-rate-limit: {limit: 5, window: 15m, scope: ip}
+      x-todo: "El contrato no fija el límite de /auth/refresh; se aplica el de acceso por IP."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: {type: string}
+      responses:
+        '200': {$ref: '#/components/responses/AuthSession'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccess'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/logout:
+    post:
+      tags: [Acceso]
+      operationId: authLogout
+      summary: Cierra la sesión actual.
+      description: |
+        Revoca el refresh token, elimina el token APNs de la sesión, **borra la presencia** y cierra la conexión
+        activa; el mood se conserva y se republica al iniciar sesión (F01 RF-27). Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken: {type: string, description: Si se omite se revoca la sesión (`sid`) del JWT.}
+      responses:
+        '204': {description: Sesión cerrada.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Beta
+  /beta/request-access:
+    post:
+      tags: [Beta]
+      operationId: betaRequestAccess
+      summary: Solicita acceso a la beta cerrada.
+      description: Respuesta neutra siempre (`202`), exista o no el correo. No crea cuenta. Límite 3/h por IP.
+      security: []
+      x-rate-limit: {limit: 3, window: 1h, scope: ip}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: {$ref: '#/components/schemas/Email'}
+      responses:
+        '202': {$ref: '#/components/responses/NeutralAccepted'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Yo
+  /me:
+    get:
+      tags: [Yo]
+      operationId: getMe
+      summary: Devuelve mi cuenta, perfil, ajustes y vínculo de Spotify.
+      description: Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '200':
+          description: Mi cuenta.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    patch:
+      tags: [Yo, Perfil]
+      operationId: patchMe
+      summary: Cambia el nombre visible.
+      description: |
+        Nombre 2-30 caracteres sin saltos de línea, pasa por moderación (síncrona <= 5 s); rechazo -> `422 validation_failed`.
+        Máximo 3 cambios cada 30 días. Se propaga a las conexiones activas. Límite general 120 req/min.
+      x-todo: "Superar los 3 cambios/30 días devuelve 422 validation_failed con fields.displayName=name_change_limit (el catálogo §11 no tiene código propio). El cambio de correo (F01 RF-12) no tiene ruta en el contrato §2."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                displayName: {$ref: '#/components/schemas/DisplayName'}
+      responses:
+        '200':
+          description: Cuenta actualizada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    delete:
+      tags: [Yo]
+      operationId: deleteMe
+      summary: Borra mi cuenta de forma inmediata e irreversible.
+      description: |
+        Transacción < 10 s: cierra conexiones propias y ajenas (restaurando matches), borra bloqueos en ambos
+        sentidos, sesiones, tokens APNs, mood, guardados, snapshots y presencia; encola borrado de imágenes (< 24 h);
+        revoca el token de Apple; **conserva anonimizados** `Report` y `ModerationDecision` y un hash del identificador
+        de una cuenta baneada. La doble confirmación (escribir "BORRAR" o reautenticar) es del cliente.
+        Límite general 120 req/min.
+      x-todo: "El contrato no define reautenticación en el servidor para DELETE /me; la doble confirmación es solo de la app (F01 RF-28)."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '204': {description: Cuenta borrada.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/settings:
+    put:
+      tags: [Yo]
+      operationId: putMeSettings
+      summary: Reemplaza mis ajustes.
+      description: |
+        Modo fantasma, radio de búsqueda (150/300/500 m), analítica, idioma y zona horaria IANA. El cambio de
+        fantasma surte efecto en < 2 s y **no** cierra conexiones existentes. Cambiar el radio no cambia lo que otros
+        ven de mí. Límite general 120 req/min.
+      x-todo: "notifyConnections (F51 RF-04, Ajustes -> Notificaciones) no figura en la lista de ajustes del contrato §2; se añade como campo opcional."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Settings'}
+      responses:
+        '200':
+          description: Ajustes guardados.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Settings'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/terms-acceptance:
+    post:
+      tags: [Yo]
+      operationId: postTermsAcceptance
+      summary: Registra la aceptación de términos y privacidad.
+      description: |
+        Guarda `termsAcceptedVersion` y `termsAcceptedAt`. Se vuelve a pedir si cambia la versión
+        (`403 terms_required` en rutas que lo exijan). Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: {type: string, maxLength: 32, description: Versión del documento aceptado.}
+      responses:
+        '200':
+          description: Aceptación registrada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/devices:
+    post:
+      tags: [Yo]
+      operationId: postMeDevice
+      summary: Registra el token APNs del dispositivo para la sesión actual.
+      description: Se elimina al cerrar sesión o borrar la cuenta. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [apnsToken]
+              properties:
+                apnsToken: {type: string, maxLength: 200}
+                environment:
+                  type: string
+                  enum: [sandbox, production]
+                  default: production
+                  x-todo: "Campo no definido en el contrato; útil para APNs sandbox/production."
+      responses:
+        '204': {description: Token registrado.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/avatar:
+    put:
+      tags: [Perfil]
+      operationId: putMeAvatar
+      summary: Establece el avatar a partir de una imagen subida.
+      description: |
+        La imagen se sube con `POST /uploads` (`kind=avatar`) y se confirma con `/uploads/{imageId}/complete`. Salida
+        512x512, EXIF eliminado, moderada de forma asíncrona (queda `pending` hasta aprobar). Límite 30/h (publicar/editar).
+      x-todo: "El contrato no da límite específico para el avatar; se aplica el de publicar/editar."
+      x-rate-limit: {limit: 30, window: 1h, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [imageId]
+              properties:
+                imageId: {$ref: '#/components/schemas/Uuid'}
+      responses:
+        '200':
+          description: Perfil actualizado.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Mood activo
+  /me/mood:
+    get:
+      tags: [Mood activo]
+      operationId: getMeMood
+      summary: Devuelve mi mood activo.
+      description: |
+        `404 not_found` si no tengo mood publicado. Si está oculto por reportes devuelve `status=hidden_by_reports`.
+        Incluye cabecera `ETag` con la versión. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '200':
+          description: Mood activo.
+          headers:
+            ETag: {$ref: '#/components/headers/ETag'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Mood'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    put:
+      tags: [Mood activo]
+      operationId: putMeMood
+      summary: Publica o reemplaza mi mood activo.
+      description: |
+        Reemplaza el mood completo. Si ya existe mood activo, **exige `If-Match: <version>`**; versión distinta ->
+        `409 version_conflict`. Música y vídeo a la vez -> `422 music_video_exclusive`. Texto sin enlaces (se rechazan
+        con `validation_failed`); título y texto en NFC, longitud por grafemas. Moderación de texto síncrona (<= 5 s);
+        imágenes asíncronas (el mood se publica y la imagen queda `pending`, no visible, hasta aprobar en <= 10 s).
+        Mientras hay un match activo no se puede editar (F30 RF-24). Si el mood está `hidden_by_reports` o el usuario
+        está suspendido: `403 mood_hidden` / `403 account_suspended`. Propaga `mood.updated` por WebSocket.
+        Límite 30/h por usuario.
+      x-todo: "Editar durante un match activo no tiene código propio en §11; se usa 409 already_connected. Sin mood previo, If-Match se omite."
+      x-rate-limit: {limit: 30, window: 1h, scope: user}
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MoodInput'}
+      responses:
+        '200':
+          description: Mood publicado o reemplazado.
+          headers:
+            ETag: {$ref: '#/components/headers/ETag'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Mood'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    delete:
+      tags: [Mood activo]
+      operationId: deleteMeMood
+      summary: Despublica mi mood.
+      description: |
+        Cambia el estado a `unpublished` (**no borra imágenes**). Termina las conexiones recibidas con
+        `endReason=owner_unpublished` (y los matches restauran el snapshot) y emite `mood.unpublished`.
+        Durante un match propio no se puede despublicar (RF-24). Límite 30/h.
+      x-todo: "Despublicar en match: 409 already_connected (sin código propio en §11)."
+      x-rate-limit: {limit: 30, window: 1h, scope: user}
+      responses:
+        '204': {description: Mood despublicado.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Guardados
+  /me/saved-moods:
+    get:
+      tags: [Guardados]
+      operationId: listSavedMoods
+      summary: Lista mis moods guardados.
+      description: Máx. 10; ordenados por último uso. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Guardados.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SavedMoodPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    post:
+      tags: [Guardados]
+      operationId: createSavedMood
+      summary: Guarda un mood ("Guardar como…" o duplicar).
+      description: |
+        Mismas reglas de validación que `PUT /me/mood`. Límite de 10 guardados: el 11.º devuelve
+        `422 validation_failed` con `fields.savedMoods=limit_reached`. Límite 30/h.
+      x-todo: "El contrato no da código propio para exceder 10 guardados; se usa 422 validation_failed."
+      x-rate-limit: {limit: 30, window: 1h, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MoodInput'}
+      responses:
+        '201':
+          description: Guardado creado.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SavedMood'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/saved-moods/{id}:
+    parameters:
+      - $ref: '#/components/parameters/SavedMoodId'
+    patch:
+      tags: [Guardados]
+      operationId: patchSavedMood
+      summary: Edita un mood guardado (p. ej. su título).
+      description: Edición parcial sin crear un duplicado. Límite 30/h.
+      x-rate-limit: {limit: 30, window: 1h, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SavedMoodPatch'}
+      responses:
+        '200':
+          description: Guardado actualizado.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SavedMood'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    delete:
+      tags: [Guardados]
+      operationId: deleteSavedMood
+      summary: Elimina un mood guardado.
+      description: |
+        Borra también sus imágenes. Eliminar el guardado que está activo lo despublica (la app pide confirmación).
+        Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '204': {description: Guardado eliminado.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/saved-moods/{id}/activate:
+    post:
+      tags: [Guardados]
+      operationId: activateSavedMood
+      summary: Activa (publica) un mood guardado.
+      description: |
+        Pasa por moderación igual que publicar. Si hay un match activo se exige `confirmEndMatch=true` (el match
+        termina antes de cambiar). Avisa si un enlace de vídeo o Spotify dejó de estar disponible. Límite 30/h.
+      x-todo: "confirmEndMatch no está en el contrato; refleja F16 RF-04. Sin confirmar durante un match -> 409 already_connected."
+      x-rate-limit: {limit: 30, window: 1h, scope: user}
+      parameters:
+        - $ref: '#/components/parameters/SavedMoodId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                confirmEndMatch: {type: boolean, default: false}
+      responses:
+        '200':
+          description: Mood activado.
+          headers:
+            ETag: {$ref: '#/components/headers/ETag'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Mood'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Imágenes
+  /uploads:
+    post:
+      tags: [Imágenes]
+      operationId: createUpload
+      summary: Solicita una subida firmada de imagen.
+      description: |
+        JPEG/PNG/HEIC, máx. 10 MB. Devuelve una URL firmada de un solo uso y el `imageId`. El servidor elimina EXIF,
+        convierte a JPEG q82 (lado largo 1600 px, miniatura 400 px; avatar 512x512). Las imágenes huérfanas se borran
+        a las 24 h. Límite 20/h.
+      x-rate-limit: {limit: 20, window: 1h, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UploadRequest'}
+      responses:
+        '201':
+          description: Subida preparada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UploadTicket'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /uploads/{imageId}/complete:
+    post:
+      tags: [Imágenes]
+      operationId: completeUpload
+      summary: Confirma que el archivo se subió y lanza el procesado y la moderación.
+      description: |
+        Valida tipo y tamaño reales y encola la moderación asíncrona (la imagen queda `pending`). Límite 20/h.
+      x-rate-limit: {limit: 20, window: 1h, scope: user}
+      parameters:
+        - name: imageId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Uuid'}
+      responses:
+        '200':
+          description: Imagen procesada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Image'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Vídeo
+  /video/validate:
+    post:
+      tags: [Vídeo]
+      operationId: validateVideo
+      summary: Valida un enlace de YouTube en el servidor.
+      description: |
+        Admite `youtube.com/watch`, `youtu.be` y `shorts`. Un `videos.list` por validación (1 unidad de cuota): debe
+        existir, ser público o no listado, incrustable, no `madeForKids` ni restringido por edad. Fallo ->
+        `422 validation_failed` con `fields.url` (motivo). Cuota agotada -> `503 video_quota`. Límite general 120 req/min.
+      x-todo: "Los motivos concretos de rechazo en fields.url no están enumerados en el contrato."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: {type: string, format: uri, maxLength: 2048}
+      responses:
+        '200':
+          description: Vídeo válido.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Video'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '503':
+          description: Cuota de la API de YouTube agotada (`video_quota`).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  # ------------------------------------------------------------------ Música
+  /me/spotify:
+    put:
+      tags: [Música]
+      operationId: putMeSpotify
+      summary: Registra el vínculo con Spotify.
+      description: |
+        El servidor guarda solo `spotifyUserId`, `isPremium` y estado; **sin tokens** (viven en el Keychain del
+        dispositivo). El contenido musical va en `PUT /me/mood` (`music`). Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [spotifyUserId, isPremium]
+              properties:
+                spotifyUserId: {type: string, maxLength: 128}
+                isPremium: {type: boolean}
+      responses:
+        '200':
+          description: Vínculo guardado.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SpotifyLink'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    delete:
+      tags: [Música]
+      operationId: deleteMeSpotify
+      summary: Desvincula Spotify.
+      description: |
+        Retira la música del mood publicado (con aviso al usuario) y borra los metadatos cacheados en <= 5 días.
+        Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '204': {description: Spotify desvinculado.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Presencia
+  /presence:
+    put:
+      tags: [Presencia]
+      operationId: putPresence
+      summary: Actualiza mi celda (presencia efímera).
+      description: |
+        La app envía la celda H3 (resolución 9, hexadecimal) al abrir, al volver a primer plano y al cambiar de celda.
+        Mínimo 15 s entre actualizaciones (si no, `429 rate_limited`). Velocidad máxima 55 m/s entre centros de celda
+        restando una celda de holgura; si no es plausible -> `422 presence_implausible` y se conserva la última celda
+        válida (la primera presencia, o tras caducar, no se valida). Caduca a 1 h. Nunca se guardan coordenadas.
+        Límite 4/min.
+      x-rate-limit: {limit: 4, window: 1m, scope: user, minIntervalSeconds: 15}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cell]
+              properties:
+                cell: {$ref: '#/components/schemas/Cell'}
+      responses:
+        '200':
+          description: Presencia registrada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PresenceStatus'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Cercanos
+  /nearby:
+    get:
+      tags: [Cercanos]
+      operationId: listNearby
+      summary: Lista de moods cercanos (hasta 100).
+      description: |
+        Excluye fantasmas, bloqueados mutuos, sin mood publicado, `hidden_by_reports`, suspendidos/baneados,
+        simulados en producción, la propia persona, sin presencia vigente y fuera del radio del solicitante
+        (`searchRadius`; lo que no se ve no se conecta). Orden `distance`: por `distanceBand` y, dentro del tramo,
+        aleatorio estable por sesión (semilla = `sid`). Orden `similarity`: por parecido a mi mood activo
+        (ΔE2000 60 % + Jaccard de título 40 %). Nunca devuelve celdas ni distancias exactas. Límite general 120 req/min.
+      x-todo: "Si el solicitante no tiene presencia vigente se devuelve 200 con items vacío (el contrato no define error)."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [distance, similarity]
+            default: distance
+        - $ref: '#/components/parameters/Cursor'
+        - name: limit
+          in: query
+          description: Por defecto 50, máx. 100.
+          schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+      responses:
+        '200':
+          description: Cercanos.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NearbyPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /moods/{entityRef}:
+    get:
+      tags: [Detalle]
+      operationId: getMoodDetail
+      summary: Detalle completo de un mood ajeno.
+      description: |
+        Solo si la entidad apareció en `/nearby` durante la sesión o existe conexión; si no, `404 not_found`
+        (también si hay bloqueo, mood despublicado u oculto). Incluye el vídeo como miniatura (sin reproductor) y la
+        música como metadatos (sin audio). Un dueño que pasó a fantasma tras aparecer sigue visible solo para quien
+        ya lo tiene en su sesión. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - $ref: '#/components/parameters/EntityRef'
+      responses:
+        '200':
+          description: Detalle.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MoodDetail'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Conexión
+  /connections:
+    post:
+      tags: [Conexión]
+      operationId: createConnection
+      summary: Inicia una conexión a un mood.
+      description: |
+        El servidor comprueba presencia vigente del solicitante y `gridDistance <= 4` (con tolerancia de una celda)
+        al iniciar (`403 out_of_range`), que el dueño sea visible para el solicitante, no sea él mismo ni lo haya
+        bloqueado, y no haya veto de 24 h (3 expulsiones del mismo dueño en 24 h). Una sola conexión activa por
+        usuario. `match`: prohibido en modo fantasma (`409 ghost_cannot_match`), contra un mood que ya está en match
+        o si el solicitante tiene matches entrantes (`409 match_chain`); serializable. Al pasar a `match` se guarda un
+        `MoodSnapshot` y mi mood pasa a reflejar el del origen. Mood del dueño oculto: `403 mood_hidden`.
+        Límite general 120 req/min.
+      x-todo: "replaceExisting es un campo añadido (F30 RF-03: confirmar y cerrar la anterior, endReason=replaced); sin él, existir una conexión activa devuelve 409 already_connected. El veto de 24 h (F23 RF-15, a validar) responde 404 not_found por no existir código en §11."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ConnectionCreate'}
+      responses:
+        '201':
+          description: Conexión creada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Connection'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenConnection'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /connections/current:
+    get:
+      tags: [Conexión]
+      operationId: getCurrentConnection
+      summary: Devuelve mi conexión activa (con el estado actual del mood).
+      description: |
+        Usada para restaurar al reabrir la app (la conexión sobrevive 15 min sin socket). `404 not_found` si no hay
+        conexión activa. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '200':
+          description: Conexión activa.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Connection'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    patch:
+      tags: [Conexión]
+      operationId: patchCurrentConnection
+      summary: Cambia el modo (guest <-> match) sin cerrar la conexión.
+      description: |
+        Pasar a `match` guarda mi mood (snapshot) y lo hace reflejo del origen; pasar a `guest` lo restaura.
+        Mismos errores que `POST /connections` para `match` (`ghost_cannot_match`, `match_chain`).
+        `anonymous` es inmutable. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: {$ref: '#/components/schemas/ConnectionMode'}
+      responses:
+        '200':
+          description: Conexión actualizada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Connection'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    delete:
+      tags: [Conexión]
+      operationId: deleteCurrentConnection
+      summary: Termina mi conexión (endReason=user).
+      description: Restaura el `MoodSnapshot` en la misma transacción si estaba en match. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '204': {description: Conexión terminada.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/mood/connections:
+    get:
+      tags: [Conexión]
+      operationId: getOwnerConnections
+      summary: Contador y lista de conectados a mi mood (dueño).
+      description: |
+        Total, matches y lista con marca `guest`/`match`. Los conectados en modo fantasma cuentan en el total pero
+        aparecen sin nombre ni avatar (`anonymous=true`, "Anónimo"). No cuenta a quien lleva > 90 s sin socket.
+        Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '200':
+          description: Conectados.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OwnerCounters'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/mood/connections/{id}:
+    delete:
+      tags: [Conexión]
+      operationId: expelConnection
+      summary: Expulsa a un conectado (endReason=expelled).
+      description: |
+        Aplica también a anónimos. El expulsado ve el texto genérico "La conexión terminó". Si era match se restaura
+        su mood. Se registra para moderación (no es un reporte). 3 expulsiones del mismo conectado en 24 h vetan
+        su reconexión 24 h. La app ofrece bloquear después (`PUT /me/blocks/{entityRef}`). Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: '`connectionId` de la lista del dueño.'
+          schema: {$ref: '#/components/schemas/Uuid'}
+      responses:
+        '204': {description: Conectado expulsado.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Bloqueos
+  /me/blocks:
+    get:
+      tags: [Bloqueos]
+      operationId: listBlocks
+      summary: Lista de usuarios que he bloqueado.
+      description: Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Bloqueados.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BlockPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/blocks/{entityRef}:
+    parameters:
+      - $ref: '#/components/parameters/EntityRef'
+    put:
+      tags: [Bloqueos]
+      operationId: putBlock
+      summary: Bloquea a una entidad (idempotente).
+      description: |
+        Invisibilidad mutua y cierre de conexiones activas entre ambos (endReason=`blocked`); el bloqueado no recibe
+        aviso. No se puede bloquear a uno mismo (`422 validation_failed`). Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '200':
+          description: Bloqueo existente o creado.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Block'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    delete:
+      tags: [Bloqueos]
+      operationId: deleteBlock
+      summary: Desbloquea a una entidad.
+      description: Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '204': {description: Desbloqueado.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Reportes
+  /reports:
+    post:
+      tags: [Reportes]
+      operationId: createReport
+      summary: Reporta a un usuario o un mood.
+      description: |
+        Guarda una instantánea del contenido. Un reporte por (reportante, objetivo): repetido -> `409 already_reported`.
+        No se puede reportar a uno mismo (`422 validation_failed`). Con 3 reportantes distintos sobre el mismo
+        objetivo el contenido se oculta (`hidden_by_reports`). Un reporte sobre un mood en match se dirige al
+        origen. Límite 10/h.
+      x-rate-limit: {limit: 10, window: 1h, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ReportInput'}
+      responses:
+        '201':
+          description: Reporte registrado.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Report'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Analítica
+  /analytics/events:
+    post:
+      tags: [Analítica]
+      operationId: postAnalyticsEvents
+      summary: Envía un lote de eventos de analítica.
+      description: |
+        Eventos mínimos con id pseudónimo `HMAC(userId, secreto)`; nunca celdas, coordenadas, textos ni imágenes ni
+        contenido musical. Retención 90 días. Si el usuario tiene `analyticsOptOut`, el lote se descarta. Límite general
+        120 req/min.
+      x-todo: "El tamaño máximo del lote (100) no está en el contrato; valor por defecto elegido."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AnalyticsBatch'}
+      responses:
+        '202': {description: Lote aceptado (o descartado por opt-out).}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Admin
+  /admin/allowlist:
+    get:
+      tags: [Admin]
+      operationId: adminListAllowlist
+      summary: Lista los correos aprobados de la beta.
+      description: Solo roles `admin` y `moderator`. Límite general 120 req/min.
+      x-todo: "El catálogo §11 no tiene código para rol insuficiente; se responde 403 con code=unauthorized."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Allowlist.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AllowlistPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenRole'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    put:
+      tags: [Admin]
+      operationId: adminPutAllowlist
+      summary: Añade o actualiza un correo de la allowlist.
+      description: |
+        Upsert por correo. Límite de usuarios activos de la beta: 5 (D-030, configurable). Revocar (`status=revoked`)
+        cierra sesiones y despublica el mood del usuario. Solo `admin`. Límite general 120 req/min.
+      x-todo: "El contrato no precisa si moderator puede escribir en la allowlist; se asume solo admin. Superar el tope de 5 usuarios activos -> 422 validation_failed."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AllowlistEntryInput'}
+      responses:
+        '200':
+          description: Entrada guardada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AllowlistEntry'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenRole'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    delete:
+      tags: [Admin]
+      operationId: adminDeleteAllowlist
+      summary: Elimina un correo de la allowlist.
+      description: Solo `admin`. Cierra sesiones del usuario y despublica su mood. Límite general 120 req/min.
+      x-todo: "El correo se pasa por query (?email=) porque DELETE sin cuerpo; el contrato no fija la forma."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - name: email
+          in: query
+          required: true
+          schema: {$ref: '#/components/schemas/Email'}
+      responses:
+        '204': {description: Entrada eliminada.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenRole'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /admin/reports:
+    get:
+      tags: [Admin]
+      operationId: adminListReports
+      summary: Cola de reportes para moderación.
+      description: |
+        Roles `admin` y `moderator`. Los reportes de "menor de edad" se priorizan; objetivo de revisión 24 h.
+        Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, resolved]
+            default: open
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Reportes.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminReportPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenRole'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /admin/reports/{id}/decision:
+    post:
+      tags: [Admin]
+      operationId: adminDecideReport
+      summary: Registra una decisión de moderación sobre un reporte.
+      description: |
+        `keep` (reinicia el contador), `remove_content`, `warn`, `suspend` (por defecto 7 días) o `ban`. Queda
+        registrada para auditoría (quién, cuándo, motivo). Roles `admin` y `moderator`. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Uuid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ModerationDecisionInput'}
+      responses:
+        '200':
+          description: Decisión registrada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ModerationDecision'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenRole'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Tiempo real
+  /ws:
+    get:
+      tags: [Tiempo real]
+      operationId: connectWebSocket
+      summary: Apertura del WebSocket (upgrade).
+      description: |
+        **OpenAPI no puede expresar WebSocket**; esta operación solo documenta el handshake. Los mensajes se
+        describen en la descripción general y en los esquemas `Ws*`. Cierre 4001: desplazado por otro dispositivo;
+        4002: JWT caducado (renovar y reconectar). Una instancia en beta; difusión por `LISTEN/NOTIFY`.
+        Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '101': {description: Cambio de protocolo a WebSocket.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT EdDSA de 15 min con claims `sub`, `sid`, `iat`, `exp`. Las rutas `/admin/*` exigen además rol `admin` o `moderator`.
+  headers:
+    ETag:
+      description: Versión del mood (entero como cadena entrecomillada). Se reenvía en `If-Match`.
+      schema: {type: string, examples: ['"7"']}
+    RetryAfter:
+      description: Segundos hasta poder reintentar.
+      schema: {type: integer, minimum: 0}
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      description: Cursor opaco de la página anterior (`nextCursor`).
+      schema: {type: string, maxLength: 512}
+    Limit:
+      name: limit
+      in: query
+      description: Tamaño de página (por defecto 50, máx. 100).
+      schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+    IfMatch:
+      name: If-Match
+      in: header
+      required: false
+      description: Versión actual del mood (`Mood.version`). Obligatorio si ya existe un mood activo; si no coincide -> `409 version_conflict`.
+      schema: {type: string, examples: ['"7"']}
+    EntityRef:
+      name: entityRef
+      in: path
+      required: true
+      description: Identificador opaco estable de la entidad.
+      schema: {$ref: '#/components/schemas/Uuid'}
+    SavedMoodId:
+      name: id
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Uuid'}
+  responses:
+    NeutralAccepted:
+      description: 'Respuesta neutra: no revela si el correo existe o está en la allowlist.'
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status: {type: string, const: accepted}
+    AuthSession:
+      description: Sesión iniciada.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/AuthSession'}
+    AuthSessionCreated:
+      description: Cuenta creada y sesión iniciada.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/AuthSession'}
+    Unauthorized:
+      description: Credenciales o token ausentes, caducados o inválidos (`unauthorized`).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ForbiddenAccess:
+      description: Acceso denegado (`beta_closed`, `age_restricted`, `account_suspended`).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ForbiddenAccount:
+      description: Cuenta sin permiso (`account_suspended`, `terms_required`, `mood_hidden`).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ForbiddenConnection:
+      description: Conexión denegada (`out_of_range`, `mood_hidden`, `account_suspended`, `terms_required`).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ForbiddenRole:
+      description: Rol insuficiente (se requiere `admin` o `moderator`).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    NotFound:
+      description: No existe o no es visible para el solicitante (`not_found`).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Conflict:
+      description: Conflicto (`version_conflict`, `ghost_cannot_match`, `match_chain`, `already_connected`, `already_reported`).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ValidationFailed:
+      description: Validación fallida (`validation_failed`, `music_video_exclusive`, `presence_implausible`); `fields` indica los campos.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    RateLimited:
+      description: Límite de uso superado (`rate_limited`).
+      headers:
+        Retry-After: {$ref: '#/components/headers/RetryAfter'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+  schemas:
+    # ------------------------------------------------------------ Comunes
+    Uuid:
+      type: string
+      format: uuid
+      description: UUID v7.
+    Timestamp:
+      type: string
+      format: date-time
+      description: RFC 3339 en UTC.
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+    Password:
+      type: string
+      minLength: 10
+      maxLength: 128
+      writeOnly: true
+      description: Mín. 10 caracteres y fuera de la lista de contraseñas comunes (argon2id en servidor).
+    VerificationCode:
+      type: string
+      pattern: '^[0-9]{6}$'
+      description: Código de 6 dígitos (caduca a los 15 min, 5 intentos, reenvío cada 60 s).
+    DisplayName:
+      type: string
+      minLength: 2
+      maxLength: 30
+      pattern: '^[^\r\n]+$'
+      description: Nombre visible, 2-30 grafemas (NFC), sin saltos de línea.
+    Color:
+      type: string
+      pattern: '^#[0-9A-F]{6}$'
+      description: '`#RRGGBB` en mayúsculas. Neutro por defecto `#9E9E9E`.'
+    Cell:
+      type: string
+      pattern: '^[0-9a-f]{15}$'
+      description: Índice H3 en hexadecimal, resolución 9 (~174 m de arista). El servidor valida formato y resolución.
+    Locale:
+      type: string
+      enum: [es, en]
+    SearchRadius:
+      type: integer
+      enum: [150, 300, 500]
+      default: 500
+      description: Metros.
+    DistanceBand:
+      type: string
+      enum: [lt_150, '150_300', '300_500']
+      description: 'Tramo de distancia: "Menos de 150 m", "150–300 m", "300–500 m".'
+    Similarity:
+      type: [string, 'null']
+      enum: [very_similar, similar, null]
+      description: '`very_similar` >= 0,7; `similar` >= 0,4; `null` si no aplica.'
+    ConnectionMode:
+      type: string
+      enum: [guest, match]
+    EndReason:
+      type: string
+      enum: [user, owner_unpublished, owner_deleted, blocked, expelled, lost, revoked, banned, replaced]
+      description: |
+        Motivo de fin. El texto visible al usuario es siempre el genérico "La conexión terminó"; solo
+        `owner_unpublished` muestra "El mood ya no está disponible".
+    Pagination:
+      type: object
+      required: [nextCursor]
+      properties:
+        nextCursor:
+          type: [string, 'null']
+          description: Cursor opaco para la siguiente página; `null` si no hay más.
+    ErrorCode:
+      type: string
+      enum:
+        - validation_failed
+        - music_video_exclusive
+        - version_conflict
+        - beta_closed
+        - age_restricted
+        - terms_required
+        - account_suspended
+        - out_of_range
+        - ghost_cannot_match
+        - match_chain
+        - already_connected
+        - already_reported
+        - mood_hidden
+        - presence_implausible
+        - rate_limited
+        - unauthorized
+        - not_found
+        - video_quota
+      description: |
+        Estado HTTP: validation_failed, music_video_exclusive, presence_implausible 422 · version_conflict,
+        ghost_cannot_match, match_chain, already_connected, already_reported 409 · beta_closed, age_restricted,
+        terms_required, account_suspended, out_of_range, mood_hidden 403 · rate_limited 429 · unauthorized 401 ·
+        not_found 404 · video_quota 503. La app traduce por `code` (F51 RF-17).
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: {$ref: '#/components/schemas/ErrorCode'}
+        message: {type: string, description: Texto técnico; la app no lo muestra tal cual.}
+        fields:
+          type: object
+          additionalProperties: {type: string}
+          description: Campo -> motivo (solo en errores de validación).
+    # ------------------------------------------------------------ Acceso / cuenta
+    SocialAuthRequest:
+      type: object
+      required: [token]
+      properties:
+        token: {type: string, description: '`identityToken` de Apple o `idToken` de Google.'}
+        nonce: {type: string, maxLength: 128}
+        authorizationCode:
+          type: string
+          description: Solo Apple; permite guardar el refresh de Apple para revocarlo al borrar la cuenta.
+          x-todo: "Contrato §9 dice 'si se guardó el refresh de Apple'; el campo de entrada no está definido."
+        birthDate:
+          type: string
+          format: date
+          description: Obligatoria solo en el alta (se valida >= 18 y no se conserva la fecha completa).
+        termsVersion:
+          type: string
+          maxLength: 32
+          description: Versión de términos aceptada en el alta.
+          x-todo: "El contrato fija POST /me/terms-acceptance; aquí se admite también en el alta para no crear cuenta sin aceptación (F40 RF-33)."
+        displayName: {$ref: '#/components/schemas/DisplayName'}
+      description: |
+        x-todo: si no existe cuenta y falta `birthDate`, se responde `422 validation_failed` con
+        `fields.birthDate=required` (el contrato no define otro mecanismo).
+    PasswordRegisterRequest:
+      type: object
+      required: [email, password, birthDate]
+      properties:
+        email: {$ref: '#/components/schemas/Email'}
+        password: {$ref: '#/components/schemas/Password'}
+        birthDate: {type: string, format: date}
+        termsVersion: {type: string, maxLength: 32}
+        displayName: {$ref: '#/components/schemas/DisplayName'}
+    PasswordLoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: {$ref: '#/components/schemas/Email'}
+        password: {type: string, maxLength: 128, writeOnly: true}
+    CodeVerifyRequest:
+      type: object
+      required: [email, code]
+      properties:
+        email: {$ref: '#/components/schemas/Email'}
+        code: {$ref: '#/components/schemas/VerificationCode'}
+    AuthSession:
+      type: object
+      required: [accessToken, refreshToken, tokenType, expiresIn, user]
+      properties:
+        accessToken: {type: string, description: JWT de 15 min.}
+        refreshToken: {type: string, description: Refresh de 30 días, rotativo.}
+        tokenType: {type: string, const: Bearer}
+        expiresIn: {type: integer, const: 900, description: Segundos de vida del JWT.}
+        isNewUser: {type: boolean}
+        user: {$ref: '#/components/schemas/Me'}
+    Settings:
+      type: object
+      required: [ghostMode, searchRadius, analyticsOptOut, locale, timeZone]
+      properties:
+        ghostMode: {type: boolean, default: false}
+        searchRadius: {$ref: '#/components/schemas/SearchRadius'}
+        analyticsOptOut: {type: boolean, default: false}
+        locale: {$ref: '#/components/schemas/Locale'}
+        timeZone: {type: string, maxLength: 64, examples: [Europe/Madrid], description: Zona horaria IANA (silencio de pushes 23:00-08:00 hora local).}
+        notifyConnections:
+          type: boolean
+          default: true
+          description: Push "Conexiones a mi mood" (F51 RF-04).
+          x-todo: "Campo añadido; no está en la lista de ajustes del contrato §2."
+    SpotifyLink:
+      type: object
+      required: [spotifyUserId, isPremium, status, linkedAt]
+      properties:
+        spotifyUserId: {type: string}
+        isPremium: {type: boolean}
+        status: {type: string, enum: [connected, reconnect_required]}
+        linkedAt: {$ref: '#/components/schemas/Timestamp'}
+    User:
+      type: object
+      description: Perfil público de una persona (nunca incluye correo).
+      required: [entityRef, displayName]
+      properties:
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+        displayName: {$ref: '#/components/schemas/DisplayName'}
+        avatarUrl: {type: [string, 'null'], format: uri, description: URL firmada de 1 h; `null` sin avatar (se muestran iniciales).}
+    Me:
+      type: object
+      required: [id, emailVerified, authProviders, displayName, isAdult, status, role, settings, createdAt]
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+        email: {type: [string, 'null'], format: email, description: Puede ser el relé de Apple o `null`.}
+        emailVerified: {type: boolean}
+        authProviders:
+          type: array
+          items: {type: string, enum: [apple, google, password]}
+        displayName: {$ref: '#/components/schemas/DisplayName'}
+        avatarUrl: {type: [string, 'null'], format: uri}
+        isAdult: {type: boolean}
+        termsAcceptedVersion: {type: [string, 'null']}
+        termsAcceptedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        status: {type: string, enum: [active, suspended, banned]}
+        role:
+          type: string
+          enum: [user, moderator, admin]
+          description: Rol interno.
+          x-todo: "El contrato nombra los roles admin y moderator pero no cómo se expone ni se guarda el rol (no está en los claims del JWT)."
+        onboardingStep:
+          type: [string, 'null']
+          description: Paso pendiente del onboarding (se retoma al reabrir).
+          x-todo: "OnboardingProgress existe en el modelo pero no tiene ruta de escritura en §2; se expone solo como lectura derivada."
+        settings: {$ref: '#/components/schemas/Settings'}
+        spotify:
+          oneOf: [{$ref: '#/components/schemas/SpotifyLink'}, {type: 'null'}]
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+    # ------------------------------------------------------------ Mood
+    Image:
+      type: object
+      required: [id, moderationStatus]
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        url:
+          type: [string, 'null']
+          format: uri
+          description: URL firmada de lectura (1 h). `null` mientras esté `pending` para quien no es el dueño.
+        thumbnailUrl: {type: [string, 'null'], format: uri, description: Miniatura de 400 px.}
+        order: {type: integer, minimum: 1, maximum: 4}
+        moderationStatus: {type: string, enum: [pending, approved, rejected]}
+    Music:
+      type: object
+      required: [provider, kind, externalId, title]
+      description: |
+        Solo referencias y metadatos como caché temporal (`expiresAt = updatedAt + 24 h`, la renueva el cliente;
+        sin renovación se muestra "Sin música ahora" a los 10 min). Sin audio. "Ahora suena" no se actualiza más de
+        1 vez/10 s.
+      properties:
+        provider: {type: string, const: spotify}
+        kind: {type: string, enum: [playlist, now_playing]}
+        externalId: {type: string, maxLength: 128}
+        contextUri: {type: [string, 'null'], maxLength: 256}
+        title: {type: string, maxLength: 200}
+        artist: {type: [string, 'null'], maxLength: 200}
+        coverUrl: {type: [string, 'null'], format: uri}
+        updatedAt: {$ref: '#/components/schemas/Timestamp'}
+        expiresAt: {$ref: '#/components/schemas/Timestamp'}
+    MusicInput:
+      type: object
+      required: [provider, kind, externalId, title]
+      description: Contenido musical publicado en el mood (solo playlists propias o colaborativas; validación en cliente). Implica consentimiento explícito de compartirlo.
+      properties:
+        provider: {type: string, const: spotify}
+        kind: {type: string, enum: [playlist, now_playing]}
+        externalId: {type: string, maxLength: 128}
+        contextUri: {type: [string, 'null'], maxLength: 256}
+        title: {type: string, maxLength: 200}
+        artist: {type: [string, 'null'], maxLength: 200}
+        coverUrl: {type: [string, 'null'], format: uri}
+    Video:
+      type: object
+      required: [youtubeId, title, channel, thumbnailUrl]
+      description: Solo identificador y metadatos (caducan en <= 30 días con refresco). Se reproduce solo estando conectado.
+      properties:
+        youtubeId: {type: string, pattern: '^[A-Za-z0-9_-]{11}$'}
+        title: {type: string, maxLength: 200}
+        channel: {type: string, maxLength: 200}
+        thumbnailUrl: {type: string, format: uri}
+    VideoInput:
+      type: object
+      required: [youtubeId]
+      description: Identificador devuelto por `/video/validate`; el servidor resuelve el resto de metadatos.
+      x-todo: "El contrato no dice qué envía el cliente en PUT /me/mood para el vídeo; se elige solo youtubeId y el servidor revalida con la caché de videos.list."
+      properties:
+        youtubeId: {type: string, pattern: '^[A-Za-z0-9_-]{11}$'}
+    MatchOf:
+      type: [object, 'null']
+      description: 'Marca "en match con [nombre]". `displayName` es `null` si el origen está en modo fantasma ("en match con alguien"). El objeto es `null` si no hay match.'
+      properties:
+        displayName: {type: [string, 'null']}
+    MoodContent:
+      type: object
+      description: Campos editables de un mood. Música y vídeo son mutuamente excluyentes (`422 music_video_exclusive`).
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: '^[^\r\n]*\S[^\r\n]*$'
+          description: Obligatorio, <= 60 grafemas, sin saltos de línea ni solo espacios.
+        colorPrimary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
+        colorSecondary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
+        text:
+          type: [string, 'null']
+          maxLength: 280
+          description: <= 280 grafemas (NFC); los enlaces se rechazan con `validation_failed`.
+    MoodInput:
+      allOf:
+        - $ref: '#/components/schemas/MoodContent'
+        - type: object
+          properties:
+            imageIds:
+              type: array
+              maxItems: 4
+              uniqueItems: true
+              items: {$ref: '#/components/schemas/Uuid'}
+              description: Imágenes subidas y confirmadas, en orden (máx. 4).
+            music:
+              oneOf: [{$ref: '#/components/schemas/MusicInput'}, {type: 'null'}]
+            video:
+              oneOf: [{$ref: '#/components/schemas/VideoInput'}, {type: 'null'}]
+    Mood:
+      allOf:
+        - $ref: '#/components/schemas/MoodContent'
+        - type: object
+          required: [id, status, version, images, createdAt, updatedAt]
+          properties:
+            id: {$ref: '#/components/schemas/Uuid'}
+            status: {type: string, enum: [active, saved, unpublished, hidden_by_reports]}
+            version: {type: integer, minimum: 1, description: Sube de forma atómica en cada cambio; es el valor de `ETag`/`If-Match`.}
+            images:
+              type: array
+              maxItems: 4
+              items: {$ref: '#/components/schemas/Image'}
+            music: {oneOf: [{$ref: '#/components/schemas/Music'}, {type: 'null'}]}
+            video: {oneOf: [{$ref: '#/components/schemas/Video'}, {type: 'null'}]}
+            matchOf: {$ref: '#/components/schemas/MatchOf'}
+            createdAt: {$ref: '#/components/schemas/Timestamp'}
+            updatedAt: {$ref: '#/components/schemas/Timestamp'}
+    SavedMood:
+      allOf:
+        - $ref: '#/components/schemas/Mood'
+        - type: object
+          properties:
+            lastUsedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+            isActive: {type: boolean, description: Marca el guardado que es el mood activo.}
+            sourceMoodId: {oneOf: [{$ref: '#/components/schemas/Uuid'}, {type: 'null'}]}
+    SavedMoodPatch:
+      type: object
+      minProperties: 1
+      description: Edición parcial de un guardado; mismas restricciones que `MoodInput`.
+      properties:
+        title: {type: string, minLength: 1, maxLength: 60, pattern: '^[^\r\n]*\S[^\r\n]*$'}
+        colorPrimary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
+        colorSecondary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
+        text: {type: [string, 'null'], maxLength: 280}
+        imageIds: {type: array, maxItems: 4, uniqueItems: true, items: {$ref: '#/components/schemas/Uuid'}}
+        music: {oneOf: [{$ref: '#/components/schemas/MusicInput'}, {type: 'null'}]}
+        video: {oneOf: [{$ref: '#/components/schemas/VideoInput'}, {type: 'null'}]}
+    SavedMoodPage:
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          required: [items]
+          properties:
+            items: {type: array, maxItems: 10, items: {$ref: '#/components/schemas/SavedMood'}}
+    UploadRequest:
+      type: object
+      required: [kind, contentType, size]
+      properties:
+        kind: {type: string, enum: [mood_image, avatar]}
+        contentType: {type: string, enum: [image/jpeg, image/png, image/heic]}
+        size: {type: integer, minimum: 1, maximum: 10485760, description: Bytes (máx. 10 MB).}
+    UploadTicket:
+      type: object
+      required: [uploadUrl, imageId, expiresAt]
+      properties:
+        uploadUrl: {type: string, format: uri, description: URL firmada de un solo uso (PUT).}
+        imageId: {$ref: '#/components/schemas/Uuid'}
+        expiresAt: {$ref: '#/components/schemas/Timestamp'}
+    # ------------------------------------------------------------ Presencia / descubrimiento
+    PresenceStatus:
+      type: object
+      required: [updatedAt, expiresAt]
+      properties:
+        updatedAt: {$ref: '#/components/schemas/Timestamp'}
+        expiresAt: {$ref: '#/components/schemas/Timestamp', description: '`updatedAt + 1 h`.'}
+    NearbyItem:
+      type: object
+      required: [entityRef, displayName, title, hasMusic, hasVideo, connectedCount, distanceBand]
+      description: Nunca incluye celda ni distancia exacta.
+      properties:
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+        displayName: {$ref: '#/components/schemas/DisplayName'}
+        avatarUrl: {type: [string, 'null'], format: uri}
+        title: {type: string, maxLength: 60}
+        colorPrimary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
+        hasMusic: {type: boolean}
+        hasVideo: {type: boolean}
+        connectedCount: {type: integer, minimum: 0}
+        distanceBand: {$ref: '#/components/schemas/DistanceBand'}
+        matchOf: {$ref: '#/components/schemas/MatchOf'}
+        similarity: {$ref: '#/components/schemas/Similarity'}
+    NearbyPage:
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          required: [items]
+          properties:
+            items: {type: array, maxItems: 100, items: {$ref: '#/components/schemas/NearbyItem'}}
+    MoodDetail:
+      type: object
+      required: [entityRef, displayName, connectedCount, mood]
+      properties:
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+        displayName: {$ref: '#/components/schemas/DisplayName'}
+        avatarUrl: {type: [string, 'null'], format: uri}
+        distanceBand: {oneOf: [{$ref: '#/components/schemas/DistanceBand'}, {type: 'null'}]}
+        connectedCount: {type: integer, minimum: 0}
+        canConnect:
+          type: boolean
+          description: '`false` si está fuera de radio o el mood está en match (solo cabe el modo `guest`).'
+          x-todo: "Campo calculado no definido en el contrato (F20 RF-14); la app puede deducirlo de distanceBand y matchOf."
+        mood: {$ref: '#/components/schemas/Mood'}
+    # ------------------------------------------------------------ Conexión
+    ConnectionCreate:
+      type: object
+      required: [ownerRef, mode]
+      properties:
+        ownerRef: {$ref: '#/components/schemas/Uuid'}
+        mode: {$ref: '#/components/schemas/ConnectionMode'}
+        replaceExisting:
+          type: boolean
+          default: false
+          description: Si ya hay una conexión activa, la cierra (`replaced`) y crea la nueva.
+          x-todo: "Campo añadido (F30 RF-03); el contrato no lo define."
+    Connection:
+      type: object
+      required: [id, ownerRef, mode, anonymous, status, startedAt]
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        ownerRef: {$ref: '#/components/schemas/Uuid'}
+        ownerDisplayName: {type: string}
+        mode: {$ref: '#/components/schemas/ConnectionMode'}
+        anonymous: {type: boolean, description: Inmutable una vez creada la conexión.}
+        status: {type: string, enum: [active, ended]}
+        startedAt: {$ref: '#/components/schemas/Timestamp'}
+        endedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        endReason: {oneOf: [{$ref: '#/components/schemas/EndReason'}, {type: 'null'}]}
+        connectedCount: {type: integer, minimum: 0}
+        mood: {$ref: '#/components/schemas/Mood'}
+    OwnerConnectionEntry:
+      type: object
+      required: [connectionId, mode, anonymous]
+      properties:
+        connectionId: {$ref: '#/components/schemas/Uuid'}
+        displayName: {type: [string, 'null'], description: '`null` si es anónimo ("Anónimo").'}
+        avatarUrl: {type: [string, 'null'], format: uri}
+        mode: {$ref: '#/components/schemas/ConnectionMode'}
+        anonymous: {type: boolean}
+    OwnerCounters:
+      type: object
+      required: [total, matches, list]
+      properties:
+        total: {type: integer, minimum: 0}
+        matches: {type: integer, minimum: 0}
+        list:
+          type: array
+          items: {$ref: '#/components/schemas/OwnerConnectionEntry'}
+    # ------------------------------------------------------------ Bloqueos / reportes / analítica
+    Block:
+      type: object
+      required: [entityRef, displayName, createdAt]
+      properties:
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+        displayName: {type: string}
+        avatarUrl: {type: [string, 'null'], format: uri}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+    BlockPage:
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          required: [items]
+          properties:
+            items: {type: array, items: {$ref: '#/components/schemas/Block'}}
+    ReportReason:
+      type: string
+      enum: [sexual_content, harassment_hate, violence, spam, underage, impersonation, other]
+      description: Motivos de F40 §4 (los de "menor de edad" se priorizan).
+    ReportInput:
+      type: object
+      required: [targetType, targetRef, reason]
+      properties:
+        targetType: {type: string, enum: [user, mood]}
+        targetRef: {$ref: '#/components/schemas/Uuid'}
+        reason: {$ref: '#/components/schemas/ReportReason'}
+        text: {type: [string, 'null'], maxLength: 280}
+    Report:
+      type: object
+      required: [id, targetType, reason, status, createdAt]
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        targetType: {type: string, enum: [user, mood]}
+        reason: {$ref: '#/components/schemas/ReportReason'}
+        text: {type: [string, 'null'], maxLength: 280}
+        status: {type: string, enum: [open, resolved]}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+    AnalyticsEventName:
+      type: string
+      enum: [app_open, onboarding_step, mood_published, connection_started, connection_ended, propagation_latency, client_error]
+      description: Eventos mínimos de F51 RF-08.
+    AnalyticsEvent:
+      type: object
+      required: [name, occurredAt]
+      properties:
+        name: {$ref: '#/components/schemas/AnalyticsEventName'}
+        occurredAt: {$ref: '#/components/schemas/Timestamp'}
+        properties:
+          type: object
+          maxProperties: 10
+          additionalProperties:
+            oneOf: [{type: string, maxLength: 64}, {type: number}, {type: boolean}]
+          description: Valores escalares. Nunca celdas, coordenadas, textos, imágenes ni contenido musical.
+    AnalyticsBatch:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {$ref: '#/components/schemas/AnalyticsEvent'}
+    # ------------------------------------------------------------ Admin
+    AllowlistEntry:
+      type: object
+      required: [email, status, createdAt]
+      properties:
+        email: {$ref: '#/components/schemas/Email'}
+        status: {type: string, enum: [active, revoked]}
+        note: {type: [string, 'null'], maxLength: 280}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+    AllowlistEntryInput:
+      type: object
+      required: [email]
+      properties:
+        email: {$ref: '#/components/schemas/Email'}
+        status: {type: string, enum: [active, revoked], default: active}
+        note: {type: [string, 'null'], maxLength: 280}
+    AllowlistPage:
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          required: [items]
+          properties:
+            items: {type: array, items: {$ref: '#/components/schemas/AllowlistEntry'}}
+    AdminReport:
+      type: object
+      required: [id, targetType, targetRef, reason, reporterCount, status, snapshot, createdAt]
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        targetType: {type: string, enum: [user, mood]}
+        targetRef: {$ref: '#/components/schemas/Uuid'}
+        reason: {$ref: '#/components/schemas/ReportReason'}
+        text: {type: [string, 'null'], maxLength: 280}
+        reporterCount: {type: integer, minimum: 1}
+        priority: {type: boolean, description: '`true` para reportes de "menor de edad".'}
+        status: {type: string, enum: [open, resolved]}
+        snapshot: {type: object, additionalProperties: true, description: Instantánea del contenido en el momento del reporte.}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+    AdminReportPage:
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          required: [items]
+          properties:
+            items: {type: array, items: {$ref: '#/components/schemas/AdminReport'}}
+    ModerationAction:
+      type: string
+      enum: [keep, remove_content, warn, suspend, ban]
+    ModerationDecisionInput:
+      type: object
+      required: [action, reason]
+      properties:
+        action: {$ref: '#/components/schemas/ModerationAction'}
+        reason: {type: string, minLength: 1, maxLength: 280}
+        suspensionDays: {type: integer, minimum: 1, maximum: 365, default: 7, description: Solo con `suspend`.}
+    ModerationDecision:
+      type: object
+      required: [id, reportId, action, reason, createdAt]
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        reportId: {$ref: '#/components/schemas/Uuid'}
+        action: {$ref: '#/components/schemas/ModerationAction'}
+        reason: {type: string}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+    # ------------------------------------------------------------ WebSocket (informativo)
+    WsSubscribe:
+      type: object
+      description: Cliente -> servidor. Abre una suscripción (dueño, conectado u observador según relación). **WebSocket no es expresable en OpenAPI; este esquema es informativo.**
+      required: [type, entityRef]
+      properties:
+        type: {type: string, const: subscribe}
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+        lastVersion: {type: integer, minimum: 0, description: Última `version` conocida; si hay cambios se reenvía `mood.updated`.}
+    WsUnsubscribe:
+      type: object
+      description: Cliente -> servidor. Cierra la suscripción (el observador la cierra al salir del detalle).
+      required: [type, entityRef]
+      properties:
+        type: {type: string, const: unsubscribe}
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+    WsPing:
+      type: object
+      description: Cliente -> servidor. Cada 30 s; sin latido en 90 s el socket se da por caído.
+      required: [type]
+      properties:
+        type: {type: string, const: ping}
+    WsClientMessage:
+      description: Unión de mensajes cliente -> servidor, discriminada por `type`.
+      oneOf:
+        - $ref: '#/components/schemas/WsSubscribe'
+        - $ref: '#/components/schemas/WsUnsubscribe'
+        - $ref: '#/components/schemas/WsPing'
+      discriminator:
+        propertyName: type
+        mapping:
+          subscribe: '#/components/schemas/WsSubscribe'
+          unsubscribe: '#/components/schemas/WsUnsubscribe'
+          ping: '#/components/schemas/WsPing'
+    WsMoodUpdated:
+      type: object
+      description: Servidor -> cliente (conectado, observador; también en el canal del viewer en match, un solo nivel).
+      required: [type, entityRef, version, mood]
+      properties:
+        type: {type: string, const: mood.updated}
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+        version: {type: integer, minimum: 1}
+        mood: {$ref: '#/components/schemas/Mood'}
+    WsMoodUnpublished:
+      type: object
+      description: Servidor -> cliente (conectado, observador).
+      required: [type, entityRef]
+      properties:
+        type: {type: string, const: mood.unpublished}
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+    WsConnectionEnded:
+      type: object
+      description: Servidor -> cliente (conectado). El texto visible es siempre genérico, salvo `owner_unpublished`.
+      required: [type, reason]
+      properties:
+        type: {type: string, const: connection.ended}
+        reason: {$ref: '#/components/schemas/EndReason'}
+    WsOwnerCounters:
+      type: object
+      description: Servidor -> cliente, solo al dueño.
+      required: [type, total, matches, list]
+      properties:
+        type: {type: string, const: owner.counters}
+        total: {type: integer, minimum: 0}
+        matches: {type: integer, minimum: 0}
+        list:
+          type: array
+          items: {$ref: '#/components/schemas/OwnerConnectionEntry'}
+    WsMoodCounter:
+      type: object
+      description: Servidor -> cliente (dueño y conectados). Un conectado solo ve el contador, nunca la lista.
+      required: [type, total]
+      properties:
+        type: {type: string, const: mood.counter}
+        total: {type: integer, minimum: 0}
+    WsPong:
+      type: object
+      description: Servidor -> cliente, respuesta a `ping`.
+      required: [type]
+      properties:
+        type: {type: string, const: pong}
+    WsServerMessage:
+      description: Unión de mensajes servidor -> cliente, discriminada por `type`.
+      oneOf:
+        - $ref: '#/components/schemas/WsMoodUpdated'
+        - $ref: '#/components/schemas/WsMoodUnpublished'
+        - $ref: '#/components/schemas/WsConnectionEnded'
+        - $ref: '#/components/schemas/WsOwnerCounters'
+        - $ref: '#/components/schemas/WsMoodCounter'
+        - $ref: '#/components/schemas/WsPong'
+      discriminator:
+        propertyName: type
+        mapping:
+          mood.updated: '#/components/schemas/WsMoodUpdated'
+          mood.unpublished: '#/components/schemas/WsMoodUnpublished'
+          connection.ended: '#/components/schemas/WsConnectionEnded'
+          owner.counters: '#/components/schemas/WsOwnerCounters'
+          mood.counter: '#/components/schemas/WsMoodCounter'
+          pong: '#/components/schemas/WsPong'
