@@ -29,6 +29,9 @@ Superficies modales: detalle de mood (hoja inferior), editor, reportar, onboardi
 ## 4. Componentes
 Tarjeta de mood, marcador de mapa (color + iniciales/avatar), selector de color con muestra de contraste, contador con límite, carrusel de imágenes, reproductor de música (estado de Spotify), reproductor de vídeo incrustado, hoja de acción (⋯), banner de conexión, estado vacío, aviso de error con reintento.
 
+## 4b. Atribución de Spotify (D-031)
+En toda vista con música: logo de Spotify (≥ 70 px; verde solo sobre negro o blanco), carátula **sin recortar, difuminar, animar ni superponer** (esquinas 4/8 px), título/artista/playlist con los metadatos de Spotify, solo controles de play/pausa y enlace "Abrir en Spotify" (o "Obtener Spotify" si no está instalada). El color del mood nunca se aplica sobre la carátula.
+
 ## 5. Estados y mensajes
 Siempre diseñar: vacío (nadie cerca), cargando, sin conexión, sin permiso de ubicación, sin Spotify/Premium ("Ves la música, no la oyes"), contenido en revisión, rechazado por moderación, conexión terminada ("La conexión terminó"), beta cerrada.
 

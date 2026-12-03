@@ -35,7 +35,7 @@
 - [x] Spike de Spotify, parte documental (D-020). [ ] Parte con iPhone físico (protocolo en `transversal/spike-spotify.md` §5).
 - [ ] Verificación de YouTube: términos, cuotas, OAuth (F07).
 - [x] Límite de Spotify confirmado: 5 usuarios (D-020). [x] Beta de 5 usuarios (D-030). [ ] Plan de proveedor de música para más de 5 usuarios.
-- [ ] Revisión legal de términos de Spotify/YouTube y política de privacidad (R3).
+- [x] Análisis de condiciones de Spotify (D-031, `transversal/revision-legal-spotify.md`). [ ] Confirmación escrita de Spotify (5 preguntas) y revisión por abogado; [ ] términos de YouTube y política de privacidad.
 - [ ] Maquetas de baja fidelidad de las pantallas centrales.
 - [ ] Nombre comercial, logotipo y textos legales.
 - [ ] Prueba de reproducibilidad (sección 5).

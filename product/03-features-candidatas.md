@@ -21,7 +21,7 @@
 | F11 | Elemento: paleta de colores | M | |
 | F12 | Elemento: texto | M | Límite de caracteres por definir. |
 | F13 | Elemento: imágenes | M | Subida y moderación (R2). |
-| F14 | Elemento: vídeo de YouTube (se pega un enlace o se elige de mi cuenta) | S | D-011. Reproducción incrustada, sin alojar vídeo propio. Sin moderación de archivos, pero el contenido sigue sujeto a reportes (R4). |
+| F14 | Elemento: vídeo de YouTube (excluyente con la música, D-031) (se pega un enlace o se elige de mi cuenta) | S | D-011. Reproducción incrustada, sin alojar vídeo propio. Sin moderación de archivos, pero el contenido sigue sujeto a reportes (R4). |
 | F15 | Elemento: música (playlist o "ahora suena") | M | D-010. Sin estilo en v1 (D-015). |
 | F16 | Moods guardados y alternar entre ellos | S | Se identifican por su título (D-015). |
 | F17 | Vista previa de mi mood antes de publicar | S | |

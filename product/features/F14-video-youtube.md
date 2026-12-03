@@ -20,6 +20,7 @@ Permitir añadir a un mood **un vídeo de YouTube** mediante su enlace, que los 
 - La **previsualización** (F22) muestra miniatura, título y canal **sin audio** (D-022); al **conectarse**, el vídeo puede reproducirse con el control del usuario (nunca con sonido automático).
 
 ## 5. Requisitos funcionales
+- **RF-00 (D-031):** un mood no puede tener a la vez **vídeo y música**; añadir un vídeo a un mood con música (o al revés) pide confirmar la sustitución. Motivo: Policy III.5, III.6 y III.7 de Spotify (`transversal/revision-legal-spotify.md`). Se puede relajar si Spotify lo confirma por escrito.
 - **RF-01:** El editor (F10) incluye "Añadir vídeo": campo para pegar enlace (`youtube.com/watch`, `youtu.be`, `shorts`).
 - **RF-02:** Se extrae el identificador del vídeo y se valida con la API pública de incrustación/oEmbed: debe existir, ser público o no listado e **incrustable**. Si no, se muestra el motivo.
 - **RF-03:** Se guarda solo el identificador, título, canal y miniatura (no el vídeo).
@@ -41,6 +42,7 @@ Enlace de lista o canal → rechazado con mensaje. Enlace acortado con parámetr
 Solo se guarda el identificador y metadatos públicos. Con F07 se piden permisos de solo lectura y se explica el uso; los tokens se cifran. La incrustación de YouTube puede enviar datos a Google: se informa en la política de privacidad.
 
 ## 9. Criterios de aceptación
+- [ ] Dado un mood con música, cuando añado un vídeo, entonces se me pide confirmar que sustituirá a la música.
 - [ ] Dado un enlace `youtu.be/…` válido e incrustable, cuando lo pego, entonces aparece miniatura y título.
 - [ ] Dado un enlace de una lista, cuando lo pego, entonces se rechaza con mensaje.
 - [ ] Dado un vídeo no incrustable, entonces se informa y no se añade.

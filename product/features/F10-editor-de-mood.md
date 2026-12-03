@@ -20,7 +20,7 @@ Permitir que un usuario cree y publique su **mood** combinando libremente elemen
 ## 4. Modelo del mood (decisiones)
 | Elemento | Regla |
 |---|---|
-| **Composición** | Un mood es válido con **título obligatorio (D-015)**; los demás elementos (color, texto, imágenes, música, vídeo) son opcionales y combinables. Un mood con solo título es válido. |
+| **Composición** | Un mood es válido con **título obligatorio (D-015)**; los demás elementos (color, texto, imágenes, música, vídeo) son opcionales y combinables, **salvo música y vídeo, que son mutuamente excluyentes (D-031)**. Un mood con solo título es válido. |
 | **Título (nuevo, D-015)** | Texto corto, hasta **60 caracteres** (ej. "Entrenando duro en el gym"). Es el **resumen del mood**, lo engloba todo y sirve de **referencia/nombre** en los moods guardados (F16). Se muestra en el mapa, la lista y el detalle. **Obligatorio.** |
 | **Colores (F11)** | **1 color principal + 1 color secundario**, elegidos con selector. El principal representa al mood en el mapa y tiñe la app del usuario conectado. El secundario es complementario. Si no hay colores, se usa un color neutro por defecto. |
 | **Texto (F12)** | Hasta **280 caracteres**. Texto plano (sin formato, sin enlaces clicables en v1 ❓). |
@@ -36,6 +36,7 @@ Permitir que un usuario cree y publique su **mood** combinando libremente elemen
 - **RF-05:** El usuario puede **editar** un mood publicado; al guardar, el cambio se propaga en tiempo real a los usuarios conectados (F34).
 - **RF-06:** El usuario puede **despublicar** su mood (quedar sin mood); deja de mostrarse a otros y los conectados son desconectados con aviso.
 - **RF-07:** Hay una **previsualización** que muestra el mood como lo vería otro usuario (tarjeta de detalle, F22).
+- **RF-14 (Música o vídeo, D-031):** el editor no permite tener a la vez música y vídeo: al añadir uno se avisa de que sustituirá al otro (condiciones de Spotify, ver `transversal/revision-legal-spotify.md`). Al añadir música se muestra el **consentimiento explícito** de compartir la playlist o "ahora suena" con las personas cercanas.
 - **RF-13:** **Título:** campo de texto de hasta 60 caracteres con contador; no admite saltos de línea; se modera igual que el texto (RF-12).
 - **RF-08:** **Texto:** contador de caracteres visible; no se puede exceder 280.
 - **RF-09:** **Imágenes:** se seleccionan desde la fototeca o la cámara; máximo 4; se pueden reordenar y eliminar. Se comprimen y redimensionan antes de subir.
@@ -89,6 +90,7 @@ El modelo usa **Entidad** genérica (tipo = persona en v1) para permitir negocio
 - Textos en español e inglés (F63).
 
 ## 11. Criterios de aceptación
+- [ ] Dado un mood con música, cuando intento añadir un vídeo, entonces se me avisa de que sustituirá a la música y no pueden coexistir.
 - [ ] Dado un editor sin título, entonces "Publicar" está deshabilitado aunque haya otros elementos.
 - [ ] Dado un editor con solo un título válido, cuando pulso Publicar, entonces el mood se publica.
 - [ ] Dado un título de 61 caracteres, entonces no se permite escribirlo y el contador muestra el límite.

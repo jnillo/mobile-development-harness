@@ -37,6 +37,9 @@ Fuentes: [guía de migración](https://developer.spotify.com/documentation/web-a
 - Spotify recomienda, con App Remote en iOS, desconectar al pasar a segundo plano y reconectar al volver; **no está documentado** si la música continúa con la pantalla bloqueada ni los requisitos de Premium de App Remote.
 - No verificado: si las condiciones de Spotify permiten guardar en nuestro backend metadatos de canciones (título, artista, carátula) de forma duradera.
 
+## 5b. Condiciones de uso (D-031)
+Ver `transversal/revision-legal-spotify.md`. Reglas que se aplican a esta feature: (1) **música o vídeo, no ambos** en un mismo mood; (2) **consentimiento explícito** al compartir playlist o "ahora suena"; (3) **atribución**: logo de Spotify, carátula sin modificar ni superponer, metadatos de Spotify y enlace "Abrir en Spotify" en cada vista con música; (4) metadatos guardados solo como **caché temporal** (URI + título/artista/carátula con caducidad) y **borrado en ≤ 5 días** al desconectar; (5) nunca sincronizar la posición de la pista entre usuarios (Policy III.4, D-008); (6) la analítica no registra qué música se usa (Policy III.13); (7) sin monetización mientras la app reproduzca Spotify (Policy IV.2).
+
 ## 6. Reglas (D-019)
 1. **Origen de la playlist:** solo playlists **propias o colaborativas** del usuario. Se elige desde "mis playlists".
 2. **Ahora suena:** se comparte el **contexto** (playlist o álbum) desde el que escucha el usuario; si no hay contexto, se comparte solo la **canción**. Se actualiza mientras la app está abierta.

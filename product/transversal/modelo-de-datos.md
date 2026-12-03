@@ -13,13 +13,13 @@
 
 ### Mood
 `id`, `entityId`, `status` (activo|guardado|despublicado|oculto_por_revisión), `lastUsedAt?`, `sourceMoodId?`, `title` (≤60, obligatorio), `colorPrimary?`, `colorSecondary?` (hex), `text?` (≤280), `music?` (ver MoodMusic), `video?` ({youtubeId, title, channel, thumbnailUrl}, F14), `version` (entero que sube en cada cambio), `createdAt`, `updatedAt`.
-Un único mood activo por entidad en v1 (F16 guardados es Should).
+`music` y `video` son mutuamente excluyentes (D-031). Un único mood activo por entidad en v1 (F16 guardados es Should).
 
 ### MoodImage
 `id`, `moodId`, `url`, `order` (1–4), `moderationStatus` (pendiente|aprobada|rechazada).
 
 ### MoodMusic
-`moodId`, `provider` (spotify), `kind` (playlist|nowPlaying), `externalId`, `contextUri?`, `title`, `artist?`, `coverUrl?`, `updatedAt`. Sin audio ni contenido de terceros; metadatos sujetos al spike D-020.
+`moodId`, `provider` (spotify), `kind` (playlist|nowPlaying), `externalId`, `contextUri?`, `title`, `artist?`, `coverUrl?`, `updatedAt`. Sin audio ni contenido de terceros. Metadatos (`title`, `artist`, `coverUrl`) solo como **caché temporal** con `expiresAt` y borrado en ≤ 5 días al desconectar Spotify (D-031); lo persistente es la URI.
 
 ### Presence (efímera)
 `entityId`, `cell` (identificador de celda), `updatedAt`, `expiresAt` (= updatedAt + 1 h, D-022). Nunca latitud/longitud.

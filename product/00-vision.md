@@ -12,7 +12,7 @@ Una app iOS para descubrir y compartir el **estado de ánimo (mood)** de las per
 | Concepto | Definición |
 |---|---|
 | **Entidad** | Quien tiene un mood. Modelo genérico; en v1 solo **personas**. Los negocios (cafeterías, pubs, gimnasios...) llegan en v2 (D-004). |
-| **Mood** | Estado de ánimo de una entidad: **título obligatorio** (≤ 60 caracteres, es el "resumen del mood") más elementos opcionales combinables: **colores** (principal y secundario), **texto** (≤ 280), **imágenes** (≤ 4), **música** (playlist o "ahora suena" de Spotify) y **vídeo** (enlace de YouTube). |
+| **Mood** | Estado de ánimo de una entidad: **título obligatorio** (≤ 60 caracteres, es el "resumen del mood") más elementos opcionales combinables: **colores** (principal y secundario), **texto** (≤ 280), **imágenes** (≤ 4), **música** (playlist o "ahora suena" de Spotify) y **vídeo** (enlace de YouTube), con música y vídeo **mutuamente excluyentes** (D-031). |
 | **Proximidad** | Radio fijo de **500 m** alrededor del usuario, calculado con celdas de ~150 m en el dispositivo (D-021, D-022). |
 | **Conectarse** | Sincronizarse en directo con el mood de otra persona de dos formas (D-017): **Invitado** (veo su mood superpuesto, el mío no cambia) o **Match** (mi mood adopta el suyo, como una *jam*, y se restaura al desconectar). Una conexión a la vez. |
 | **Modo fantasma** | Veo y me conecto sin aparecer en el mapa; el dueño me cuenta como "Anónimo" (D-023). |
@@ -37,7 +37,7 @@ El mood no es solo la playlist (color, texto, imágenes y vídeo lo completan), 
 - **Distribución:** **beta cerrada de 5 usuarios** (D-030), por la limitación de la API de Spotify (R10, D-020).
 
 ## 7. Fuera de alcance de la v1
-Negocios y lugares con mood agregado (F26, F27, v2); seguidores o favoritos (F53); mensajería privada (F54); pagos, reservas y publicidad; Apple Music y otros proveedores (la abstracción `MusicProvider` lo prepara, D-008); estilo o género musical del mood (aplazado, D-015); compartir fuera de la app y reacciones (Could); versión Android o web.
+Monetización (mientras la app reproduzca Spotify, sus condiciones prohíben anuncios, pagos dentro de la app y venta del acceso; D-031); Negocios y lugares con mood agregado (F26, F27, v2); seguidores o favoritos (F53); mensajería privada (F54); pagos, reservas y publicidad; Apple Music y otros proveedores (la abstracción `MusicProvider` lo prepara, D-008); estilo o género musical del mood (aplazado, D-015); compartir fuera de la app y reacciones (Could); versión Android o web.
 
 ## 8. Criterios de éxito de la beta v1
 Medidos en 2 semanas con los 5 testers:

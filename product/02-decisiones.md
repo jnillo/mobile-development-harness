@@ -164,3 +164,10 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Efecto:** criterios de éxito de la visión ajustados a 5 testers (≥ 80 % publica mood el primer día, ≥ 10 conexiones reales, p95 < 2 s). El mapa estará casi vacío: los datos simulados en staging (F62) pasan a ser imprescindibles.
 - **Descartadas:** beta de 10 con Spotify solo para 5; varios Client IDs para repartir usuarios (parece eludir el límite); adelantar Apple Music.
 - **Pendiente:** plan de proveedor de música para ir más allá de 5 usuarios (organización + 250k MAU, o Apple Music); parte del spike con iPhone físico.
+
+## D-031 · 2026-12-03 · Revisión de condiciones de Spotify: música o vídeo, no ambos
+- **Decisión:** en un mood, **música y vídeo son mutuamente excluyentes** (opción B). Se aplican además: consentimiento explícito al compartir playlist/"ahora suena", atribución y reglas de carátula de Spotify, metadatos solo como caché temporal con borrado en ≤ 5 días, nunca sincronizar la posición de la pista, analítica sin contenido musical, sin monetización mientras se reproduzca Spotify.
+- **Motivo:** Policy III.5 (integración con otro servicio), III.6 (sincronizar con medios visuales), III.7 (no mezclar audio) y IV.2 (sin comercio en Streaming SDA); ambigüedad del texto, interpretación prudente.
+- **Descartadas:** A (combinables con salvaguardas, riesgo residual por III.5); C (quitar el vídeo de v1).
+- **Pendiente:** confirmación escrita de Spotify (5 preguntas), revisión por abogado antes de lanzar públicamente; plan de segundo proveedor y modelo de negocio.
+- **Documento:** `transversal/revision-legal-spotify.md`.
