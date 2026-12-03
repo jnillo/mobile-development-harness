@@ -53,7 +53,7 @@ Proveer el servidor propio que sostiene la app: cuentas y sesiones, publicación
 - **RF-20:** Tabla de **correos aprobados** con estado (activo | revocado), fecha y nota. El registro (F01 RF-09) comprueba que el correo verificado esté activo en la lista; con Apple "Hide My Email" se usa el correo real entregado por Apple si lo hay, o el identificador de Apple previamente asociado por el administrador ❓.
 - **RF-21:** Si el correo no está en la lista, el registro termina con "Beta cerrada" y se ofrece **solicitar acceso** (envía una solicitud con el correo a la bandeja del equipo, sin crear cuenta).
 - **RF-22:** El administrador puede añadir, revocar y listar correos mediante una herramienta interna (línea de comandos o página protegida). Revocar cierra sesiones y despublica el mood del usuario.
-- **RF-23:** Límite configurable de usuarios activos en la beta, fijado en **10 usuarios** en v1 (D-026). Spotify en modo desarrollo permitía 5 usuarios; la guía de migración indica 25 desde julio de 2026: hay que confirmarlo en el panel de Spotify antes de invitar a más de 5 (R10).
+- **RF-23:** Límite configurable de usuarios activos en la beta, fijado en **5 usuarios** (D-030): tope del modo desarrollo de Spotify verificado en el spike (D-020). El propietario de la app de Spotify cuenta como usuario si usa la app.
 - **RF-24:** La lista se comprueba también en cada inicio de sesión para poder expulsar a alguien ya registrado.
 
 ### Datos simulados para pruebas (F62)
@@ -127,5 +127,5 @@ Todos los PRD anteriores (F01–F05, F10, F15, F20, F30, F40) dependen de este. 
 - ❓ **Stack y alojamiento** (lenguaje, framework, base de datos, proveedor cloud, región UE). Decisión de arquitectura en `transversal/stack-y-arquitectura.md`. Requisitos mínimos: base relacional con índice por celda (cabe PostgreSQL), canal WebSocket con difusión entre instancias, almacenamiento de objetos, cola de tareas.
 - ❓ **Proveedor de moderación automática** (con F43).
 - ❓ **Apple "Hide My Email"** y la allowlist: ¿asociar el identificador de Apple tras el primer intento o aprobar por solicitud?
-- ✅ **Límite de beta:** 10 usuarios (D-026). ❓ Confirmar en el panel de Spotify que el límite real del modo desarrollo es 25 y no 5; si fuera 5, los 5 restantes entrarían sin música Spotify o habría que solicitar el modo ampliado.
+- ✅ **Límite de beta:** 5 usuarios (D-030). ❓ Ampliar exigirá organización y ≥ 250k MAU para el modo ampliado de Spotify, o un segundo proveedor de música.
 - ❓ **Escalado más allá de la beta:** fuera del alcance de v1.

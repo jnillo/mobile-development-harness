@@ -144,4 +144,4 @@ F01–F02, F10 (moods), F15 (música), F30–F34 (conexión y tiempo real), F40�
 - ❓ **Tamaño de celda** (150 m propuesto) y su relación con el radio de 500 m: afecta al margen de error de "estar dentro del radio". A fijar al diseñar el backend (F60) con pruebas reales.
 - ❓ **Cómo se evalúa "dentro del radio"** al conectar con celdas: con tolerancia de una celda. A validar junto al punto anterior.
 - ❓ Notificar al dueño de que alguien abrió su detalle: no incluido en v1 (F51 cubre solo conexiones).
-- ❓ **Densidad en la beta:** con frescura de 1 hora y solo unos 10 usuarios, el mapa estará casi vacío. Hará falta un modo de prueba o datos simulados en la beta (ver F62).
+- ❓ **Densidad en la beta:** con frescura de 1 hora y solo 5 usuarios, el mapa estará casi vacío. Hará falta un modo de prueba o datos simulados en la beta (ver F62).

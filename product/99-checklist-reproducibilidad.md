@@ -32,9 +32,9 @@
 - [x] Cada Must (25) y Should (12) tiene PRD con requisitos, flujos, datos y criterios de aceptación.
 - [x] Modelo de datos, arquitectura, UX y privacidad consolidados.
 - [x] Decisiones numeradas con motivo y alternativas descartadas.
-- [ ] Spike de Spotify (D-020): mecanismo de reproducción, segundo plano, metadatos.
+- [x] Spike de Spotify, parte documental (D-020). [ ] Parte con iPhone físico (protocolo en `transversal/spike-spotify.md` §5).
 - [ ] Verificación de YouTube: términos, cuotas, OAuth (F07).
-- [ ] Confirmar límite real de usuarios del modo desarrollo de Spotify (5 vs 25, D-026).
+- [x] Límite de Spotify confirmado: 5 usuarios (D-020). [x] Beta de 5 usuarios (D-030). [ ] Plan de proveedor de música para más de 5 usuarios.
 - [ ] Revisión legal de términos de Spotify/YouTube y política de privacidad (R3).
 - [ ] Maquetas de baja fidelidad de las pantallas centrales.
 - [ ] Nombre comercial, logotipo y textos legales.

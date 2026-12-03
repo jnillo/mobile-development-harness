@@ -130,14 +130,14 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Pendiente:** stack y alojamiento (región UE), proveedor de moderación automática, Hide My Email vs allowlist, límite de beta 5 o 25.
 - **Documento:** `features/F60-backend-y-beta.md`.
 
-## D-026 · 2026-12-03 · Beta cerrada de 10 usuarios (F62, R10)
+## D-026 · 2026-12-03 · Beta cerrada de 10 usuarios (F62, R10) — SUSTITUIDA por D-030
 - **Decisión:** la beta cerrada admite hasta **10 usuarios activos** (límite configurable en la lista de acceso).
 - **Condición:** el modo desarrollo de Spotify limitaba a 5 usuarios; la guía de migración indica 25 desde julio de 2026. Se debe **confirmar en el panel de Spotify** antes de invitar a más de 5. Si el límite real fuese 5, se solicita el modo ampliado o los usuarios 6–10 entrarían sin Spotify.
 - **Efecto:** sustituye "~5 usuarios" en F62, F20 y F60; mejora algo la densidad del mapa, que sigue necesitando datos simulados.
 
 ## D-027 · 2026-12-03 · Stack técnico y dirección visual
 - **Decisión:** backend en **Go + PostgreSQL**; alojamiento en **PaaS de la UE**; app **SwiftUI, iOS 17+**; dirección visual con **el color del mood como protagonista**, interfaz neutra y modo claro/oscuro.
-- **Motivo:** concurrencia barata para WebSocket, despliegue simple para 10 usuarios, MapKit y APIs modernas, coherencia con D-001.
+- **Motivo:** concurrencia barata para WebSocket, despliegue simple para 5 usuarios, MapKit y APIs modernas, coherencia con D-001.
 - **Descartadas:** Node, Swift/Vapor; AWS/GCP y VPS; iOS 16 y UIKit; estilo siempre oscuro.
 - **Pendiente:** PaaS concreto, Redis vs LISTEN/NOTIFY, algoritmo de celdas, proveedor de moderación.
 - **Documentos:** `transversal/stack-y-arquitectura.md`, `modelo-de-datos.md`, `diseno-ux.md`, `privacidad-permisos.md`.
@@ -152,3 +152,15 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Propuestas mías por defecto (revisables):** radio reducible a 150/300/500 m sin superar 500 m (F23); push de conexión agrupado, sin identidad de anónimos (F51); analítica propia sin SDK de terceros y sin ubicación ni contenido (F61); español e inglés (F63); WCAG 2.2 AA (F64); modo oscuro que sigue al sistema (F66); veto de 24 h tras 3 expulsiones del mismo dueño (F35, a validar).
 - **Pendiente:** términos y cuotas de YouTube, pesos de similitud, horario silencioso de push, proveedor de informes de fallos.
 - **Documentos:** `features/F14-video-youtube.md`, `F16-moods-guardados-y-vista-previa.md`, `F23-descubrimiento-ampliado.md`, `F51-plataforma-notificaciones-idiomas-accesibilidad.md`.
+
+## D-020 · 2026-12-03 · Spike de Spotify: parte documental (corrige D-026)
+- **Verificado:** el límite del modo desarrollo **sigue siendo 5 usuarios**; julio de 2026 solo subió a 25 los Client IDs por desarrollador. El modo ampliado exige organización y ≥ 250k MAU (ya confirmado oficialmente). Web API reproduce playlists por `context_uri` solo con Premium; App Remote exige iPhone físico con Spotify y no documenta iniciar playlists; Spotify recomienda desconectarlo al quedar la app inactiva. Las condiciones limitan el almacenamiento de metadatos y prohíben sincronizar audio con medios visuales.
+- **Efecto:** **D-026 (beta de 10) queda invalidada** hasta decidir (ver `transversal/spike-spotify.md` §4). Pendiente la parte con dispositivo físico.
+- **Documento:** `transversal/spike-spotify.md`.
+- **Nota (D-026):** se reemplaza el supuesto de 25 usuarios por 5; los documentos F15, F60, R10, F62 y la visión ya reflejan el tope de 5. Decisión de beta pendiente.
+
+## D-030 · 2026-12-03 · Beta cerrada de 5 usuarios (sustituye a D-026)
+- **Decisión:** la beta cerrada admite **5 usuarios**, el tope del modo desarrollo de Spotify (D-020). El propietario de la app de Spotify (Premium) cuenta como usuario si la usa.
+- **Efecto:** criterios de éxito de la visión ajustados a 5 testers (≥ 80 % publica mood el primer día, ≥ 10 conexiones reales, p95 < 2 s). El mapa estará casi vacío: los datos simulados en staging (F62) pasan a ser imprescindibles.
+- **Descartadas:** beta de 10 con Spotify solo para 5; varios Client IDs para repartir usuarios (parece eludir el límite); adelantar Apple Music.
+- **Pendiente:** plan de proveedor de música para ir más allá de 5 usuarios (organización + 250k MAU, o Apple Music); parte del spike con iPhone físico.

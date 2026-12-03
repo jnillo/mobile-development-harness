@@ -72,7 +72,7 @@
 |---|---|---|---|
 | F60 | Backend con tiempo real y geoconsultas | M | R6. |
 | F61 | Analítica básica y registro de errores | S | |
-| F62 | Lista de acceso (allowlist) de beta | M | Beta de 10 usuarios (D-026); requiere el límite de 25 del modo desarrollo de Spotify (R10). |
+| F62 | Lista de acceso (allowlist) de beta | M | Tope de 5 usuarios con Spotify en modo desarrollo (D-020, que corrige D-026). |
 | F63 | Idiomas (es/en) | S | |
 | F64 | Accesibilidad (VoiceOver, Dynamic Type, contraste) | S | Importante por el uso de colores. |
 | F65 | Widget / Live Activity / Dynamic Island | C | |

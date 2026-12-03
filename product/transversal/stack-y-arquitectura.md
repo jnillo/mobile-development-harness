@@ -14,7 +14,7 @@ App iOS nativa (SwiftUI) + backend propio en Go con PostgreSQL, WebSocket para t
 | Base de datos | **PostgreSQL** (índices por celda, TTL por tarea) | Relacional, consultas por celda sin PostGIS |
 | Difusión en tiempo real | Redis Pub/Sub (entre instancias) ❓ o `LISTEN/NOTIFY` de Postgres | Escala a varias instancias; con una sola basta Postgres |
 | Almacenamiento de imágenes | Almacenamiento de objetos compatible S3 en la UE | URLs firmadas, borrado por prefijo |
-| Hosting | **PaaS en región UE** (Fly.io, Railway o Render; elegir al desplegar) | Despliegue simple y barato para 10 usuarios |
+| Hosting | **PaaS en región UE** (Fly.io, Railway o Render; elegir al desplegar) | Despliegue simple y barato para 5 usuarios |
 | Autenticación | Propia: verificación de tokens de Apple/Google + correo/contraseña (argon2id), tokens JWT cortos + refresh rotativo | D-025 |
 | Moderación | API de moderación de texto e imagen de terceros (proveedor por decidir) | D-023 |
 | Notificaciones | APNs (F51, Should) | |
@@ -52,7 +52,7 @@ TLS en todo; tokens en Keychain; secretos como variables de entorno del PaaS; ra
 |---|---|---|
 | Desarrollo | Local (Docker Compose: API, Postgres, Redis) | Simulados |
 | Staging | Pruebas y beta técnica | Simulados + testers de prueba |
-| Producción | Beta cerrada de 10 usuarios | Reales, sin simulados |
+| Producción | Beta cerrada de 5 usuarios | Reales, sin simulados |
 
 ## 7. Rendimiento y capacidad v1
 100 usuarios simultáneos, 200 conexiones WebSocket, p95 < 2 s en propagación, p95 < 500 ms en consulta de cercanos. Una instancia es suficiente; el diseño permite varias.

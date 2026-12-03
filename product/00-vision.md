@@ -34,15 +34,15 @@ El mood no es solo la playlist (color, texto, imágenes y vídeo lo completan), 
 - **Should (12):** YouTube (F07, F14), moods guardados, vista previa, radio configurable, moods similares, expulsar conectados, notificaciones de conexión, analítica, idiomas, accesibilidad y modo oscuro.
 - **Could (5)** y **Won't (4)** según el documento de features.
 - **Plataforma:** iOS 17+, SwiftUI; backend propio en Go y PostgreSQL (D-025, D-027).
-- **Distribución:** **beta cerrada de 10 usuarios** (D-026), por la limitación de la API de Spotify (R10).
+- **Distribución:** **beta cerrada de 5 usuarios** (D-030), por la limitación de la API de Spotify (R10, D-020).
 
 ## 7. Fuera de alcance de la v1
 Negocios y lugares con mood agregado (F26, F27, v2); seguidores o favoritos (F53); mensajería privada (F54); pagos, reservas y publicidad; Apple Music y otros proveedores (la abstracción `MusicProvider` lo prepara, D-008); estilo o género musical del mood (aplazado, D-015); compartir fuera de la app y reacciones (Could); versión Android o web.
 
 ## 8. Criterios de éxito de la beta v1
-Medidos en 2 semanas con los 10 testers:
+Medidos en 2 semanas con los 5 testers:
 - **≥ 80 %** publican un mood el primer día tras el onboarding.
-- **≥ 20 conexiones en directo** entre testers reales.
+- **≥ 10 conexiones en directo** entre testers reales.
 - **p95 < 2 s** en la propagación de cambios de mood a los conectados.
 - Cero incidentes de privacidad (nunca se expone posición exacta ni se rompe el modo fantasma ni un bloqueo) — requisito, no objetivo.
 La decisión de pasar a beta abierta depende además de la respuesta de Spotify sobre el modo ampliado (R10).
