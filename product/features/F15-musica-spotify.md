@@ -32,9 +32,9 @@ Permitir que un usuario ponga **música** en su mood (una playlist o lo que suen
 Fuentes: [guía de migración](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide), [changelog](https://developer.spotify.com/documentation/web-api/references/changes/february-2026), [iniciar reproducción](https://developer.spotify.com/documentation/web-api/reference/start-a-users-playback), [ciclo de vida iOS](https://developer.spotify.com/documentation/ios/guides/application-lifecycle/).
 - El **contenido** (canciones) de una playlist solo se devuelve si el usuario es **propietario o colaborador**; de las demás solo hay metadatos.
 - Siguen disponibles en modo desarrollo: obtener playlist, **estado de reproducción y "reproduciendo ahora"**, iniciar/reanudar reproducción, transferir reproducción y buscar (con límite reducido a 10 resultados).
-- **Iniciar reproducción por la Web API solo funciona para usuarios con Spotify Premium.**
+- **Iniciar reproducción por la Web API solo funciona para usuarios con Spotify Premium y con un dispositivo activo** (spike: sin él, 404 `NO_ACTIVE_DEVICE`; no despierta la app de Spotify).
 - El modo desarrollo exige que el **propietario de la app** tenga Premium, un solo Client ID por desarrollador y un máximo de **5 usuarios** según la documentación de feb-2026 (R10); **verificado en el spike: sigue siendo 5** (julio de 2026 solo subió a 25 los Client IDs; D-020). El modo ampliado exige organización y ≥ 250k MAU.
-- Spotify recomienda, con App Remote en iOS, desconectar al pasar a segundo plano y reconectar al volver; **no está documentado** si la música continúa con la pantalla bloqueada ni los requisitos de Premium de App Remote.
+- Spotify recomienda, con App Remote en iOS, desconectar al pasar a segundo plano y reconectar al volver; en el spike (D-035) App Remote reprodujo playlists, incluidas ajenas, álbumes y pistas, y reconectó en ~1 s; **sigue sin probarse** la pantalla bloqueada y la cuenta Free.
 - No verificado: si las condiciones de Spotify permiten guardar en nuestro backend metadatos de canciones (título, artista, carátula) de forma duradera.
 
 ## 5b. Condiciones de uso (D-031)
@@ -43,7 +43,7 @@ Ver `transversal/revision-legal-spotify.md`. Reglas que se aplican a esta featur
 ## 6. Reglas (D-019)
 1. **Origen de la playlist:** solo playlists **propias o colaborativas** del usuario. Se elige desde "mis playlists".
 2. **Ahora suena:** se comparte el **contexto** (playlist o álbum) desde el que escucha el usuario; si no hay contexto, se comparte solo la **canción**. Se actualiza mientras la app está abierta.
-3. **Reproducción en el oyente:** el mecanismo (Web API de Spotify, App Remote, o una combinación) se decide tras la **prueba técnica** de la sección 11.
+3. **Reproducción en el oyente:** el mecanismo es **App Remote** para iniciar y pausar (abre Spotify si está cerrado) y la **Web API** solo como apoyo para leer "ahora suena" (D-035).
 4. **Sin Premium o sin Spotify:** se ve título, carátula y artistas, no se oye (D-009).
 5. Un mood tiene **una sola música** a la vez.
 
@@ -69,7 +69,7 @@ Ver `transversal/revision-legal-spotify.md`. Reglas que se aplican a esta featur
 - **RF-14:** Si el contexto es una playlist **ajena o editorial**, no se puede compartir su contenido; se comparte solo la canción actual (regla 1).
 
 **Reproducción en el oyente (F32)**
-- **RF-15:** Al conectarse a un mood con música, si el oyente tiene Spotify conectado y puede reproducir, la playlist del mood se inicia en su Spotify (modo y mecanismo según la prueba técnica).
+- **RF-15:** Al conectarse a un mood con música, si el oyente tiene Spotify conectado y puede reproducir, la playlist del mood se inicia en su Spotify mediante App Remote (`authorizeAndPlay` con el `contextUri` del mood; D-035). Se desconecta al pasar la app a inactiva y se reconecta al volver.
 - **RF-16:** El oyente ve en la pantalla del mood conectado: carátula, nombre de la playlist, canción actual y control de **silenciar la música sincronizada** (RF-12 de F30).
 - **RF-17:** Si el oyente **no** puede reproducir (sin Spotify, sin Premium, sin dispositivo activo, app de Spotify ausente), ve la información de la música con un mensaje que explica el motivo y cómo solucionarlo; el resto de la conexión funciona.
 - **RF-18:** Al cambiar el dueño la playlist, la reproducción cambia con aviso (F30, RF-11), respetando el límite de un cambio cada 10 s.
@@ -156,9 +156,9 @@ F01–F03, F10 (editor), F22 (detalle), F30–F34 (conexión), F60 (backend), re
 - % de usuarios que conectan Spotify.
 
 ## 17. Preguntas abiertas
-- ❓ Resultado del spike (sección 11) y mecanismo definitivo.
+- ✅ Mecanismo definitivo: App Remote + Web API de apoyo (D-035). ❓ Pendientes de prueba: pantalla bloqueada/segundo plano, cuenta Free, retraso de cambio de pista, artista vacío en algunas pistas; los eventos de estado llegan 5–6 veces por cambio y se deduplican.
 - ❓ Condiciones de Spotify sobre almacenar metadatos (RF-07, RF-08).
 - ❓ Cuánto tiempo se mantiene "ahora suena" tras dejar de escuchar música (RF-12).
 - ❓ Qué pasa si la playlist del dueño es privada: ¿pueden reproducirla otros usuarios?
-- ❓ Cómo se activa un dispositivo de Spotify si el oyente no tiene ninguno activo.
+- ✅ Dispositivo inactivo: App Remote abre Spotify y lo activa; la Web API no puede (D-035).
 - ❓ "Ahora suena" cuando la app está en segundo plano: no se actualiza (limitación aceptada en v1).

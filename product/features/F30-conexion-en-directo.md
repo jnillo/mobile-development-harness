@@ -63,7 +63,7 @@ Permitir que un usuario **sintonice** con el mood de otra persona cercana: ve su
 - **RF-09:** Si la app se cierra o iOS la suspende, la **conexión se conserva 15 min sin socket** (D-033); al reabrirla dentro de ese plazo se restaura el estado conectado; pasado el plazo la conexión termina (`lost`) y se vuelve a la vista normal con el aviso "La conexión terminó".
 
 **F32 — Reproducción de la playlist**
-- **RF-10:** Si el usuario tiene Spotify conectado y puede reproducir, la playlist del dueño empieza a sonar al conectar.
+- **RF-10:** Si el usuario tiene Spotify conectado y puede reproducir, la playlist del dueño empieza a sonar al conectar, iniciada por **App Remote** (abre Spotify si estaba cerrado; D-035).
 - **RF-11:** Si el dueño cambia la playlist, la reproducción cambia a la nueva con un aviso visible.
 - **RF-12:** El usuario puede **silenciar/activar la música sincronizada** sin salir de la conexión.
 - **RF-13:** Si el usuario **no** tiene Spotify o no puede reproducir (sin Premium, sin dispositivo activo), ve título, carátula y artista de la playlist con un aviso y un acceso para conectar Spotify; el resto de la conexión funciona (D-009).
@@ -182,6 +182,6 @@ F01–F03 (cuenta, perfil, Spotify), F10 (mood), F15 (música), F14 (vídeo), F2
 - ✅ **Fantasma y match:** el modo fantasma solo permite Invitado anónimo (RF-30, D-023).
 
 **Abiertas:**
-- ❓ **Spotify en iOS:** App Remote controla la app de Spotify instalada en el mismo dispositivo (hay que tener la app de Spotify), requiere dispositivo físico para probar y recomienda desconectar al pasar a segundo plano. Sin verificar: si exige Premium, cómo iniciar la reproducción de una playlist concreta y qué pasa con la pantalla bloqueada. Se cierra en el PRD de F15.
+- ✅ **Spotify en iOS (D-035):** App Remote inicia cualquier playlist/álbum/pista (también ajenas) con Premium y la app de Spotify instalada; se desconecta al pasar a inactiva y reconecta en ~1 s. ❓ Sin verificar: pantalla bloqueada y cuenta Free.
 - ❓ **Segundo plano:** comportamiento de la reproducción al bloquear el teléfono o cambiar de app.
 - ❓ **Escala:** al no haber límite de conectados, definir cuántos esperamos por mood y el coste del tiempo real.
