@@ -1,7 +1,8 @@
 # Spike de Spotify (D-020) — informe y protocolo
 
-- **Estado:** parte documental **completada** (2026-12-03); parte con iPhone **parcial** (4-dic-2026, §3b; resuelve D-035). **Última actualización:** 2026-12-04 (D-041). **Pruebas pendientes:** ver §3c.
+- **Estado:** parte documental **completada** (2026-12-03); parte con iPhone **parcial** (4-dic-2026, §3b; resuelve D-035). **Última actualización:** 2026-12-04 (D-042). **Pruebas pendientes:** ver §3c.
 - **Nota D-040:** el mood ya no incluye imágenes ni vídeo (F14 aplazada, D-040), así que las menciones al mood con imágenes y vídeo de YouTube (§2.1 y similares) son **históricas**; el riesgo III.5/III.6 queda reducido a no sincronizar la música con medios visuales (la vibra es color + icono). Las tablas de §3 y §4 son históricas: manda §3b y D-035.
+- **Nota D-042 §11:** las pruebas deben usar el scope `user-read-private`; se reproduce `contextUri ?? uri`; `uri` de un mood de Spotify es solo playlist o pista (el álbum va en `contextUri`); "ahora suena" caduca a los 10 min. Las pruebas **A3** y **C3** siguen pendientes.
 - Responde a las 6 preguntas de `features/F15-musica-spotify.md` §11. Fuentes: documentación oficial de Spotify leída el 2026-12-03 (URLs al final).
 
 ## 1. Hallazgos verificados en la documentación
@@ -46,7 +47,7 @@
 | 2 | ¿App Remote inicia una playlist concreta? | **Resuelta** | Sí, también ajenas, álbumes y pistas (§3b) |
 | 3 | ¿Suena con pantalla bloqueada o en segundo plano? | **Pendiente (A3)** | Desconexión y reconexión probadas (B2); la pantalla bloqueada **no se ha probado** (§3c) |
 | 4 | ¿Fiabilidad y frecuencia de leer "ahora suena"? | Resuelta en parte (C1, B3) | `currently-playing` cada 2 y ~10 s sin 429; App Remote por suscripción (5-6 eventos por cambio). **Latencia de cambio de pista sin medir** (§3c) |
-| 5 | ¿Scopes? | Resuelta | `user-modify-playback-state`, `user-read-playback-state`, `user-read-currently-playing`, `playlist-read-private`, `playlist-read-collaborative` (todos en modo desarrollo; confirmar al probar) |
+| 5 | ¿Scopes? | Resuelta | `user-modify-playback-state`, `user-read-playback-state`, `user-read-currently-playing`, `playlist-read-private`, `playlist-read-collaborative` y **`user-read-private`** (necesario para `isPremium`; D-042 §11; todos en modo desarrollo; confirmar al probar). Si falta el scope (sesión anterior), la app marca `reconnect_required` en local y pide reconectar |
 | 6 | ¿Guardar metadatos en el backend? | Resuelta con reservas | Solo lo estrictamente necesario, temporal y borrable; ver §2.2 |
 
 ## 3b. Resultados en iPhone (4-dic-2026, cuenta Premium, ES)

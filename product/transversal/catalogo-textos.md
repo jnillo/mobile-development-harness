@@ -1,7 +1,7 @@
 # Catálogo de textos (v1, es/en)
 
-- **Estado:** Borrador v0.3 · **Última actualización:** 2026-12-04 · **Decisiones:** D-033; **D-040** (nuevo concepto: se retiran las claves de título/texto/imágenes/vídeo/color, Invitado/Match, lista de conectados, expulsar y radio configurable, y se añaden las de vibras, compañía, sintonizar, interés, coincidencia, contactos y seguridad); **D-041** (doble ciego sin cuenta atrás, contador solo para el dueño y «Cortar sintonías», compañía en singular/plural, `agreed` sin horas, cambio de correo fuera de v1, claves de onboarding, Spotify y reportes)
-- **Contador de claves:** 494 claves reales antes de D-041 (el encabezado anterior decía 493; recuento con script sobre las filas de tabla `| clave |`) → **520** ahora (12 retiradas, 38 nuevas, unas 40 con texto o nota actualizados; `report.reason.sexual` y `.harassment` se renombran sin cambiar el recuento).
+- **Estado:** Borrador v0.3 · **Última actualización:** 2026-12-04 (D-042) · **Decisiones:** D-033; **D-040** (nuevo concepto: se retiran las claves de título/texto/imágenes/vídeo/color, Invitado/Match, lista de conectados, expulsar y radio configurable, y se añaden las de vibras, compañía, sintonizar, interés, coincidencia, contactos y seguridad); **D-042** (veto oculto tras «Cortar sintonías», motivos de no elegibilidad visibles, `proximity` instantánea, sesión desplazada y caducada, registro neutro, banner de coincidencia en primer plano, contacto por tipo, recorte de avatar); **D-041** (doble ciego sin cuenta atrás, contador solo para el dueño y «Cortar sintonías», compañía en singular/plural, `agreed` sin horas, cambio de correo fuera de v1, claves de onboarding, Spotify y reportes)
+- **Contador de claves:** 494 claves reales antes de D-041 (el encabezado anterior decía 493; recuento con script sobre las filas de tabla `| clave |`) → **520** tras D-041 (12 retiradas, 38 nuevas; `report.reason.sexual` y `.harassment` se renombran sin cambiar el recuento) → **536** tras D-042 (6 retiradas, 22 nuevas; recuento con script sobre las filas de tabla, sin contar las cabeceras `| key |`).
 - **Para qué:** primera versión de todos los textos visibles de la app **Mood**, en español (idioma predeterminado, D-027/F63) e inglés, para volcarlos en `Localizable.xcstrings`, `InfoPlist.xcstrings` y los payloads de APNs. Derivado solo de `product/`; donde no hay fuente la nota dice **"sin fuente: propuesto"**.
 - **Precedencia:** `02-decisiones.md` manda; después `contrato-tecnico.md`; después `diseno-ux.md`/`privacidad-permisos.md`; después los PRD. Las contradicciones detectadas están en la sección final.
 
@@ -45,6 +45,12 @@
 | auth.reset.done | Contraseña actualizada. Ya puedes iniciar sesión. | Password updated. You can log in now. | sin fuente: propuesto |
 | auth.link.title | Ya tienes cuenta | You already have an account | F01 RF-05 |
 | auth.link.body | Este correo ya está registrado con {provider}. Inicia sesión con ese método para vincularlos. | This email is already registered with {provider}. Log in with that method to link them. | F01 RF-05; {provider} = Apple, Google o correo |
+| auth.register.neutral.title | Revisa tu correo | Check your email | respuesta `202` neutra de `register` (D-042; contrato §3.1): **siempre** la misma pantalla, haya o no plaza en la beta o cuenta previa; propuesto |
+| auth.register.neutral.body | Si ese correo puede registrarse, recibirás un código de 6 dígitos en unos minutos. Si no llega nada, solicita acceso a la beta. | If that email can sign up, you'll get a 6-digit code in a few minutes. If nothing arrives, request access to the beta. | no confirma ni niega que el correo esté en la allowlist ni que ya exista; propuesto |
+| auth.register.neutral.request_access | Solicitar acceso | Request access | botón; abre la solicitud (`beta.request.*`); mismo texto que `beta.request.button` |
+| session.displaced.title | Mood está abierto en otro dispositivo | Mood is open on another device | banner por cierre WS 4001 (D-042): el cliente **no** reconecta solo; propuesto |
+| session.displaced.action | Usar aquí | Use here | botón del banner; reabre el WebSocket en este dispositivo |
+| session.expired | Tu sesión ha caducado. Inicia sesión de nuevo. | Your session has expired. Log in again. | aviso tras fallar el refresh (D-042); mismo texto que `error.unauthorized`; botón = `auth.email.sign_in` |
 | auth.birthdate.title | ¿Cuándo naciste? | When were you born? | F40 RF-32 |
 | auth.birthdate.body | Mood es solo para mayores de 18 años. No guardamos tu fecha exacta. | Mood is for people 18 and over. We don't store your exact date of birth. | contrato §3: guarda `isAdult` y año |
 | auth.underage.title | Aún no puedes usar Mood | You can't use Mood yet | F40 RF-32 "mensaje claro" |
@@ -63,6 +69,9 @@
 | avatar.sheet.title | Foto de perfil | Profile photo | hoja al tocar el avatar (onboarding y Ajustes → Perfil); D-041; propuesto |
 | avatar.take | Hacer foto | Take photo | abre la cámara (`NSCameraUsageDescription`); si está denegada: `permission.camera.denied` |
 | avatar.choose | Elegir foto | Choose photo | PHPicker, sin permiso de fototeca (privacidad-permisos §2) |
+| avatar.crop.title | Ajusta tu foto | Adjust your photo | pantalla de recorte cuadrado tras Hacer/Elegir foto (D-042); salida 512×512; propuesto |
+| avatar.crop.hint | Arrastra y haz zoom para encuadrarla. | Drag and zoom to frame it. | propuesto |
+| avatar.crop.confirm | Usar foto | Use photo | botón; «Cancelar» = `common.cancel` |
 | onboarding.profile.name_rejected | Ese nombre no está permitido. Prueba con otro. | That name isn't allowed. Try another one. | F01 §7 (moderación de nombre) |
 | onboarding.profile.name_limit | Has cambiado tu nombre demasiadas veces. Inténtalo más adelante. | You've changed your name too many times. Try again later. | F01 §7 (3 cambios/30 días); texto propuesto |
 | onboarding.spotify.title | Conecta Spotify | Connect Spotify | F01 RF-14 |
@@ -93,10 +102,11 @@
 | onboarding.ladder.3.body | Si te abres a conocer, puedes decir «me apetece conocerte». Solo se sabe si es mutuo, y nada se revela sin que los dos aceptéis. | If you open up to meeting people, you can say "I'd like to meet you". It only shows if it's mutual, and nothing is revealed unless you both agree. | niveles 2 y 3 (F35 RF-02); doble ciego; propuesto |
 | beta.closed.title | Beta cerrada | Closed beta | F01 RF-09; F60 RF-21 |
 | beta.closed.body | Mood está en beta privada. Si quieres entrar, pide acceso con tu correo. | Mood is in private beta. If you'd like in, request access with your email. | F60 RF-21 |
-| beta.request.button | Pedir acceso | Request access | |
+| beta.request.button | Solicitar acceso | Request access | unificado con `auth.register.neutral.request_access` (D-042) |
 | beta.request.sent | Solicitud enviada. Si hay plaza, te escribiremos. | Request sent. If there's room, we'll get in touch. | contrato §2: respuesta neutra siempre; texto propuesto |
 | account.suspended.title | Cuenta suspendida | Account suspended | F01 RF-07; diseno-ux §2b |
 | account.suspended.body | Tu cuenta está suspendida y no puedes entrar por ahora. Si crees que es un error, escríbenos a {supportEmail}. | Your account is suspended and you can't log in for now. If you think this is a mistake, write to us at {supportEmail}. | F40 RF-28 (apelación por correo); {supportEmail} = `support@mood.app` (D-036) |
+| account.suspended.until | Tu cuenta vuelve a estar disponible el {date}. | Your account will be available again on {date}. | solo si la suspensión es temporal (`fields.suspendedUntil`); propuesto |
 | account.banned.title | Cuenta desactivada | Account disabled | diseno-ux §2b |
 | account.banned.body | Tu cuenta ya no puede usar Mood. Si quieres apelar, escríbenos a {supportEmail}. | Your account can no longer use Mood. To appeal, write to us at {supportEmail}. | F40 RF-28; {supportEmail} = `support@mood.app` |
 
@@ -127,6 +137,7 @@ Los textos `NSxxxUsageDescription` van en `InfoPlist.xcstrings` (es/en). **No se
 | nearby.me_marker | Tú | You | distintivo de mi marcador (F20 RF-05); máx. 8 |
 | nearby.ghost_indicator | Modo fantasma: no eres visible | Ghost mode: you're not visible | F20 RF-05; F40 RF-01; icono + texto; única clave del indicador (en mapa, lista y Mi mood; se retira `ghost.indicator`, D-041) |
 | nearby.cluster | one: {count} persona // other: {count} personas | one: {count} person // other: {count} people | marcador agrupado por celda (F20 RF-04) |
+| nearby.cluster.sheet.title | one: {count} persona en este punto // other: {count} personas en este punto | one: {count} person at this spot // other: {count} people at this spot | título de la hoja que abre el toque en un grupo del mapa (D-042); lista las tarjetas del grupo; cada una abre el detalle |
 | nearby.open_indicator | Abierto a conocer | Open to meeting people | indicador en tarjeta y detalle; icono + texto; reutiliza `openness.open` (D-040) |
 | nearby.music_indicator | Con música | Has music | indicador en tarjeta (F20 regla 3); icono + texto |
 | distance.band_lt_150 | Menos de 150 m | Under 150 m | contrato §4 (`lt_150`) |
@@ -167,7 +178,7 @@ Los textos `NSxxxUsageDescription` van en `InfoPlist.xcstrings` (es/en). **No se
 | connect.reconnecting | Reconectando… | Reconnecting… | F34 RF-20; conserva el último estado |
 | connect.reconnect_failed.title | No conseguimos reconectar | We couldn't reconnect | F34 RF-21 (a los 60 s) |
 | connect.reconnect_failed.body | Revisa tu conexión. Puedes reintentar o dejar de sintonizar. | Check your connection. You can try again or stop tuning in. | F30 RF-21; botón «Reintentar» = `common.retry` |
-| connect.ended | La conexión terminó | The connection ended | genérico siempre (F30 RF-09): bloqueo, borrado, `lost`, `replaced`, `revoked` (**Cortar sintonías**, D-041), `banned`, cierre WS, y 2 h del oyente fuera del radio del mood (D-041); sin expulsión (D-040) |
+| connect.ended | La conexión terminó | The connection ended | genérico siempre (F30 RF-09): bloqueo, borrado, `lost`, `replaced`, `revoked` (**Cortar sintonías**, D-041), `banned`, cierre WS, y 2 h del oyente fuera del radio del mood (D-041); al oyente solo se le emite `ended` u `owner_unpublished` (D-042 punto 4): el resto de motivos llega como `ended`; sin expulsión (D-040) |
 | connect.owner_unpublished | El mood ya no está disponible | The mood is no longer available | solo `owner_unpublished` (F30 RF-08) |
 | connect.music_changed | {name} cambió la música. Ahora suena «{playlist}». | {name} changed the music. Now playing "{playlist}". | F30 RF-12 (aviso visible; cambio ≤ 1 cada 10 s); texto propuesto; máx. 80 |
 | connect.music.no_spotify | Ves la música, no la oyes | You can see the music, but not hear it | diseno-ux §5; D-009 |
@@ -220,8 +231,6 @@ Los textos `NSxxxUsageDescription` van en `InfoPlist.xcstrings` (es/en). **No se
 | editor.toast.unpublished | Mood despublicado | Mood unpublished | sin fuente: propuesto |
 | editor.error.network | Sin conexión. Tu borrador está guardado en el móvil y podrás publicarlo cuando vuelvas a tener red. | You're offline. Your draft is saved on this phone and you can publish it once you're back online. | F10 §6; diseno-ux §2b (`network_error`) |
 | editor.error.moderation | No podemos publicar esto porque no cumple las normas de Mood. Edítalo y prueba de nuevo. | We can't publish this because it doesn't follow Mood's rules. Edit it and try again. | F40 RF-25 "motivo genérico" |
-| editor.error.element_rejected | Rechazada | Rejected | marca sobre la frase rechazada (F10 RF-11) |
-| editor.error.other_elements_ok | El resto de tu mood se puede publicar. | The rest of your mood can be published. | F10 RF-11; texto propuesto |
 | editor.music.type_playlist | Playlist | Playlist | F15 RF-05 |
 | editor.music.type_now_playing | Ahora suena | Now playing | F15 RF-05 |
 | editor.music.only_own | Solo puedes elegir playlists tuyas o colaborativas. | You can only pick playlists you own or collaborate on. | F15 regla 1; D-019 |
@@ -253,7 +262,7 @@ El dueño ve **solo cuántas** personas sintonizan, nunca quiénes (F30 §5.5). 
 | mymood.listeners.note | Solo ves cuántas personas sintonizan, no quiénes. | You only see how many people are tuned in, not who. | F30 RF-16/RF-17; privacidad del dueño; propuesto |
 | mymood.listeners.cut | Cortar sintonías | Cut tune-ins | botón del dueño en Mi mood (visible si el contador > 0); `POST /me/mood/listeners/cut`; D-041 |
 | mymood.listeners.cut.title | ¿Cortar todas las sintonías? | Cut all tune-ins? | confirmación; propuesto |
-| mymood.listeners.cut.body | Terminarán todas las sintonías que recibes ahora. Quien sintonizaba verá que la conexión terminó, sin más explicación. Para que no entre nadie nuevo, pasa a modo fantasma. | All the tune-ins you're getting right now will end. Whoever was tuned in will see the connection ended, with no further explanation. To stop new ones, switch to ghost mode. | D-041 punto 4 (`endReason=revoked`; solo el fantasma impide sintonías nuevas; tras cortar se puede volver a sintonizar; propuesto |
+| mymood.listeners.cut.body | Terminarán todas las sintonías que recibes ahora. Quien sintonizaba verá que la conexión terminó, sin más explicación, y no podrá volver a sintonizar contigo durante 30 días. Para que no entre nadie nuevo, pasa a modo fantasma. | All the tune-ins you're getting right now will end. Whoever was tuned in will see the connection ended, with no further explanation, and won't be able to tune in to you again for 30 days. To stop new ones, switch to ghost mode. | D-041 punto 4 y **D-042 punto 1** (`endReason=revoked`; **veto oculto de 30 días**: el oyente recibe `404` al intentar sintonizar y no ve texto propio, solo `connect.ended`; el dueño no sabe quiénes eran); solo el fantasma impide sintonías nuevas; propuesto |
 | mymood.listeners.cut.confirm | Cortar sintonías | Cut tune-ins | botón destructivo |
 | mymood.listeners.cut.done | Sintonías cortadas | Tune-ins cut | toast; propuesto |
 
@@ -294,7 +303,6 @@ El dueño ve **solo cuántas** personas sintonizan, nunca quiénes (F30 §5.5). 
 | report.sent | Gracias. Revisaremos tu reporte. | Thanks. We'll review your report. | sin fuente: propuesto; el orden de la hoja es reportar primero y, después, `report.block_prompt.*` (D-041 punto 10) |
 | report.block_prompt.title | ¿Bloquear también? | Block as well? | F40 RF-16; se muestra **después** de enviar el reporte («Bloquear y reportar» reporta primero y bloquea después, D-041) |
 | report.block_prompt.body | No volveréis a veros. | You won't see each other again. | F40 RF-16; texto propuesto |
-| moderation.rejected_generic | Esto no cumple las normas de Mood. | This doesn't follow Mood's rules. | F40 RF-25 (motivo genérico) |
 | privacy.analytics.title | Ayudar a mejorar Mood | Help improve Mood | F51 RF-11 |
 | privacy.analytics.body | Enviamos datos de uso anónimos. Nunca incluyen tu ubicación ni el contenido de tus moods. | We send anonymous usage data. It never includes your location or the content of your moods. | F51 RF-09 |
 
@@ -305,6 +313,8 @@ El dueño ve **solo cuántas** personas sintonizan, nunca quiénes (F30 §5.5). 
 | settings.profile | Perfil | Profile | F01 RF-26 |
 | settings.profile.name | Nombre | Name | 2–30 |
 | settings.profile.change_photo | Cambiar foto | Change photo | |
+| settings.profile.email_label | Correo | Email | solo lectura en Ajustes → Perfil (D-042); el cambio de correo no existe en v1; con Apple oculto se muestra el correo de retransmisión o se omite la fila |
+| settings.profile.email_note | Por ahora no se puede cambiar. | It can't be changed for now. | subtexto de `settings.profile.email_label`; propuesto |
 | settings.accounts | Cuentas conectadas | Connected accounts | |
 | settings.spotify.connect | Conectar Spotify | Connect Spotify | botón en Ajustes → Cuentas conectadas cuando `status.not_connected`; abre antes `spotify.connect.explain.*`; D-041 |
 | settings.spotify.status.connected | Conectado | Connected | F01 RF-16 |
@@ -352,10 +362,10 @@ El dueño ve **solo cuántas** personas sintonizan, nunca quiénes (F30 §5.5). 
 | settings.delete.done | Tu cuenta se ha borrado. | Your account has been deleted. | F01 RF-31 |
 
 ## 11. Notificaciones push
-Los textos de los pushes viven en §17 (`push.match.created`, `push.match.agreed`) y se envían con `loc-key`/`loc-args` para localizarse en el dispositivo. No hay claves duplicadas aquí. El contenido nunca incluye mood, ubicación, distancia ni nombres (F51 RF-07, F35 RF-11).
+Los textos de los pushes viven en §17 (`push.match.created`, `push.match.agreed`) y se envían solo con `loc-key` (D-042) para localizarse en el dispositivo. No hay claves duplicadas aquí. El contenido nunca incluye mood, ubicación, distancia ni nombres (F51 RF-07, F35 RF-11).
 - **Solo dos pushes** (F35 RF-11): coincidencia creada y acuerdo alcanzado. Sintonizar **no** notifica al dueño. La coincidencia se crea unos minutos después del interés mutuo (retraso aleatorio de 1–10 min) y el push llega a **ambas** personas a la vez (D-041). Del interés no se envía nada.
 - **Cadencia y horario: manda `contrato-tecnico.md` §3** (D-041): sin agrupación ni cadencia de conexiones (se descartan 60 s / ventana de 10 min); respetan `notifyMatches` y el silencio 23:00–08:00 en la hora local (`User.timeZone`); los retenidos se envían a las 08:00 si siguen vigentes (F51 RF-04).
-- **Payload:** `userInfo {type, matchId}` y enlace `mood://match/{id}`; tocar abre la pantalla de la coincidencia o, si ya no existe, `match.unavailable` (F51 RF-06). Sin push con la app en primer plano (F51 RF-07).
+- **Payload:** `userInfo {type, matchId}` con `type` = `match_created` o `match_agreed` (D-042), y enlace `mood://match/{id}`; tope de 10 pushes/día; tocar abre la pantalla de la coincidencia o, si ya no existe, `match.unavailable` (F51 RF-06). Sin push con la app en primer plano (F51 RF-07): con `match.created` en primer plano se muestra el banner `match.banner.*` (D-042).
 
 ## 12. Errores del servidor por code
 La app traduce por `code` (contrato §1, F51 RF-17); el `message` del servidor no se muestra. Plantilla: `error.<code>`. Los de contrato §11 vigentes más el de reserva. **D-040:** se retiran 4 códigos (`music_video_exclusive`, `match_chain`, `connection_unavailable`, `video_quota`) y los textos de campo `title_required` e `image_type`, y se añaden los 5 de F35 (`interest_not_allowed`, `not_compatible`, `already_interested`, `interest_limit`, `match_limit`). **`ghost_cannot_match` sigue vigente** con otro significado (el fantasma impide `open`): su texto es el de `ghost.open_requires_off` (ver «Mapa de códigos» al final de esta sección).
@@ -368,7 +378,7 @@ La app traduce por `code` (contrato §1, F51 RF-17); el `message` del servidor n
 | error.validation.no_links | La frase no puede incluir enlaces. | The phrase can't include links. | F10 RF-03: `422 validation_failed` |
 | error.validation.no_line_breaks | La frase no puede tener saltos de línea. | The phrase can't have line breaks. | F10 §4 |
 | error.version_conflict | Tu mood cambió en otro sitio. Cargamos la última versión; vuelve a intentarlo. | Your mood changed somewhere else. We loaded the latest version; try again. | 409; `If-Match`; texto propuesto |
-| error.beta_closed | Beta cerrada. Puedes pedir acceso. | Closed beta. You can request access. | 403; pantalla completa en `beta.closed.*` |
+| error.beta_closed | Beta cerrada. Puedes solicitar acceso. | Closed beta. You can request access. | 403; pantalla completa en `beta.closed.*` |
 | error.age_restricted | Mood es solo para mayores de 18 años. | Mood is for people 18 and over. | 403; pantalla completa en `auth.underage.*` |
 | error.terms_required | Para continuar, acepta los Términos de uso y la Política de privacidad. | To continue, accept the Terms of Use and the Privacy Policy. | 403 |
 | error.account_suspended | Tu cuenta está suspendida. Si quieres apelar, escríbenos a {supportEmail}. | Your account is suspended. To appeal, write to us at {supportEmail}. | 403; pantalla en `account.suspended.*` |
@@ -378,18 +388,20 @@ La app traduce por `code` (contrato §1, F51 RF-17); el `message` del servidor n
 | error.already_interested | Ya has mostrado interés por esta persona. | You've already shown interest in this person. | 409; F35 §5.3 (vigente o dentro de los 7 días tras caducar o retirar, D-041) |
 | error.interest_limit | Has enviado muchos intereses hoy. Prueba de nuevo más tarde. | You've sent a lot of interests today. Try again later. | 429; F35 §5.3 (10 nuevos cada 24 h); texto propuesto |
 | error.match_limit | Ya tienes 3 coincidencias abiertas. Termina alguna para abrir otra. | You already have 3 open matches. End one to open another. | 403; F35 §5.10 (D-040); revisado en D-041: coincide con el contrato (máx. 3 `pending_choice` o `agreed`; un `agreed` libera cupo a los 7 días); se muestra junto a `match.many_active` |
-| error.already_connected | Ya estás sintonizando con otro mood. | You're already tuned in to another mood. | 409; el cliente muestra antes `detail.tune_switch.*` (F30 RF-03) |
 | error.already_reported | Ya reportaste esto. Lo estamos revisando. | You've already reported this. We're looking into it. | 409; ver contradicciones (F40 RF-21 "se ignoran") |
 | error.mood_hidden | Tu mood está en revisión y no se puede editar. Puedes despublicarlo. | Your mood is under review and can't be edited. You can unpublish it. | 403 |
 | error.presence_implausible | No hemos podido validar tu ubicación. Prueba de nuevo en un momento. | We couldn't verify your location. Try again in a moment. | 422; se conserva la última celda válida |
 | error.rate_limited | Vas muy rápido. Espera un momento y vuelve a probar. | You're going too fast. Wait a moment and try again. | 429 |
-| error.unauthorized | Tu sesión ha caducado. Inicia sesión de nuevo. | Your session has expired. Log in again. | 401 tras fallar el refresh |
+| error.unauthorized | Tu sesión ha caducado. Inicia sesión de nuevo. | Your session has expired. Log in again. | 401 tras fallar el refresh; la app muestra `session.expired` |
 | error.not_found | No encontramos lo que buscas. Puede que ya no esté disponible. | We couldn't find what you're looking for. It may no longer be available. | 404 |
 | error.unknown | Algo salió mal. Inténtalo de nuevo. | Something went wrong. Try again. | sin fuente: propuesto (códigos no catalogados y 5xx) |
 
 **Mapa de códigos sin fila propia** (el cliente usa la clave de la derecha):
-- `ghost_cannot_match` (409) → `ghost.open_requires_off`.
-- `account_exists` (409, solo rutas sociales) → `auth.link.title` + `auth.link.body`.
+- `ghost_cannot_match` (409) → `ghost.open_requires_off`: **mapeo, no clave** (solo al publicar o editar con `openness=open` y fantasma activo; para el **interés** con fantasma el servidor devuelve `interest_not_allowed`, D-042 punto 12).
+- `already_connected` (409) → **sin texto**: el cliente envía `replaceExisting=true` tras `detail.tune_switch.*`; si llegara, `error.unknown`.
+- `target_not_open` y `not_compatible` **nunca llegan** como motivo de no elegibilidad (D-042 punto 5): el botón `interest.cta` no aparece. `error.not_compatible` solo cubre un 422 de carrera.
+- Rechazo de un reporte sin relación con el objetivo o con cuenta de < 24 h (D-042 punto 6): ❓ pendiente de código en el contrato; mientras tanto `error.unknown`.
+- `account_exists` (409, solo rutas sociales; `fields.provider`) → `auth.link.title` + `auth.link.body` con `{provider}`: **mapeo, no clave** (D-042).
 - `validation_failed` con `fields.choice=locked` → `match.choice.locked`; con `fields.shareContact=contact_required` → `match.choice.contact_required`.
 - Cualquier código no catalogado y los 5xx → `error.unknown`; el reintento usa `common.retry`.
 
@@ -438,6 +450,7 @@ Las etiquetas describen; las pistas (`hint`) dicen el resultado. Los estados nun
 | a11y.ghost.switch | Modo fantasma | Ghost mode | valor: "Activado. Nadie te ve en el mapa." / "On. No one sees you on the map." / "Desactivado" / "Off" |
 | a11y.connect.banner | Sintonizando con {name} | Tuned in to {name} |  |
 | a11y.connect.disconnect_hint | Deja de sintonizar y restaura tu vista | Stops tuning in and restores your view |  |
+| a11y.connect.minibar | Sintonizando con {name}. Toca para volver. | Tuned in to {name}. Tap to return. | etiqueta VoiceOver de la mini-barra `connect.minibar` (D-042); rol botón |
 | a11y.connect.mute_hint | Silencia la música sincronizada sin desconectarte | Mutes the synced music without disconnecting you | |
 | a11y.announce.reconnecting | Reconectando | Reconnecting | anuncio al cambiar de estado |
 | a11y.announce.ended | La conexión terminó | The connection ended | anuncio |
@@ -458,6 +471,7 @@ Las etiquetas describen; las pistas (`hint`) dicen el resultado. Los estados nun
 | a11y.announce.match_created | Tienes una coincidencia | You have a match | anuncio al llegar `match.created` |
 | a11y.announce.match_ended | La coincidencia ya no está disponible | The match is no longer available | anuncio al llegar `match.ended` |
 | a11y.announce.contact_revealed | Contacto revelado | Contact revealed | anuncio al revelarse (F35 §5.6) |
+| a11y.onboarding.step | Paso {index} de {total} | Step {index} of {total} | indicador de paso de la escalera (3 pasos, onboarding y Cómo funciona) (D-042) |
 | a11y.listeners.cut_hint | Termina todas las sintonías que recibes ahora | Ends all the tune-ins you're getting right now | hint del botón `mymood.listeners.cut` |
 
 ## 15. Vibras, familias, apertura y editor (D-040)
@@ -531,6 +545,8 @@ Terminología (F35): **coincidencia** (API `match`) = interés mutuo. **Nunca** 
 | interest.sent.status | Interés enviado | Interest sent | **sin cuenta atrás ni «caduca en X h»** (D-041 doble ciego: el emisor no debe poder distinguir caducidad de rechazo); caduca en silencio y la fila desaparece |
 | interest.sent.hint | Si es mutuo, os avisaremos a los dos. | If it's mutual, we'll let you both know. | subtexto bajo `interest.sent.status`; no promete plazo (la coincidencia nace 1–10 min después, D-041); propuesto |
 | interest.sent.withdraw | Retirar interés | Withdraw interest | F35 RF-03 |
+| interest.cooldown | Tienes una espera con esta persona. | You're on a waiting period with this person. | motivo visible bajo el botón (`interestIneligibleReason`: `interest_exists` sin `myInterest` dentro de los 7 días de reenvío, o cooldown de pareja de 30 días); D-042 punto 5; propuesto |
+| interest.active_match | Ya tenéis una coincidencia. | You already have a match. | motivo visible (`already_matched` con coincidencia activa); abre la coincidencia; propuesto |
 | interest.withdraw.title | ¿Retirar el interés? | Withdraw your interest? | propuesto |
 | interest.withdraw.body | La otra persona no recibirá ningún aviso. | They won't get any alert. | F35 §5.1; propuesto |
 | interest.withdraw.confirm | Retirar | Withdraw | botón |
@@ -542,12 +558,13 @@ Terminología (F35): **coincidencia** (API `match`) = interés mutuo. **Nunca** 
 | mymood.matches.item | {name} · quedan {hours} h | {name} · {hours} h left | variante **pendiente de elección**: tiempo restante (48 h, F35 §5.4) |
 | mymood.matches.item.agreed | {name} · Acuerdo alcanzado | {name} · Agreement reached | variante `agreed`: **sin horas** (D-041; se archiva a los 7 días, solo explicado en `settings.how_it_works.archive`) |
 | match.created.title | ¡Tenéis una coincidencia! | It's a match! | F35 RF-04; celebración (se admite «!»); llega a ambas personas a la vez unos minutos después del interés (D-041) |
+| match.banner.title | Tienes una coincidencia | You have a match | banner en primer plano al llegar `match.created` con la app abierta (D-042; sin push en primer plano); desaparece solo a los 6 s; propuesto |
+| match.banner.action | Ver | View | toque del banner → pantalla Coincidencia |
 | match.created.body | Los dos queréis conocer a alguien con vuestro mood. Elegid cómo. | You both want to meet someone with your mood. Choose how. | propuesto |
 | match.title | Coincidencia | Match | título de la pantalla (F35 RF-06) |
 | match.status.pending_choice | Elegid cómo conoceros · quedan {hours} h | Choose how to meet · {hours} h left | F35 §5.4; 48 h |
 | match.status.waiting | Elección enviada · esperando a la otra persona · quedan {hours} h | Choice sent · waiting for the other person · {hours} h left | F35 RF-06; no revela la elección de la otra persona; propuesto |
 | match.status.agreed | Acuerdo alcanzado | Agreement reached | F35 RF-11 (estado `agreed`) |
-| match.choice.title | ¿Cómo queréis conoceros? | How do you want to meet? | F35 §5.5; propuesto |
 | match.choice.meet | Quedar en persona | Meet in person | F35 §5.5 (`meet`); botón «Quedar» en el flujo |
 | match.choice.meet_desc | Os diremos si estáis cerca. Nunca compartimos vuestra ubicación. | We'll tell you if you're nearby. We never share your location. | F35 §5.6; propuesto |
 | match.choice.share | Compartir contacto | Share contact | F35 §5.5 (`shareContact`) |
@@ -567,11 +584,13 @@ Terminología (F35): **coincidencia** (API `match`) = interés mutuo. **Nunca** 
 | match.reveal.contact.theirs | Contacto de {name} | {name}'s contact | F35 RF-07; {name} = nombre de la otra persona |
 | match.reveal.copy | Copiar | Copy | F35 RF-07; toast `match.reveal.copied` |
 | match.reveal.copied | Copiado | Copied | toast; propuesto |
-| match.reveal.open | Abrir {provider} | Open {provider} | F35 RF-07; {provider} = Instagram, WhatsApp, Telegram; sin acción para `other` |
+| match.reveal.open.instagram | Abrir Instagram | Open Instagram | abre `https://instagram.com/{usuario}` (D-042 punto 11); sin esquemas propios |
+| match.reveal.open.whatsapp | Abrir WhatsApp | Open WhatsApp | abre `https://wa.me/{número}` (E.164 sin `+`) |
+| match.reveal.open.telegram | Abrir Telegram | Open Telegram | abre `https://t.me/{usuario}`; el tipo `other` no tiene acción de abrir (solo Copiar) |
 | match.reveal.meet.title | Los dos queréis conoceros | You both want to meet | F35 §5.6 (texto literal es); solo si ambos marcan quedar |
-| match.near | Ahora estáis cerca | You're nearby right now | `proximity=near` (F35 §5.6; ambos con presencia ≤ 30 min y dentro del radio); solo se calcula **2 h desde el acuerdo** (D-041); sin distancia ni ubicación |
+| match.near | Ahora estáis cerca | You're nearby right now | `proximity=near` (F35 §5.6; ambos con presencia ≤ 30 min y dentro del radio); **instantánea** (D-042 punto 3): se calcula **una sola vez** cuando ambos han marcado «quedar» y no se recalcula; sin distancia ni ubicación |
 | match.far | Ahora no estáis cerca | You're not nearby right now | `proximity=far` (F35 §5.6); mismas reglas que `match.near` |
-| match.proximity.hidden | Ya no indicamos si estáis cerca. | We no longer show whether you're nearby. | cuando `proximity` no se devuelve: pasadas 2 h desde el acuerdo o si alguien activa el fantasma (D-041 puntos 2 y 8); propuesto |
+| match.proximity.hidden | Ya no indicamos si estáis cerca. | We no longer show whether you're nearby. | cuando `proximity` no se devuelve: no hay instantánea (aún no han marcado «quedar») o alguna parte está en fantasma, y se borra al archivar (D-042 punto 3); propuesto |
 | match.meet.place_hint | Elegid un lugar público, como una cafetería o una plaza. | Pick a public place, like a café or a square. | F35 §5.6 (sugerencia de lugar público; genérica, la app no propone sitios concretos: backlog); propuesto |
 | match.meet.no_location | No compartimos vuestra ubicación ni la distancia exacta. | We don't share your location or exact distance. | F35 §5.6 |
 | match.end | Terminar coincidencia | End match | F35 RF-06 / §5.8 |
@@ -618,7 +637,7 @@ Terminología (F35): **coincidencia** (API `match`) = interés mutuo. **Nunca** 
 | contacts.error.instagram | Usa de 1 a 30 letras, números, puntos o guiones bajos. | Use 1 to 30 letters, numbers, dots or underscores. | validación local; propuesto |
 | contacts.error.whatsapp | Escribe el teléfono con prefijo internacional. | Enter the phone number with the country code. | validación local (E.164); propuesto |
 | contacts.error.telegram | Usa de 5 a 32 letras, números o guiones bajos. | Use 5 to 32 letters, numbers or underscores. | validación local; propuesto |
-| contacts.error.other | Escribe una etiqueta de hasta 20 caracteres y un contacto de hasta 60, sin enlaces. | Enter a label of up to 20 characters and a contact of up to 60, with no links. | validación local para `other` (F35 §6); propuesto |
+| contacts.error.other | Escribe una etiqueta de hasta 20 caracteres y un contacto de hasta 60, sin enlaces ni direcciones web. | Enter a label of up to 20 characters and a contact of up to 60, with no links or web addresses. | validación local para `other` (F35 §6); D-042: misma regla que la frase (sin enlaces ni `dominio.tld`) y pasa por moderación; propuesto |
 | safety.first_open.title | Antes de abrirte a conocer | Before you open up to meeting people | F35 §7 (aviso la primera vez que se activa); propuesto |
 | safety.first_open.body | Nada se revela sin que los dos aceptéis. Si hay coincidencia, tú decides si quedar o compartir un contacto, y puedes cortar cuando quieras. | Nothing is revealed unless you both agree. If there's a match, you decide whether to meet or share a contact, and you can stop whenever you like. | F35 §5, §7; propuesto |
 | safety.first_open.confirm | Entendido, abrirme | Got it, open up | botón |
@@ -653,7 +672,9 @@ Se han **eliminado** de las secciones 1–14 y ya no deben volcarse en `Localiza
 | **D-041** · Caducidad del interés: `interest.expired`, `interest.expired.retry` | El interés caduca **en silencio**, sin aviso al emisor (D-041 punto 12). |
 | **D-041** · «Reintentar» duplicado: `nearby.empty.retry`, `connect.reconnect_failed.retry`, `network.write_retry`, `error.retry` | Unificadas en `common.retry` (§13). |
 | **D-041** · Duplicadas u huérfanas: `ghost.indicator`, `empty.mood_unavailable` | `nearby.ghost_indicator` es el único indicador de fantasma; `detail.unavailable` cubre «Este mood ya no está disponible». |
-| **D-041** · Cambio de correo: `settings.profile.email`, `settings.profile.email_confirm` | El cambio de correo sale de v1 (D-041 punto 10). |
+| **D-041** · Cambio de correo: `settings.profile.email`, `settings.profile.email_confirm` | El cambio de correo sale de v1 (D-041 punto 10). D-042 añade `settings.profile.email_label` solo como lectura. |
+| **D-042** · Huérfanas o duplicadas: `editor.error.element_rejected`, `editor.error.other_elements_ok`, `moderation.rejected_generic`, `error.already_connected`, `match.choice.title` | Las dos primeras duplican `editor.phrase.rejected`; la tercera no la usa ningún flujo; `already_connected` no llega al cliente (usa `replaceExisting`); `match.choice.title` repite el título de la pantalla (`match.title`). |
+| **D-042** · Abrir contacto genérico: `match.reveal.open` | Sustituida por `match.reveal.open.instagram`, `.whatsapp` y `.telegram` (URLs https por tipo). |
 | **D-041** · Renombradas (mismo texto): `report.reason.sexual` → `report.reason.sexual_content`, `report.reason.harassment` → `report.reason.harassment_hate` | La clave pasa a coincidir con el valor del enum `ReportReason` de OpenAPI (mapa 1:1). |
 
 ## Contradicciones y huecos detectados entre documentos
@@ -675,4 +696,4 @@ Se han **eliminado** de las secciones 1–14 y ya no deben volcarse en `Localiza
 15. **(D-040) `despublicar`:** F10 RF-08 dice que pasar a `company` no toca coincidencias; F35 RF-10 dice que despublicar sí las termina. El catálogo lo refleja en `editor.unpublish.body` y `openness.to_company.body`.
 16. **(D-040) Nombre visible de las 4 familias:** sin fuente; propuestos y marcados (Calma, Energía, Alegría, Introspección).
 17. **(D-041) Aviso de interés caducado:** ✅ **Resuelto**. No hay aviso: el interés caduca en silencio y el emisor solo ve «Interés enviado» sin cuenta atrás (se retiran `interest.expired*`).
-18. **(D-041) Pendientes de este catálogo:** ❓ pantalla de bienvenida/login sin maqueta (textos en §1); ❓ cuenta Free de Spotify sin probar (`connect.music.unavailable`); ❓ nombre de la entrada `NearbyPrecision` de la precisión temporal.
+18. **(D-041) Pendientes de este catálogo:** ❓ `termsUrl` y `privacyUrl` reales (`GET /config`, D-042 punto 11; valor inicial `termsVersion="1"`); ❓ código de error de un reporte rechazado por falta de relación o antigüedad (D-042 punto 6); ❓ pantalla de bienvenida/login sin maqueta (textos en §1); ❓ cuenta Free de Spotify sin probar (`connect.music.unavailable`); ❓ nombre de la entrada `NearbyPrecision` de la precisión temporal.

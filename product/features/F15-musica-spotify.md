@@ -3,7 +3,7 @@
 - **ID:** F15 (incluye la parte de música de F03, conexión con Spotify)
 - **Estado:** Borrador, con **prueba técnica parcial** (sección 11) · ajustado a **D-040**
 - **Prioridad v1:** Must
-- **Última actualización:** 2026-12-04 (D-041: campos `uri`/`kind`, máquina de reproducción, scopes, cuenta Free)
+- **Última actualización:** 2026-12-04 (D-042: `uri` solo playlist/pista, `contextUri ?? uri`, scope `user-read-private`, sin `ProviderAccount`/`availability`)
 - **Nota D-040:** la música es el elemento opcional del mood (F10). No hay vídeo en v1 (F14 aplazada), así que **ya no existe la exclusión música/vídeo**; se mantiene el resto de D-031. El oyente ahora **sintoniza** (F30) en lugar de conectarse como Invitado/Match, y la música **no interviene en la compatibilidad** (F35 §4).
 
 ## 1. Objetivo
@@ -52,26 +52,26 @@ Ver `transversal/revision-legal-spotify.md`. Reglas que se aplican a esta featur
 ## 7. Requisitos funcionales
 **Conectar Spotify (F03)**
 - **RF-01:** El usuario puede conectar su cuenta de Spotify desde **Ajustes → Cuentas conectadas → botón "Conectar Spotify"** o desde el editor al añadir música (siempre con la explicación previa de RF-02), mediante **dos flujos** (D-035, `contrato-tecnico.md` §15): PKCE por `ASWebAuthenticationSession` para la Web API y App Remote con `authorizeAndPlayURI` (cambia a la app de Spotify y vuelve) para iniciar y pausar.
-- **RF-02:** Se explica **antes** de la autorización (pantalla propia, también cuando se llega desde Ajustes) para qué se usa Spotify y qué datos se leen. **Scopes (D-041):** el flujo PKCE de la Web API pide solo `user-read-currently-playing` y `user-read-playback-state`; **`playlist-read-private` y `playlist-read-collaborative` no se piden al conectar**, solo la primera vez que el usuario abre "Playlist" para elegir una **lista propia** (autorización incremental explicada). El flujo App Remote pide `app-remote-control`, `streaming` y `user-modify-playback-state` (`contrato-tecnico.md` §15). Si el usuario nunca elige una playlist, nunca se le piden los permisos de listas.
+- **RF-02:** Se explica **antes** de la autorización (pantalla propia, también cuando se llega desde Ajustes) para qué se usa Spotify y qué datos se leen. **Scopes (D-041, D-042):** el flujo PKCE de la Web API pide solo `user-read-currently-playing`, `user-read-playback-state` y **`user-read-private`** (necesario para leer `isPremium`); **`playlist-read-private` y `playlist-read-collaborative` no se piden al conectar**, solo la primera vez que el usuario abre "Playlist" para elegir una **lista propia** o activa "Ahora suena" con un contexto de playlist (autorización incremental explicada; ver RF-14). El flujo App Remote pide `app-remote-control`, `streaming` y `user-modify-playback-state` (`contrato-tecnico.md` §15). Si el usuario nunca elige una playlist, nunca se le piden los permisos de listas.
 - **RF-03:** El usuario puede **desconectar** Spotify en cualquier momento; se borran los tokens y la música de su mood activo se elimina tras confirmación.
-- **RF-04:** Si el token caduca o el usuario revoca el acceso, la app lo detecta, avisa y pide reconectar sin perder el resto del mood.
+- **RF-04:** Si el token caduca o el usuario revoca el acceso, la app lo detecta, avisa y pide reconectar sin perder el resto del mood. El estado **`reconnect_required` es local** (en el dispositivo; el servidor solo guarda `spotifyUserId`, `isPremium` y estado de vínculo).
 
 **Elegir playlist**
 - **RF-05:** En el editor (F10), el elemento Música permite elegir **Playlist** o **Ahora suena**.
 - **RF-06:** "Playlist" muestra la lista de **mis playlists** (propias y colaborativas), con carátula y nombre, buscable por nombre.
-- **RF-07 (D-031/D-033):** Al elegir una playlist, se guarda en el mood solo una **referencia** (`uri`, título, carátula); **no se guardan canciones**. Los metadatos son una caché temporal: 24 h de vida con renovación y, al desconectar Spotify, purga en ≤ 5 días (ver sección 10).
+- **RF-07 (D-031/D-033):** Al elegir una playlist, se guarda en el mood solo una **referencia** (`uri` de la playlist, título, carátula); **no se guardan canciones**. Los metadatos son una caché temporal: 24 h de vida con renovación y, al desconectar Spotify, purga en ≤ 5 días (ver sección 10).
 - **RF-08:** Si la playlist cambia después, el oyente ve el contenido actual por Spotify; el servidor no refresca ni guarda su contenido (D-031).
 - **RF-09:** Si el usuario no tiene playlists, se muestra un estado vacío con instrucciones.
 
 **Ahora suena**
 - **RF-10:** "Ahora suena" activa la lectura de la reproducción actual del usuario y publica su contexto (playlist/álbum) o la canción.
-- **RF-11:** Se actualiza cuando cambia el contexto o la canción, mientras la app está en primer plano, con un límite de **una actualización cada 10 s**, mediante `PUT /me/mood/music` (6/min, sin `If-Match`; renovación cada ≤ 5 min).
-- **RF-12:** Si el usuario no está escuchando nada, el mood muestra "Sin música ahora" y se mantiene el último estado **10 minutos** (sin renovación el servidor retira `nowPlaying`).
+- **RF-11:** Se actualiza cuando cambia el contexto o la canción, mientras la app está en primer plano, con un límite de **una actualización cada 10 s**, mediante `PUT /me/mood/music` (6/min, sin `If-Match`, **no sube `version` ni devuelve `409`**; renovación cada ≤ 5 min). El **título mostrado** es el de la **pista** cuando `kind = now_playing` y el de la playlist cuando `kind = playlist`.
+- **RF-12:** Si el usuario no está escuchando nada, el mood muestra "Sin música ahora" y se mantiene el último estado **10 minutos**: "ahora suena" **caduca a los 10 min sin renovación** y un trabajo del servidor (cada ≤ 1 min) retira `nowPlaying`.
 - **RF-13:** El usuario puede **pausar** el compartir "ahora suena" en cualquier momento, sin perder el resto del mood.
-- **RF-14:** Si el contexto es una playlist **ajena o editorial**, no se puede compartir su contenido; se comparte solo la canción actual (regla 1).
+- **RF-14:** Si el contexto es una playlist **ajena o editorial**, no se puede compartir su contenido; se comparte solo la canción actual (regla 1). **Comprobar si el contexto es propio exige `playlist-read-private`** (para leer el propietario de la lista): se pide de forma incremental la primera vez que "Ahora suena" detecta un contexto de playlist, con explicación; **solo sirve para distinguir listas propias** (no se leen playlists ajenas). Si el usuario la rechaza, "Ahora suena" comparte solo la canción.
 
 **Reproducción en el oyente (F32)**
-- **RF-15:** Al **sintonizar** con un mood con música, si el oyente tiene Spotify conectado y puede reproducir, la playlist del mood se inicia en su Spotify mediante App Remote (`authorizeAndPlay` con el `contextUri` del mood; D-035). Se desconecta al pasar la app a inactiva y se reconecta al volver.
+- **RF-15:** Al **sintonizar** con un mood con música, si el oyente tiene Spotify conectado y puede reproducir, la música del mood se inicia en su Spotify mediante App Remote (`authorizeAndPlayURI` con **`contextUri ?? uri`** del mood; D-035, D-042). Se desconecta al pasar la app a inactiva y se reconecta al volver.
 - **RF-16:** El oyente ve en la pantalla "Mood conectado" (sintonía): carátula, nombre de la playlist, canción actual y control de **silenciar la música sincronizada** (F30 RF-13).
 - **RF-17 (D-035, D-041):** Si el oyente **no** puede reproducir, ve la información de la música con un mensaje que explica el motivo y cómo solucionarlo; el resto de la sintonía funciona. Motivos: **sin cuenta de Spotify conectada**, **app de Spotify no instalada**, **cuenta sin Premium (incluida la cuenta Free)**, autorización rechazada o caducada. **"Sin dispositivo activo" ya no es un motivo de fallo:** App Remote **abre y despierta la app de Spotify** y la activa como dispositivo (solo la Web API necesitaba un dispositivo activo, y es únicamente apoyo). Todos esos motivos llevan la máquina de reproducción al estado `unavailable` (sección 7b).
 - **RF-17b (cuenta Free):** Una **cuenta Free** se trata como `unavailable` ("ver pero no oír", D-009). ❓ **Aún sin probar en dispositivo** (spike D-035, pendiente C3): puede que App Remote reproduzca con anuncios o en modo aleatorio; hasta probarlo se asume `unavailable`.
@@ -79,19 +79,19 @@ Ver `transversal/revision-legal-spotify.md`. Reglas que se aplican a esta featur
 - **RF-19:** Al dejar de sintonizar, la reproducción se detiene.
 
 ### 7b. Máquina de reproducción del oyente (D-035, contrato §15)
-Estados: `idle → connecting → playing | paused | muted | unavailable`. Conectar usa `authorizeAndPlayURI` solo la primera vez; al volver a primer plano **solo `connect()`** (sin reiniciar la playlist). Silenciar = pausar; activar = reproducir el `uri` actual desde el inicio (sin sincronizar posición, D-008). Los eventos de estado se deduplican por (URI, pausa).
+Estados: `idle → connecting → playing | paused | muted | unavailable`. Conectar usa `authorizeAndPlayURI` solo la primera vez; al volver a primer plano **solo `connect()`** (sin reiniciar la playlist). Silenciar = pausar; activar = reproducir `contextUri ?? uri` actual desde el inicio (sin sincronizar posición, D-008). Los eventos de estado se deduplican por (URI, pausa).
 
 | Estado | Evento | Acción | Estado siguiente |
 |---|---|---|---|
-| `idle` | Empieza una sintonía con música y puedo reproducir | Conectar App Remote y `authorizeAndPlayURI(uri)` | `connecting` |
+| `idle` | Empieza una sintonía con música y puedo reproducir | Conectar App Remote y `authorizeAndPlayURI(contextUri ?? uri)` | `connecting` |
 | `idle` | Empieza una sintonía con música y no puedo reproducir (sin Spotify, app ausente, Free/sin Premium) | Mostrar carátula, título y motivo | `unavailable` |
 | `connecting` | Conexión y reproducción correctas | Mostrar "Suena" | `playing` |
 | `connecting` | Error o autorización rechazada | Mostrar motivo y reintentar o conectar | `unavailable` |
-| `playing` | El dueño cambia la música | Aviso y cambio de `uri` con *debounce* final de 10 s | `playing` |
+| `playing` | El dueño cambia la música | Aviso y cambio de `contextUri ?? uri` con *debounce* final de 10 s | `playing` |
 | `playing` | El usuario silencia | Pausar | `muted` |
 | `playing` | Pausa externa desde Spotify | Reflejar pausa, sin reiniciar | `paused` |
-| `paused` | El usuario pulsa reproducir | `play` del `uri` actual | `playing` |
-| `muted` | El usuario activa la música | `play` del `uri` actual desde el inicio | `playing` |
+| `paused` | El usuario pulsa reproducir | `play` de `contextUri ?? uri` actual | `playing` |
+| `muted` | El usuario activa la música | `play` de `contextUri ?? uri` actual desde el inicio | `playing` |
 | `muted` | El dueño cambia la música | Actualizar la referencia mostrada, sin sonar | `muted` |
 | `playing` / `paused` / `muted` | App inactiva o en segundo plano | Desconectar App Remote (la música puede seguir en Spotify) | igual |
 | `playing` / `paused` / `muted` | App vuelve a primer plano | `connect()` sin reiniciar la playlist y consulta de la sintonía (F30 RF-10) | igual, o `idle` si la sintonía acabó |
@@ -124,12 +124,12 @@ La música se modela **detrás de una abstracción de proveedor** (`MusicProvide
 ## 10. Datos
 Entidad `MoodMusic` (parte de `Mood`):
 - `provider` (`spotify`), **`kind`** (`playlist` | `now_playing`) (nombres del OpenAPI; sustituyen a `type` y `trackUri`)
-- **`uri`**: URI Spotify **completo** (`spotify:playlist:…`, `spotify:album:…` o `spotify:track:…`), el que se reproduce; `contextUri` opcional con el contexto (playlist/álbum) cuando "ahora suena" proviene de uno
+- **`uri`**: URI Spotify **solo `spotify:playlist:…` o `spotify:track:…`** (el álbum **no** va en `uri`); `contextUri` opcional con el contexto (playlist o álbum) cuando "ahora suena" proviene de uno. **Se reproduce `contextUri ?? uri`**.
 - `title` (nombre de la playlist o de la canción), `artist?`, `coverUrl`
 - (eliminado, D-031/D-033) `trackPreview[]`: no se guardan canciones; solo URI y metadatos.
 - **Dos plazos distintos:** el servidor guarda la referencia con **`expiresAt = updatedAt + 24 h`** (la renueva el cliente cada ≤ 5 min en primer plano; sin renovación se borra a las 24 h y "ahora suena" se retira a los 10 min). Los **metadatos de Spotify en cualquier copia o caché (≤ 5 días)** es el máximo para purgarlos tras **desconectar Spotify** o revocar el acceso (condiciones de Spotify, D-031): 24 h es la vida normal de una referencia; 5 días es el límite superior de borrado completo.
-- `updatedAt`, `availability` (disponible | no disponible)
-Entidad `ProviderAccount` (por usuario): `provider`, tokens cifrados, `scopes`, `connectedAt`, `premium` (si se sabe).
+- `updatedAt`. **No hay campo `availability`** (retirado, D-042): "No disponible" lo deduce el cliente cuando Spotify no devuelve la referencia o falla la reproducción.
+- **Retirado (D-042):** la entidad `ProviderAccount` con "tokens cifrados" (contradecía D-033: los tokens viven solo en el dispositivo). El servidor guarda únicamente `SpotifyLink` (F01: `spotifyUserId`, `isPremium`, estado).
 
 ## 11. Prueba técnica previa (spike) — resultado parcial (D-035)
 Antes de implementar F15, un prototipo corto debe responder, **con un dispositivo físico**:
@@ -161,6 +161,10 @@ Antes de implementar F15, un prototipo corto debe responder, **con un dispositiv
 - [ ] Dado que elige una playlist, entonces el mood muestra su carátula y nombre al publicar.
 - [ ] Dado un oyente con Premium y Spotify disponible, cuando sintoniza con un mood con playlist, entonces la playlist empieza a sonar (según mecanismo del spike).
 - [ ] Dado un oyente sin Premium (incluida cuenta Free ❓ pendiente de probar), cuando sintoniza, entonces el estado es `unavailable` y ve título, carátula y artistas con un mensaje que explica por qué no se oye.
+- [ ] Dada una música "ahora suena" con contexto de álbum, `uri` es la pista, `contextUri` es el álbum y el oyente reproduce `contextUri ?? uri`.
+- [ ] Dado `kind = now_playing`, el título mostrado es el de la pista.
+- [ ] Dado un "ahora suena" sin renovación 10 min, se retira (trabajo ≤ 1 min) y `PUT /me/mood/music` no sube `version` ni devuelve `409`.
+- [ ] Dado que conecto Spotify, se pide `user-read-private` y `isPremium` se lee de ahí; `playlist-read-private` solo se pide al abrir "Playlist" o al detectar un contexto de playlist.
 - [ ] Dado un oyente con Premium y Spotify cerrado, cuando sintoniza, entonces App Remote abre Spotify y la música suena sin pedir "dispositivo activo".
 - [ ] Dado un usuario que solo conecta Spotify, entonces no se le piden los permisos `playlist-read-*` hasta que abre "Playlist".
 - [ ] Dado Ajustes → Cuentas conectadas, entonces hay un botón "Conectar Spotify" que muestra primero la explicación.

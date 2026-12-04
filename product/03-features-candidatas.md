@@ -1,6 +1,6 @@
 # 03 — Features candidatas y prioridad (v1)
 
-> Estado: **v0.4 · Última actualización: 2026-12-04.** Revisado por **D-040** (nuevo concepto: compañía y compatibilidad por niveles) y **D-041** (ronda 3). Las prioridades de D-012 siguen siendo la base; la columna **Estado D-040** indica lo que cambia.
+> Estado: **v0.5 · Última actualización: 2026-12-04 (D-042).** Revisado por **D-040** (nuevo concepto: compañía y compatibilidad por niveles), **D-041** (ronda 3) y **D-042** (ronda 4). Las prioridades de D-012 siguen siendo la base; la columna **Estado D-040** indica lo que cambia.
 > Prioridad: **M**ust · **S**hould · **C**ould · **W**on't (v1). Estados: **Vigente** · **Reducida** (cambia de alcance) · **Aplazada por D-040** (a v2, ver `backlog-v2.md`) · **Retirada** (no vuelve salvo nueva decisión).
 > Qué se retira y por qué: `backlog-v2.md`. La especificación anterior está en el commit `e6eed63`.
 
@@ -41,7 +41,7 @@
 ## D. Sintonizar (nivel 1)
 | ID | Feature | Prio | Estado D-040 | Notas |
 |---|---|---|---|---|
-| F30 | **Sintonizar** con un mood (antes "Conectarse", Invitado/Match) | M | Reducida | Sin Invitado/Match, sin anónimo; mi mood no cambia. Incluye **"Cortar sintonías"** (el dueño termina todas las recibidas, D-041 §4) y caducidad a las 2 h fuera de radio. |
+| F30 | **Sintonizar** con un mood (antes "Conectarse", Invitado/Match) | M | Reducida | Sin Invitado/Match, sin anónimo; mi mood no cambia. Incluye **"Cortar sintonías"** (el dueño termina todas las recibidas, D-041 §4) con **veto oculto de 30 días** para los oyentes cortados (`404`, D-042 §1) y caducidad a las 2 h fuera de radio (`out_of_range`, visible como `ended`). `POST /connections` exige `nearby_seen` y sigue el mismo orden de errores que los intereses (D-042 §5). |
 | F31 | Dejar de sintonizar | M | Reducida | Sin restaurar mi mood (no se modifica). |
 | F32 | Reproducción de la música del mood vía Spotify | M | Vigente | D-008/D-009/D-035. |
 | F33 | **Contador** de quien sintoniza (sin lista) | M | Reducida | Solo cifra y **solo para el dueño** (`listenersCount`, D-041 §3); la lista de conectados se retira. |
@@ -70,8 +70,8 @@
 ## G. Plataforma y extras
 | ID | Feature | Prio | Estado D-040 | Notas |
 |---|---|---|---|---|
-| F60 | Backend con tiempo real y geoconsultas | M | Ampliada | Se añaden intereses, coincidencias, contactos cifrados y trabajos de caducidad. |
-| F61 | Analítica básica y registro de errores | S | Vigente | Sin contactos ni frases. |
+| F60 | Backend con tiempo real y geoconsultas | M | Ampliada | Se añaden intereses, coincidencias, contactos cifrados y trabajos de caducidad. D-042: `GET /config {termsVersion, termsUrl, privacyUrl}`, `TIME_SCALE` en staging, "ahora suena" caduca a 10 min. |
+| F61 | Analítica básica y registro de errores | S | Vigente | Sin contactos ni frases; avisos de "primera vez" por cuenta (D-042 §11). |
 | F62 | Lista de acceso (allowlist) de beta y datos simulados | M | Vigente | Tope de 5 usuarios (D-030); simulados imprescindibles. |
 | F63 | Idiomas (es/en) | S | Vigente | |
 | F64 | Accesibilidad | S | Vigente | Vibra = color + icono + nombre. |
@@ -81,10 +81,10 @@
 ## H. Abierto a conocer, coincidencia y encuentro (nuevo, D-040)
 | ID | Feature | Prio | Estado D-040 | Notas |
 |---|---|---|---|---|
-| F35 | **Interés y coincidencia** (doble ciego estricto, compatibilidad por vibra) | M | Nueva | `features/F35-coincidencia-y-encuentro.md`. D-041: respuesta siempre `pending`, coincidencia con retraso de 1–10 min, `agreed` archivado a los 7 días. |
+| F35 | **Interés y coincidencia** (doble ciego estricto, compatibilidad por vibra) | M | Nueva | `features/F35-coincidencia-y-encuentro.md`. D-041: respuesta siempre `pending`, coincidencia con retraso de 1–10 min, `agreed` archivado a los 7 días. D-042: sin `expiresAt` al cliente, límite de 3 de la otra persona espera hueco, orden de errores uniforme con `nearby_seen`, `proximity` como instantánea. |
 | F36 | **Elegir cómo conocerse** (quedar en persona / compartir contacto) | M | Nueva | Ambas a la vez, revelado simultáneo. |
 | F37 | **Contactos del perfil** (hasta 4, cifrados) | M | Nueva | Ajustes → "Mis contactos" (F01). |
-| F38 | **Seguridad del encuentro** (avisos, "Esto no va bien", bloqueo, reincidencia) | M | Nueva | Con F40; exclusión de 30 días por reincidencia (D-041 §5); revisión legal/App Store pendiente. R15 (rastreo y evasión) obligatorio antes del lanzamiento público. |
+| F38 | **Seguridad del encuentro** (avisos, "Esto no va bien", bloqueo, reincidencia) | M | Nueva | Con F40; exclusión de 30 días por reincidencia (D-041 §5); solo `remove_content`, `suspend` y `ban` cuentan como reporte aceptado y `hiddenByReports` es sanción provisional (D-042 §6); coincidencias retenidas 30 días para bloquear/reportar (D-042 §7); revisión legal/App Store pendiente. R15 (rastreo y evasión) obligatorio antes del lanzamiento público. |
 
 ## Resumen para la v1 (tras D-040 y D-041)
 - **Must (26):** F01–F05 (excepto F07), F10, F15, F20–F22, F30–F34, F35–F38, F40–F44, F60, F62.

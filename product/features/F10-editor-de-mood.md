@@ -3,7 +3,7 @@
 - **ID:** F10 (sustituye al antiguo editor con color, texto, imágenes y vídeo; delega la música en F15)
 - **Estado:** Borrador · reescrito por **D-040**
 - **Prioridad v1:** Must
-- **Última actualización:** 2026-12-04 (D-041)
+- **Última actualización:** 2026-12-04 (D-042)
 - **Versión anterior:** la versión con título, dos colores, texto de 280, imágenes y vídeo está en el commit `e6eed63` y se conserva como backlog (`product/backlog-v2.md`).
 
 ## 1. Objetivo
@@ -47,18 +47,18 @@ Que publicar un mood tarde **menos de 10 segundos** y que el resultado se vea bi
 **Cómo se calcularon los valores (luminancia relativa WCAG 2.x, relación (L1+0,05)/(L2+0,05)):**
 - **`symbol`:** nombre de un SF Symbol existente (todos disponibles desde iOS 16 como máximo, verificado en `name_availability.plist` de CoreGlyphs; `party.popper` es el más reciente, iOS 16); distintos entre sí. El **color nunca es la única señal**: cada vibra se identifica por color + `symbol` + nombre.
 - **`onColor`:** color del texto o icono **sobre** el color de la vibra: el de mayor contraste entre negro y blanco; todos ≥ 4,5:1 (el mínimo es `driven`, 5,04:1).
-- **Borde de marcador (contraste no textual < 3:1 sobre blanco, WCAG 1.4.11):** las vibras marcadas "sí" en la tabla (`calm`, `dreamy`, `energetic`, `happy`, `romantic`, `social`, `nostalgic`) llevan en **marcador, tarjeta y chip** un **borde de 2 pt `#3A3A3C`** (contraste 11,35:1 sobre blanco). Las demás no lo necesitan. En modo oscuro no se aplica borde (todas ≥ 3:1 sobre `#1C1C1E`).
-- **`colorDark` (modo oscuro, fondo `#1C1C1E`):** variante para el color solo con contraste ≥ 3:1; solo `focused` se aclara (`#3F5EA8` daba 2,74:1); el resto conserva el hex base. `onColorDark` es el texto sobre `colorDark` con contraste ≥ 4,5:1 (en todos los casos cumple). El valor guardado y enviado al servidor es siempre la vibra (`vibe`); el color lo resuelve la app (F51 RF-27).
+- **Borde de marcador (contraste no textual < 3:1 sobre blanco, WCAG 1.4.11):** las vibras marcadas "sí" en la tabla (`calm`, `dreamy`, `energetic`, `happy`, `romantic`, `social`, `nostalgic`) llevan en **marcador, tarjeta y chip** un **borde de 2 pt `#3A3A3C`** (contraste 11,35:1 sobre blanco). Las demás no lo necesitan. **Marcador sobre el mapa (D-042, contraste calculado también contra las teselas):** el fondo del mapa no es `#FFFFFF`/`#1C1C1E`, así que se contrasta contra teselas de referencia: claro `#E5E3DF` (tierra más oscura de Apple Maps) y oscuro `#2C2C2E`. Contra `#E5E3DF` fallan (< 3:1) también `tired` (2,54) y `party` (2,88), y en oscuro `focused` (2,24 con `#4B68AD`) y `melancholic` (2,60) contra `#2C2C2E`. Por eso **todos los marcadores del mapa, sin excepción, llevan borde**: en **claro**, anillo de **2 pt `#3A3A3C`** (8,85:1 contra `#E5E3DF`, 11,35:1 contra blanco); en **oscuro**, anillo de **1,5 pt blanco `#FFFFFF`** (13,94:1 contra `#2C2C2E`, 17,01:1 contra `#1C1C1E`). La tabla "Borde de marcador" solo rige para **tarjeta y chip** sobre el fondo de la app (blanco / `#1C1C1E`); en oscuro estos no llevan borde (todas ≥ 3:1 sobre `#1C1C1E`).
+- **`colorDark` (modo oscuro, fondo `#1C1C1E`):** variante para el color solo con contraste ≥ 3:1; solo `focused` se aclara (`#3F5EA8` daba 2,74:1); el resto conserva el hex base. `onColorDark` es el texto sobre `colorDark` con contraste ≥ 4,5:1 (en todos los casos cumple). El valor guardado y enviado al servidor es siempre la vibra (`vibe`); el color lo resuelve la app (F51 RF-27). **`onColorDark` es idéntico a `onColor` en las 12 vibras de forma intencionada:** `colorDark` solo cambia en `focused` (más claro, `#4B68AD`) y su texto blanco sigue dando 5,41:1; en las demás `colorDark` = color base, así que el mejor texto (negro o blanco) no cambia.
 
 ## 5. Requisitos funcionales
 - **RF-01:** Desde la pestaña "Mi mood" el usuario abre el editor. Qué carga: **si existe un borrador local, el borrador** (aunque haya un mood publicado; se indica "Borrador sin publicar" con opción de descartarlo y volver al publicado); si no hay borrador, el mood publicado; si no hay ninguno, el editor vacío.
-- **RF-02:** El editor muestra primero la **rejilla de 12 vibras**; elegir una la selecciona y tiñe la vista previa. Es el único paso obligatorio.
+- **RF-02:** El editor muestra primero la **rejilla de 12 vibras**; elegir una la selecciona y tiñe la vista previa. Es el único paso obligatorio. **Con tamaños de texto de accesibilidad (AX1 o mayor) la rejilla pasa a una lista vertical de una columna** (fila = icono + nombre + familia, a ancho completo), para que el nombre no se trunque.
 - **RF-03:** Debajo hay, todos opcionales: campo de **frase** con contador (60), sección **Música** (F15) y selector **Apertura** ("Solo compañía" / "Abierto a conocer") con una línea que explica qué implica cada una.
 - **RF-04:** **Publicar** se habilita en cuanto hay vibra y los elementos añadidos son válidos. Un mood con solo vibra es válido.
 - **RF-05:** Al publicar, el mood es el **mood activo**: visible para personas cercanas (según fantasma, F40) y cuenta en la "compañía" de los demás (F20). Persiste hasta que se cambie o se despublique (con la caducidad por presencia de F20).
 - **RF-06:** Editar un mood publicado propaga el cambio en tiempo real a quien sintoniza (F30). Cambiar la **vibra** no desconecta a nadie.
 - **RF-07:** **Despublicar** deja al usuario sin mood: deja de mostrarse, de contar en la compañía y de poder recibir interés (F35), y **termina las coincidencias activas** (F35 RF-10); quien sintonizaba es desconectado con aviso "El mood ya no está disponible".
-- **RF-08:** Pasar de `open` a `company` (o despublicar) **retira los intereses enviados aún pendientes** y no afecta a coincidencias ya creadas (F35).
+- **RF-08 (alineado con F35 §5.1):** Pasar de `open` a `company` (o activar fantasma, o despublicar) **retira los intereses enviados aún pendientes** y **hace caducar en silencio los recibidos** en la siguiente revalidación del trabajo; no afecta a coincidencias ya creadas (F35).
 - **RF-09:** **Vista previa** del mood tal como lo ve otra persona (tarjeta de detalle) antes de publicar y en el editor.
 - **RF-10:** Si el usuario sale con cambios sin guardar se pide confirmación. Sin red: **un borrador local por cuenta** (sobrevive al reinicio; se borra al publicar, cerrar sesión o borrar la cuenta); **nunca se publica solo**.
 - **RF-11:** La frase pasa por moderación síncrona; si se rechaza, se informa y el resto del mood puede publicarse sin ella.
@@ -79,7 +79,7 @@ Que publicar un mood tarde **menos de 10 segundos** y que el resultado se vea bi
 - Cambiar de vibra no cambia por sí mismo `openness` ni la música.
 
 ## 8. Datos
-Entidad `Mood` (1 por usuario): `id`, `ownerId`, `status` (`active | unpublished`), `vibe`, `family` (derivada), `phrase?`, `openness` (`company | open`), `music?` (F15), `version`, `createdAt`, `updatedAt`, `lastPresenceAt` (F20). Desaparecen `colorPrimary`, `colorSecondary`, `title`, `text`, `images[]`, `video`.
+Entidad `Mood` (1 por usuario, clave `userId`): `id`, `status` (`active | unpublished`), `vibe`, `family` (derivada), `phrase?`, `openness` (`company | open`), `music?` (F15), `version`, `createdAt`, `updatedAt`, `hiddenByReports` (bool aparte de `status`, F40). La presencia (`Presence`, F20) y su `lastPresenceAt` **no son campos del `Mood`**. Desaparecen `colorPrimary`, `colorSecondary`, `title`, `text`, `images[]`, `video`.
 
 ## 9. Permisos, privacidad y seguridad
 - Sin permisos de fototeca ni cámara para el mood (siguen para el avatar, F01).
@@ -102,7 +102,10 @@ Entidad `Mood` (1 por usuario): `id`, `ownerId`, `status` (`active | unpublished
 - [ ] Dado que despublico, quien sintoniza recibe "El mood ya no está disponible".
 - [ ] Dado el modo fantasma activo, no puedo elegir "Abierto a conocer" y se explica por qué.
 - [ ] Dado que no hay red, mi borrador se conserva y no se publica hasta que yo lo pida.
-- [ ] Dada cualquier vibra, el texto sobre su color cumple contraste ≥ 4.5:1 (`onColor`) y la vibra tiene un `symbol` propio; las 7 vibras con contraste < 3:1 sobre blanco llevan el borde de marcador; en modo oscuro `colorDark` cumple ≥ 3:1 sobre `#1C1C1E`.
+- [ ] Dada cualquier vibra, el texto sobre su color cumple contraste ≥ 4.5:1 (`onColor`) y la vibra tiene un `symbol` propio; las 7 vibras con contraste < 3:1 sobre blanco llevan el borde en tarjeta y chip; en modo oscuro `colorDark` cumple ≥ 3:1 sobre `#1C1C1E`.
+- [ ] Dado cualquier marcador sobre el mapa, lleva borde (claro: 2 pt `#3A3A3C`; oscuro: 1,5 pt blanco) con contraste ≥ 3:1 contra `#E5E3DF` y `#2C2C2E` respectivamente.
+- [ ] Dado un tamaño de texto AX1 o mayor, la selección de vibra se muestra como lista vertical sin truncar nombres.
+- [ ] Dado que paso a "Solo compañía", los intereses recibidos hacia mí caducan en silencio en la siguiente revalidación.
 - [ ] Dado un borrador local y un mood publicado, al abrir el editor se carga el borrador y puedo descartarlo para volver al publicado.
 
 ## 12. Dependencias
@@ -113,5 +116,6 @@ F01 (cuenta), F15 (música), F20 (descubrimiento y compañía), F30 (sintonizar)
 
 ## 14. Preguntas resueltas y abiertas
 **Resueltas (D-040):** mood como estado (vibra cerrada + frase + música + apertura); sin selector libre de color.
+**Resueltas (D-042):** `onColorDark` = `onColor` intencionado; borde del marcador de mapa para todas las vibras calculado contra teselas; rejilla → lista en tamaños AX; `Mood` sin `ownerId`/`lastPresenceAt`; RF-08 alineado con F35.
 **Resueltas (D-041):** iconos SF Symbol, `onColor`, `colorDark` y borde de marcador definidos en §4.1; el editor carga el borrador local si existe.
 **Abiertas:** animación de cada vibra; revisar el reparto de familias tras la beta.

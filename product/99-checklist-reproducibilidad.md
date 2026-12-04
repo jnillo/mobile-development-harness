@@ -1,12 +1,12 @@
 # 99 — Checklist de reproducibilidad
 
-- **Estado:** v0.3 · **Última actualización:** 2026-12-04 (reescrito §1–§6 y añadido el resultado de la Ronda 3, **D-041**)
+- **Estado:** v0.4 · **Última actualización:** 2026-12-04 (D-042) (reescrito §1–§6; resultado de la Ronda 3, **D-041**, y de la Ronda 4, **D-042**)
 - **Objetivo:** que un agente (o persona) sin contexto previo pueda generar la app **Mood** desde cero leyendo solo `product/`. Este documento indica el orden de lectura, qué está cerrado y qué falta.
 
 ## 1. Orden de lectura para generar la app
 1. `00-vision.md` — qué es, para quién, alcance, éxito (concepto D-040: compañía y compatibilidad por niveles).
-2. `02-decisiones.md` — D-001…D-041 (manda sobre cualquier otro texto; **D-040 y D-041 son las más recientes y prevalecen**).
-3. `01-riesgos-y-preguntas-abiertas.md` — límites conocidos (R10 Spotify, R11–R16 encuentros, sondeo, rastreo y acoso).
+2. `02-decisiones.md` — D-001…D-042 (manda sobre cualquier otro texto; **D-040, D-041 y D-042 son las más recientes y prevalecen; D-042 corrige a D-041 donde difieren**).
+3. `01-riesgos-y-preguntas-abiertas.md` — límites conocidos (R10 Spotify, R11–R17 encuentros, sondeo, rastreo, acoso y oráculo de ubicación).
 4. `03-features-candidatas.md` — catálogo con prioridad y estado.
 5. `transversal/stack-y-arquitectura.md` → `modelo-de-datos.md` → `privacidad-permisos.md` → `diseno-ux.md` → `maquetas.md` → `catalogo-textos.md`.
 6. `transversal/contrato-tecnico.md` y `backend/openapi.yaml` (rutas, WebSocket, celdas, valores y errores), después el PRD de cada feature en este orden: F60 → F01 → F40 → F10 → F20 → F30 → F35 → F15 → F51.
@@ -42,10 +42,10 @@
 - [x] Límite de Spotify confirmado: 5 usuarios (D-020). [x] Beta de 5 usuarios (D-030). [ ] Plan de proveedor de música para más de 5 usuarios.
 - [x] Análisis de condiciones de Spotify (D-031, `transversal/revision-legal-spotify.md`). [ ] Confirmación escrita de Spotify (5 preguntas) y revisión por abogado. [ ] Política de privacidad y términos.
 - [x] Términos de YouTube analizados (D-032); **sin efecto en v1** (aplazado por D-040).
-- [x] Maquetas de baja fidelidad de las pantallas centrales (`transversal/maquetas.md`, 8 maquetas, D-038/D-040). [ ] Maquetas de las pantallas restantes (la ronda 3 cuenta **11 faltantes**) y alta fidelidad.
+- [x] Maquetas de baja fidelidad (`transversal/maquetas.md`, **13** maquetas numeradas, ver §8; cubren mapa, lista, detalle, mood conectado, Mi mood, editor, coincidencia, contactos, onboarding, ajustes, reportar, cortar sintonías y fantasma). [ ] Alta fidelidad y revisión de accesibilidad por pantalla.
 - [ ] Nombre comercial, logotipo y textos legales.
 - [ ] Revisión legal y de la política de Apple para encuentros entre desconocidos (R12); calificación por edad; etiqueta de privacidad.
-- [x] Reproducibilidad: ronda 1 (66 y 16+22 puntos, D-033); ronda 2 (~80 puntos, D-039); ronda 3 (12 + 10 + 7, D-041). [ ] **Ronda 4** (ver "Ronda 3 — resultado", lista priorizada).
+- [x] Reproducibilidad: ronda 1 (66 y 16+22 puntos, D-033); ronda 2 (~80 puntos, D-039); ronda 3 (12 + 10 + 7, D-041). [x] Ronda 4 (D-042; ver "Ronda 4 — resultado"). [ ] **Ronda 5** o empezar a construir (lista priorizada en "Ronda 4 — resultado").
 
 ## 4. Decisiones pendientes que bloquean o condicionan la generación
 **Ya resueltas (no listar como abiertas):** mecanismo de reproducción Spotify (App Remote + Web API ligera, D-035); celdas H3 res. 10 (D-039); fecha de nacimiento y 18+ (D-040, F01); proveedor de autenticación propio (D-024/D-025); Hide My Email vs allowlist y pesos de similitud (obsoletos por D-040); reincidencia, límite de 3 coincidencias y bloqueo por modo (D-040/D-041).
@@ -72,18 +72,19 @@ Los valores por defecto están fijados en `transversal/contrato-tecnico.md`; un 
 3. Cada ambigüedad se resuelve en el documento correspondiente (no en el chat) y se registra en `02-decisiones.md`.
 4. Repetir hasta que el agente no encuentre ambigüedades bloqueantes.
 5. Generar la app dos veces y comparar el comportamiento frente a los criterios de aceptación de los PRD.
-Rondas hechas: 1 (2026-12-03), 2 y 3 (2026-12-04). Siguiente: ronda 4 con agentes nuevos tras cerrar la lista priorizada.
+Rondas hechas: 1 (2026-12-03), 2, 3 y 4 (2026-12-04). Siguiente: ronda 5 con agentes nuevos tras cerrar la lista priorizada de "Ronda 4 — resultado", o empezar a construir con los pendientes anotados.
 
 ## 6. Inconsistencias conocidas
 **Resueltas:**
 - ✅ Contradicciones del catálogo de textos (D-037) y las de D-041 §12 (H3 res. 10 manda sobre "~120 m"; `uri`/`kind` de OpenAPI; un contacto por tipo; `ghost_cannot_match`; sin `interest.expired*`; `companionship {same, similar}`).
-- ✅ `backend/openapi.yaml`: **53 operaciones**, 43 rutas, 87 esquemas; los 26 `x-todo` se resolvieron. **El único `x-todo` que queda es el de las URLs reales** (servidor y client IDs).
-- ✅ `transversal/catalogo-textos.md`: 493 claves es/en.
+- ✅ `backend/openapi.yaml`: **56 operaciones, 46 rutas, 94 esquemas** (recuento del 2026-12-04 con el script de §8, tras D-042); los 26 `x-todo` se resolvieron. **El único `x-todo` que queda es el de las URLs reales** (servidor y client IDs).
+- ✅ `transversal/catalogo-textos.md`: **536 claves únicas** es/en (el script de §8 cuenta 549 filas porque incluye filas repetidas en tablas de referencia; el encabezado del catálogo anuncia 536).
 - ✅ Obsoleto y retirado: la referencia a "F30 RF-30" (match en fantasma de la versión anterior); el concepto actual es "fantasma incompatible con `open`" (D-040).
 
-**Vigentes (a verificar tras las ediciones en curso de D-041):**
-- ⚠ F01 RF-12 aún describe el cambio de correo; D-041 §10 lo saca de v1.
-- ⚠ `modelo-de-datos.md` y `stack-y-arquitectura.md` son orientativos y pueden no reflejar D-041 (retenciones, `f35ExcludedUntil`, `pending_registrations`, `hiddenByReports`).
+- ✅ F01 RF-12 (cambio de correo) ya alineado con D-041 §10; `modelo-de-datos.md` y `stack-y-arquitectura.md` alineados con D-041/D-042 (verificar en la ronda 5; son orientativos).
+- ✅ Retirada la cifra "11 maquetas faltantes" (la ronda 3 contaba 8 maquetas): hay 13; solo falta la maqueta de Bienvenida/login (`maquetas.md` §15).
+
+**Vigentes (a verificar tras las ediciones en curso de D-042):**
 - ⚠ Textos "propuesto" del catálogo (§15–§18) por confirmar.
 
 ## 7. Mantenimiento
@@ -132,9 +133,9 @@ Tres auditores independientes (backend, iOS y producto/seguridad) leyeron `produ
 
 **Qué se encontró:** backend **12 bloqueantes**; iOS **10**; producto/seguridad **7 riesgos críticos** (rastreo, evasión de sanciones, sondeo, acoso por sintonía, retenciones, reincidencia, moderación).
 
-**Qué se cerró en D-041:** (1) doble ciego estricto (`POST /interests` siempre `pending`, coincidencia creada por trabajo con retraso de 1–10 min y revalidación de F35 §4); (2) `agreed` pasa a `ended` a los 7 días, `proximity` solo 2 h, contactos revelados irreversibles; (3) `listenersCount` solo para el dueño; (4) "Cortar sintonías", sintonía que termina a las 2 h fuera de radio, sin sintonías nuevas con fantasma o `company`; (5) reincidencia (decisión de moderación ≠ `keep`, exclusión de 30 días, `f35ExcludedUntil`); (6) moderación (reporte único, `hiddenByReports`, `warn`/`suspend`/`remove_content`); (7) retenciones (intereses 8 días, `ended` 7 días, par con cooldown y retención de 30 días); (8) fantasma invisible al instante; (9) rastreo y evasión aceptados en beta, medidas obligatorias antes del lanzamiento público (R15); (10) cliente y API (sin cambio de correo, `pending_registrations`, `Music.uri`, push y deep link, reconexión WS, colores por vibra); (11) criterios de la beta y staging con caducidades aceleradas; (12) contradicciones resueltas.
+**Qué se cerró en D-041:** (1) doble ciego estricto (`POST /interests` siempre `pending`, coincidencia creada por trabajo con retraso de 1–10 min y revalidación de F35 §4); (2) `agreed` pasa a `ended` a los 7 días, `proximity` solo 2 h, contactos revelados irreversibles; (3) `listenersCount` solo para el dueño; (4) "Cortar sintonías", sintonía que termina a las 2 h fuera de radio, sin sintonías nuevas con fantasma (**`company` no las impide**; corregido en D-041 y D-042 §12); (5) reincidencia (decisión de moderación ≠ `keep`, exclusión de 30 días, `f35ExcludedUntil`); (6) moderación (reporte único, `hiddenByReports`, `warn`/`suspend`/`remove_content`); (7) retenciones (intereses 8 días, `ended` 7 días, par con cooldown y retención de 30 días); (8) fantasma invisible al instante; (9) rastreo y evasión aceptados en beta, medidas obligatorias antes del lanzamiento público (R15); (10) cliente y API (sin cambio de correo, `pending_registrations`, `Music.uri`, push y deep link, reconexión WS, colores por vibra); (11) criterios de la beta y staging con caducidades aceleradas; (12) contradicciones resueltas.
 
-**Qué queda pendiente:** medidas de R15 antes del lanzamiento público; pruebas en dispositivo de Spotify (A3, C3, segundo plano, latencia); vectores de prueba H3; URLs base y client IDs; 11 maquetas; revisión legal y de Apple (R12); rotación de la clave de contactos; propagar D-041 a documentos orientativos (`modelo-de-datos.md`, `stack-y-arquitectura.md`) y a F01 RF-12.
+**Qué queda pendiente:** medidas de R15 antes del lanzamiento público; pruebas en dispositivo de Spotify (A3, C3, segundo plano, latencia); vectores de prueba H3; URLs base y client IDs; maquetas (resuelto después: 13, ver §8); revisión legal y de Apple (R12); rotación de la clave de contactos; propagar D-041 a documentos orientativos (`modelo-de-datos.md`, `stack-y-arquitectura.md`) y a F01 RF-12.
 
 **Lista priorizada para la ronda 4:**
 1. **Reincidencia y moderación:** esquema SQL de `ModerationDecision`, sanciones y su levantamiento, trabajo que repone cuentas suspendidas.
@@ -144,4 +145,44 @@ Tres auditores independientes (backend, iOS y producto/seguridad) leyeron `produ
 5. **Spotify en dispositivo:** A3 (pantalla bloqueada), C3 (cuenta Free), segundo plano, latencia de cambio de pista.
 6. **Vectores de prueba H3** (res. 10): celdas, anillos y `center` de ejemplo para backend e iOS.
 7. **URLs base y client IDs** (único `x-todo` de OpenAPI).
-8. **11 maquetas faltantes** y accesibilidad por pantalla.
+8. ~~11 maquetas faltantes~~ (resuelto: 13 maquetas, §8) y accesibilidad por pantalla.
+
+## Ronda 4 — resultado (2026-12-04)
+Tres auditores independientes (backend, iOS, producto/seguridad) leyeron `product/` tras D-041.
+
+**Qué se encontró:** backend **10 bloqueantes + 12 contradicciones**; iOS **7 bloqueantes + 12 contradicciones**; producto/seguridad **9 riesgos críticos** (oráculos por códigos de error y `nearby_seen`, localización por `proximity`, acoso tras cortar sintonías, evasión por borrado de cuenta, reportes maliciosos, retención de coincidencias para reportar, contacto `other` sin moderar, caducidades imposibles de probar, criterios de beta ambiguos).
+
+**Qué se cerró en D-042:** (1) veto oculto de 30 días tras "Cortar sintonías"; (2) límite de 3 de la otra persona: el interés espera hueco; (3) `proximity` instantánea, sin recalcular (R17); (4) sin fugas del motivo de fin y `mood.counter` ≤ 1/min; (5) orden de errores uniforme con `nearby_seen` y sin `expiresAt` ni `target_not_open`/`not_compatible` al cliente; (6) reportes con relación y antigüedad ≥ 24 h, solo `remove_content`/`suspend`/`ban` cuentan, `hiddenByReports` provisional; (7) coincidencias retenidas 30 días y contacto revelado cifrado en `MatchChoice`; (8) contacto `other` moderado; (9) medidas de evasión (hash 30–90 días, 18+ con señal de Apple) añadidas a R15; (10) beta con `TIME_SCALE`, simulados que bloquean/activan fantasma solo en staging, guion de pruebas con 2 dispositivos; (11) `GET /config`, scope `user-read-private`, `contextUri ?? uri`, URLs de contacto, orden de onboarding y demás ajustes de cliente; (12) contradicciones (`interest_not_allowed`, push `match_created|match_agreed`, `out_of_range`, `Interest.status` = `pending`, H3 res. 10 ~66 m, `Entity`/`ProviderAccount` retirados, `uri` solo playlist o pista).
+
+**Qué queda pendiente:** URLs reales (servidor, `termsUrl`, `privacyUrl`) y client IDs (Spotify, Apple, Google); vectores de prueba H3; pruebas de Spotify en dispositivo (**A3** pantalla bloqueada, **C3** cuenta Free, segundo plano, latencia); antes del lanzamiento público (R15): id opaco en `/nearby`, hash de evasión 30–90 días, App Attest, señal de edad de Apple; revisión legal y de Apple (R12); rotación de `CONTACTS_ENCRYPTION_KEY`; proveedor de moderación; exportación de datos y responsable del tratamiento; nombre y marca.
+
+**Lista priorizada para la ronda 5 o para empezar a construir:**
+1. **Recontar cifras** (§8) y comprobar que OpenAPI, contrato, catálogo y maquetas reflejan D-042 (orden de errores, `GET /config`, `proximity` instantánea, `ListenerVeto`).
+2. **URLs reales y client IDs** (único `x-todo` de OpenAPI).
+3. **Vectores de prueba H3** (res. 10) para backend e iOS.
+4. **Spotify en dispositivo:** A3, C3, segundo plano, latencia, con el scope `user-read-private`.
+5. **Esquema SQL normativo** con `ListenerVeto`, `nearby_seen`, `pending_registrations`, instantánea cifrada de contacto y purgas de 30 días.
+6. **Guion de pruebas de la beta** con `TIME_SCALE` y 2 dispositivos reales (bloqueo, fantasma, 18+).
+7. **Antes del lanzamiento público:** R15 completo y R12 (revisión legal, Apple).
+8. Textos "propuesto" por confirmar y accesibilidad por pantalla.
+
+## 8. Recuento de cifras (script)
+Las cifras de OpenAPI, catálogo y maquetas cambian con cada edición: **no copiarlas a mano**. Desde la raíz del repo, ejecutar `sh <ruta-del-script>` con este contenido y reescribir §6 y §3 con la salida:
+```sh
+python3 - <<'PY'
+import re
+sec=None;paths=ops=schemas=0;inc=False
+for l in open('backend/openapi.yaml').read().split('\n'):
+    m=re.match(r'^(\w[\w-]*):',l)
+    if m: sec=m.group(1)
+    if sec=='paths':
+        paths+=bool(re.match(r'^  /',l)); ops+=bool(re.match(r'^    (get|post|put|patch|delete):',l))
+    if re.match(r'^  schemas:',l): inc=True; continue
+    if inc and re.match(r'^  \S',l): inc=False
+    if inc and re.match(r'^    [A-Za-z]\w*:\s*$',l): schemas+=1
+print('OpenAPI operaciones',ops,'rutas',paths,'esquemas',schemas)
+PY
+awk '/^## 19\./{exit} /^\| [a-z][a-z0-9_.]+ \|/{n++} END{print "claves",n+0}' product/transversal/catalogo-textos.md
+grep -E '^## [0-9]+\. ' product/transversal/maquetas.md | grep -vE 'Reglas comunes|Flujo resumido|Pendiente' | wc -l
+```
+**Último recuento (2026-12-04, tras D-042):** 56 operaciones · 46 rutas · 94 esquemas · 536 claves únicas (549 filas según el script, sin §19) · 19 maquetas. El conteo de claves cuenta filas `| clave |` hasta la sección 19; si el catálogo anuncia otra cifra en su encabezado, manda este recuento.
