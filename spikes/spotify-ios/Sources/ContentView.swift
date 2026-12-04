@@ -5,6 +5,8 @@ final class SpikeModel: ObservableObject {
     let web = SpotifyWebAPI()
     let remote = AppRemoteController()
     @Published var lines: [String] = []
+    /// Registro en orden cronológico, listo para copiar o compartir.
+    var exportText: String { lines.reversed().joined(separator: "\n") }
     private var currentPoll: Task<Void, Never>?
     init() {
         let sink: (String, String) -> Void = { [weak self] k, v in
@@ -47,9 +49,24 @@ struct ContentView: View {
                     Button("Pausar") { m.remote.pause() }
                 }
                 Section("Registro (copia y pega en spike-spotify.md)") {
-                    ForEach(m.lines, id: \.self) { Text($0).font(.caption.monospaced()) }
+                    HStack {
+                        Button("Copiar registro") { UIPasteboard.general.string = m.exportText }
+                        Spacer()
+                        ShareLink(item: m.exportText) { Label("Compartir", systemImage: "square.and.arrow.up") }
+                        Spacer()
+                        Button("Borrar", role: .destructive) { m.lines.removeAll() }
+                    }.buttonStyle(.borderless)
+                    ForEach(m.lines, id: \.self) { Text($0).font(.caption.monospaced()).textSelection(.enabled) }
                 }
-            }.navigationTitle("Spike Spotify")
+            }
+            .navigationTitle("Spike Spotify")
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button("Copiar") { UIPasteboard.general.string = m.exportText }
+                    ShareLink(item: m.exportText) { Image(systemName: "square.and.arrow.up") }
+                    Button("Borrar", role: .destructive) { m.lines.removeAll() }
+                }
+            }
         }
     }
 }
