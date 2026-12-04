@@ -46,4 +46,4 @@
 - ❓ Spike de Spotify (D-020), límite real de usuarios de Spotify, PaaS concreto, algoritmo de celdas, proveedor de moderación (ver checklist).
 
 ### Concepto D-040 (abiertas)
-- ❓ Revisión legal y política de Apple para encuentros (R12); si limitar coincidencias simultáneas (F35 §5.10); umbral mínimo de la compañía (F20); umbral de reincidencia (F40); qué ve quien ha mostrado interés y no es correspondido (resuelto en F35: nada, caduca en silencio).
+- ❓ Revisión legal y política de Apple para encuentros (R12); límite de 3 coincidencias activas (resuelto, D-040); umbral mínimo de la compañía (F20); umbral de reincidencia (resuelto: 3 reportes en 30 días, D-040); qué ve quien ha mostrado interés y no es correspondido (resuelto en F35: nada, caduca en silencio).

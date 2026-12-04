@@ -38,7 +38,7 @@ Reglas: un interés `active` por par dirigido (índice único parcial); reenvío
 Reglas: una coincidencia no terminada por par no ordenado (índice único parcial); solo `userAId` y `userBId` pueden leerla.
 
 ### MatchChoice (F35)
-`matchId`, `userId`, `meet` (bool), `shareContactKind?` (`instagram|whatsapp|telegram|other`), `updatedAt`, `revealedAt?` (bloquea cambios). PK (`matchId`, `userId`). La elección de una parte nunca se devuelve a la otra hasta que coincidan.
+`matchId`, `userId`, `meet` (bool), `shareContactKind?` (`instagram|whatsapp|telegram|other`), `updatedAt`, `meetRevealedAt?`, `contactRevealedAt?` (cada uno bloquea solo su modo). PK (`matchId`, `userId`). La elección de una parte nunca se devuelve a la otra hasta que coincidan.
 
 ### Contact (F35/F37)
 `userId`, `kind` (`instagram|whatsapp|telegram|other`), `valueEncrypted`, `labelEncrypted?`, `keyVersion`, `updatedAt`. PK (`userId`, `kind`); máx. 4 por usuario. **Cifrado AES-256-GCM a nivel de campo** con la clave de `CONTACTS_ENCRYPTION_KEY` (contrato §16.4); nunca en claro en la base de datos, logs ni copias. Se borran con la cuenta.

@@ -974,10 +974,10 @@ paths:
         **ambos** hayan marcado quedar, `reveal.meet=true` con `proximity` (`near` si ambos tienen presencia de <= 30
         min y están dentro del radio; si no, `far`), **nunca** ubicación, celda ni distancia exacta. Al alcanzarse el
         acuerdo la coincidencia pasa a `agreed`, se emite `match.updated` a ambos y una notificación push sin
-        nombres. Una vez revelado algo (`myChoice.revealedAt`), la elección ya no se puede cambiar
+        nombres. Cada modo se bloquea al revelarse (`myChoice.meetRevealedAt` / `contactRevealedAt`): cambiar un modo ya revelado responde
         (`422 validation_failed` con `fields.choice=locked`). Coincidencia no vigente: `404 not_found`. No requiere
         `If-Match`. Límite general 120 req/min.
-      x-decision: "Bloqueo de la elección tras el primer revelado: F35 §5.5 dice «mientras no se haya revelado nada»; consecuencia: si se revela quedar antes que contacto, el contacto ya no puede añadirse. ❓ confirmar."
+      x-decision: "Bloqueo por modo (D-040): el modo ya revelado no cambia; el otro sigue editable."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -1560,11 +1560,12 @@ components:
         - not_compatible
         - already_interested
         - interest_limit
+        - match_limit
       description: |
         Estado HTTP: validation_failed, presence_implausible, not_compatible 422 · version_conflict, ghost_cannot_match
         (fantasma activo impide `openness=open`), already_connected, already_reported, already_interested,
         account_exists 409 · beta_closed, age_restricted, terms_required, account_suspended, out_of_range,
-        mood_hidden, interest_not_allowed 403 · rate_limited, interest_limit 429 · unauthorized 401 · not_found 404.
+        mood_hidden, interest_not_allowed, match_limit 403 · rate_limited, interest_limit 429 · unauthorized 401 · not_found 404.
         Retirados en D-040: `music_video_exclusive`, `video_quota`, `match_chain`, `connection_unavailable`
         (veto de 24 h). La app traduce por `code` (F51 RF-17).
     Error:
@@ -1973,7 +1974,8 @@ components:
         meet: {type: boolean}
         shareContact: {oneOf: [{$ref: '#/components/schemas/ContactKind'}, {type: 'null'}]}
         updatedAt: {$ref: '#/components/schemas/Timestamp'}
-        revealedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}], description: Cuándo se reveló algo por primera vez; a partir de ahí la elección queda bloqueada.}
+        meetRevealedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}], description: Cuándo se reveló el modo quedar; a partir de ahí ese modo queda bloqueado.}
+        contactRevealedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}], description: Cuándo se revelaron los contactos; a partir de ahí ese modo queda bloqueado.}
     MatchPerson:
       type: object
       required: [userId, displayName, vibe, family]

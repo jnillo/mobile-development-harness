@@ -40,14 +40,14 @@ La afinidad musical **no interviene** en v1 (Spotify no permite leer las playlis
 5. **Elegir cómo conocerse.** Cada uno marca, en privado:
    - **Quedar en persona** (`meet = true`).
    - **Compartir contacto** (`shareContact = instagram | whatsapp | telegram | other`): el contacto que yo decido revelar.
-   - Ambas a la vez, una sola o ninguna. Puede cambiar su elección mientras no se haya revelado nada.
+   - Ambas a la vez, una sola o ninguna. Cada modo se **bloquea cuando se revela** (el de contacto al revelarse los contactos, el de quedar al confirmarse que ambos queréis); el modo que aún no se reveló sigue editable mientras la coincidencia esté vigente.
 6. **Revelado (solo con acuerdo en el mismo modo):**
    - **Contacto:** cuando **ambos** han elegido compartir contacto, se revelan **a la vez** los dos contactos elegidos.
    - **Quedar:** cuando **ambos** han marcado quedar, se muestra "Los dos queréis conoceros" con la **cercanía** actual (`near` si ambos tienen presencia con ≤ 30 min y están dentro del radio; `far` si no), consejos de seguridad y sugerencia de lugar público. **Nunca se comparte ubicación, celda ni distancia exacta.**
 7. **Irreversible:** un contacto revelado no se puede "des-revelar" (el otro ya lo tiene). La app lo avisa antes de confirmar.
 8. **Terminar:** cualquiera puede **terminar** la coincidencia en cualquier momento; el otro ve "Esta coincidencia ya no está disponible", sin motivo ni notificación. Si pasan 48 h sin acuerdo, `expired` y desaparece en silencio.
 9. **Bloquear / reportar:** desde la coincidencia hay "Esto no va bien" → bloquear, reportar o ambos. Un bloqueo termina la coincidencia y desaparece para ambos; el contacto ya revelado no se puede recuperar (se informa).
-10. **Una sola coincidencia por pareja** a la vez; no hay límite de coincidencias simultáneas con distintas personas, pero se recomienda ≤ 3 activas (aviso, no bloqueo) ❓.
+10. **Una sola coincidencia por pareja** a la vez y **máximo 3 coincidencias activas** (`pending_choice` o `agreed`) por persona (D-040). Con 3 activas no se puede enviar interés (`403 match_limit`, "Termina alguna para abrir otra"). Si la otra persona tiene ya 3, el interés queda `pending` sin que lo sepas y la coincidencia nace, si el interés sigue vigente, en cuanto se libere un hueco (la comprueba el trabajo de caducidad, ≤ 5 min).
 
 ## 6. Contactos del perfil (F37)
 - En Ajustes → "Mis contactos" el usuario guarda hasta 4: `instagram` (usuario, 1–30 `[A-Za-z0-9._]`), `whatsapp` (teléfono E.164), `telegram` (usuario, 5–32 `[A-Za-z0-9_]`), `other` (etiqueta ≤ 20 + valor ≤ 60, sin enlaces).
@@ -80,7 +80,7 @@ La afinidad musical **no interviene** en v1 (Spotify no permite leer las playlis
 | Operación | Ruta | Notas |
 |---|---|---|
 | Compañía (nivel 0) | dentro de `GET /v1/nearby` | `companionship {same, similar}`, `similar` excluye a `same` (F20) |
-| Enviar interés | `POST /v1/interests` `{targetUserId}` | `201 {status: pending\|matched, matchId?}`; `403 interest_not_allowed`, `404` (bloqueos, para no revelarlos), `409 already_interested`, `429 interest_limit`, `422 not_compatible` |
+| Enviar interés | `POST /v1/interests` `{targetUserId}` | `201 {status: pending\|matched, matchId?}`; `403 interest_not_allowed`, `403 match_limit`, `404` (bloqueos, para no revelarlos), `409 already_interested`, `429 interest_limit`, `422 not_compatible` |
 | Mis intereses | `GET /v1/me/interests` | solo enviados vigentes |
 | Retirar interés | `DELETE /v1/interests/{id}` | |
 | Coincidencias | `GET /v1/me/matches` · `GET /v1/me/matches/{id}` | el contacto de la otra parte solo en estado revelado |
@@ -90,12 +90,12 @@ La afinidad musical **no interviene** en v1 (Spotify no permite leer las playlis
 | Mis contactos | `GET /v1/me/contacts` · `PUT /v1/me/contacts` | cifrados |
 | WS | `match.created`, `match.updated`, `match.ended` | solo a los participantes |
 | Trabajos | caducidad de intereses (24 h) y coincidencias (48 h), cada ≤ 5 min | |
-Vocabulario de errores nuevos: `interest_not_allowed`, `not_compatible`, `already_interested`, `interest_limit`.
+Vocabulario de errores nuevos: `interest_not_allowed`, `not_compatible`, `already_interested`, `interest_limit`, `match_limit`.
 
 ## 10. Datos
 - `Interest`: `id`, `fromUserId`, `toUserId`, `createdAt`, `expiresAt`, `status` (`active | withdrawn | expired | matched`).
 - `Match`: `id`, `userAId`, `userBId`, `createdAt`, `expiresAt`, `status` (`pending_choice | agreed | ended | expired`), `endedBy?`.
-- `MatchChoice`: `matchId`, `userId`, `meet`, `shareContactKind?`, `updatedAt`, `revealedAt?`.
+- `MatchChoice`: `matchId`, `userId`, `meet`, `shareContactKind?`, `updatedAt`, `meetRevealedAt?`, `contactRevealedAt?`.
 - `Contact`: `userId`, `kind`, `valueEncrypted`, `label?`, `updatedAt`.
 - Reglas de unicidad: un interés activo por par dirigido; una coincidencia activa por par no ordenado.
 

@@ -354,6 +354,7 @@ La app traduce por `code` (contrato §1, F51 RF-17); el `message` del servidor n
 | error.not_compatible | Vuestros moods no encajan para conoceros ahora. | Your moods don't match for meeting right now. | 422; F35 §4.5 (otra familia); en la práctica el botón no aparece |
 | error.already_interested | Ya has mostrado interés por esta persona. | You've already shown interest in this person. | 409; F35 §5.3 (vigente o dentro de los 7 días tras caducar) |
 | error.interest_limit | Has enviado muchos intereses hoy. Prueba de nuevo más tarde. | You've sent a lot of interests today. Try again later. | 429; F35 §5.3 (10 nuevos cada 24 h); texto propuesto |
+| error.match_limit | Ya tienes 3 coincidencias abiertas. Termina alguna para abrir otra. | You already have 3 open matches. End one to open another. | 403; F35 §5.10 (D-040); propuesto |
 | error.already_connected | Ya estás sintonizando con otro mood. | You're already tuned in to another mood. | 409; el cliente muestra antes `detail.tune_switch.*` (F30 RF-03) |
 | error.already_reported | Ya reportaste esto. Lo estamos revisando. | You've already reported this. We're looking into it. | 409; ver contradicciones (F40 RF-21 "se ignoran") |
 | error.mood_hidden | Tu mood está en revisión y no se puede editar. Puedes despublicarlo. | Your mood is under review and can't be edited. You can unpublish it. | 403 |
@@ -527,7 +528,7 @@ Terminología (F35): **coincidencia** (API `match`) = interés mutuo. **Nunca** 
 | match.choice.none_saved.title | Aún no tienes ningún contacto | You don't have a contact yet | F35 §6 (ofrecer añadirlo en el momento); propuesto |
 | match.choice.none_saved.action | Añadir contacto | Add contact | abre `contacts.add` |
 | match.choice.private_note | No verás lo que elige la otra persona hasta que coincidáis. | You won't see what the other person chooses until you both agree. | F35 RF-06; propuesto |
-| match.choice.save | Guardar elección | Save choice | botón; la elección se puede cambiar mientras no se haya revelado nada (F35 §5.5) |
+| match.choice.save | Guardar elección | Save choice | botón; cada modo se puede cambiar hasta que se revela (F35 §5.5) |
 | match.choice.saved | Elección guardada | Choice saved | toast; propuesto |
 | match.reveal.irreversible.title | Esto no se puede deshacer | This can't be undone | F35 §5.7 (aviso antes de confirmar); propuesto |
 | match.reveal.irreversible.body | Si los dos elegís compartir contacto, se revelan a la vez y la otra persona lo conservará aunque termines la coincidencia. | If you both choose to share a contact, they're revealed at once and the other person keeps it even if you end the match. | F35 §5.7; propuesto |
@@ -552,7 +553,7 @@ Terminología (F35): **coincidencia** (API `match`) = interés mutuo. **Nunca** 
 | match.not_ok.body | Puedes bloquear a esta persona, reportarla o ambas cosas. La coincidencia terminará. | You can block this person, report them, or both. The match will end. | F35 §5.9; propuesto |
 | match.not_ok.block_report | Bloquear y reportar | Block and report | F35 §5.9 («ambos»); «Bloquear» y «Reportar» reutilizan `detail.block` y `detail.report` |
 | match.not_ok.revealed_note | Si ya os habéis dado un contacto, no podemos recuperarlo. | If you've already shared a contact, we can't take it back. | F35 §5.9 (se informa) |
-| match.many_active | Tienes varias coincidencias abiertas. Quizá convenga ir con calma. | You have several open matches. You may want to take it slow. | F35 §5.10 (aviso, no bloqueo); ❓ pendiente: no está decidido si se limita; propuesto |
+| match.many_active | Tienes 3 coincidencias abiertas. Termina alguna para abrir otra. | You have 3 open matches. End one to open another. | F35 §5.10 (límite de 3 activas, D-040); se muestra junto a `error.match_limit` |
 | contact.kind.instagram | Instagram | Instagram | F35 §6 (`instagram`); nombre de marca, no se traduce |
 | contact.kind.whatsapp | WhatsApp | WhatsApp | F35 §6 (`whatsapp`); nombre de marca |
 | contact.kind.telegram | Telegram | Telegram | F35 §6 (`telegram`); nombre de marca |

@@ -192,7 +192,7 @@
 - **Estados:** `pending_choice` (48 h); mi elección guardada pero la otra desconocida (no se revela hasta que coincidan); `agreed` con revelado de contacto y/o de "quedar"; **"Esta coincidencia ya no está disponible"** (`match.unavailable`) si la otra persona termina, hay bloqueo o caduca, sin motivo ni notificación; sin contactos guardados (`match.choice.none_saved.*` → Mis contactos); sin red con Reintentar.
 - **Seguridad:** al elegir "Quedar": `safety.meet.title` y `safety.tip.*`, más `safety.disclaimer`. Antes de confirmar compartir contacto: `match.reveal.irreversible.*` (irreversible). **Esto no va bien:** hoja con Bloquear / Reportar / Bloquear y reportar (`match.not_ok.*`, `match.not_ok.revealed_note`); bloquear termina la coincidencia.
 - **Terminar:** confirmación `match.end.*`; la otra persona ve `match.unavailable`.
-- **Aviso suave** con muchas coincidencias abiertas: `match.many_active` (❓ pendiente, F35 §5.10).
+- **Límite de 3 coincidencias activas:** `match.many_active` y `error.match_limit` (F35 §5.10, D-040).
 - **Accesibilidad:** VoiceOver anuncia creación, revelado y terminación (`a11y.announce.match_*`, `a11y.announce.contact_revealed`); el estado nunca depende solo del color.
 
 ## 8. Mis contactos (Ajustes)
@@ -225,4 +225,4 @@
 - ❓ Nombre y logotipo definitivos; sistema de iconos (un SF Symbol por vibra) y tipografía.
 - ❓ Maquetas de alta fidelidad y comprobación con VoiceOver y Dynamic Type grande (en especial la rejilla de vibras).
 - ❓ Si se muestra algún aviso de interés caducado (F35 §5.2: no hay rechazo).
-- ❓ Si se limitan las coincidencias simultáneas (`match.many_active`, F35 §5.10).
+

@@ -29,7 +29,7 @@ Garantizar que descubrir, sintonizar y **conocer a personas cercanas (F35)** sea
 | **Reporte** | Desde el detalle de mood y desde la **coincidencia** ("Esto no va bien", F35 §5.9); el perfil no tiene pantalla propia en v1. Motivos: contenido sexual, acoso/odio, violencia, spam, menor de edad, suplantación, otro (texto opcional ≤ 280). Un usuario puede reportar el mismo objetivo una sola vez. |
 | **Umbral** | **3 reportes de usuarios distintos** ocultan preventivamente el mood o perfil hasta revisión humana. 1–2 reportes solo entran en cola de revisión. Reportes de "menor de edad" van siempre a cola prioritaria. |
 | **Moderación** | **Automática previa** de la **frase** del mood (síncrona ≤ 5 s) y del nombre/avatar + **humana posterior** por reportes (D-014). **No hay imágenes ni vídeo en el mood** (D-040); la música es una referencia de Spotify y se modera por reporte; no se aloja contenido de terceros. |
-| **Reincidencia (F35)** | Varios reportes **aceptados** contra una persona la excluyen de interés y coincidencia **antes** de cualquier suspensión (umbral ❓ propuesto: 2 reportes aceptados de personas distintas en 30 días). Un reporte desde una coincidencia pesa igual que los demás pero aporta su contexto (sin revelar el contacto al reportado). |
+| **Reincidencia (F35)** | Varios reportes **aceptados** contra una persona la excluyen de interés y coincidencia **antes** de cualquier suspensión (umbral decidido, D-040: **3 reportes aceptados de personas distintas en 30 días**). Un reporte desde una coincidencia pesa igual que los demás pero aporta su contexto (sin revelar el contacto al reportado). |
 | **Edad mínima** | **18+**, declarada al registrarse (fecha de nacimiento) y aceptada en términos. Si la fecha indica < 18, se rechaza el registro y no se guardan más datos. |
 | **Términos** | Aceptación explícita (no premarcada) de Términos de uso y Política de privacidad antes de crear la cuenta; versión aceptada y fecha se guardan. |
 
@@ -179,7 +179,7 @@ F01 (cuenta, Sign in with Apple), F04 (permisos), F05 (borrado de cuenta), F10 (
 
 **Abiertas:**
 - ❓ **Proveedor de moderación automática** (texto/imágenes): servicio gestionado de terceros vs. API de visión del proveedor cloud vs. modelo propio. Evaluar coste, latencia y retención de imágenes al diseñar el backend (F60).
-- ❓ **Umbral de reincidencia sobre F35** (RF-21b): 2 reportes aceptados en 30 días es una propuesta.
+- ✅ **Umbral de reincidencia sobre F35** (RF-21b): 3 reportes aceptados de personas distintas en 30 días (D-040).
 - ❓ **Revisión legal y política de Apple para apps de encuentros / calificación por edad** (RF-38): pendiente antes de lanzar públicamente.
 - ❓ **Almacenar fecha de nacimiento completa vs. solo mayoría de edad:** minimizar datos (recomendado: solo `isAdult` y año) frente a necesidad legal de demostrar verificación.
 - ❓ **Quién modera en beta:** el equipo de desarrollo con herramienta interna mínima (cola en panel simple).
