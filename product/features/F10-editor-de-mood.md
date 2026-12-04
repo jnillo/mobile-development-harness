@@ -1,124 +1,111 @@
-# F10 — Editor de mood
+# F10 — Mood: estado, vibra y música
 
-- **ID:** F10 (agrupa F11 color, F12 texto, F13 imágenes; delega F14 vídeo y F15 música en sus propios PRD)
-- **Estado:** Borrador
+- **ID:** F10 (sustituye al antiguo editor con color, texto, imágenes y vídeo; delega la música en F15)
+- **Estado:** Borrador · reescrito por **D-040**
 - **Prioridad v1:** Must
-- **Última actualización:** 2026-12-03
+- **Última actualización:** 2026-12-04
+- **Versión anterior:** la versión con título, dos colores, texto de 280, imágenes y vídeo está en el commit `e6eed63` y se conserva como backlog (`product/backlog-v2.md`).
 
 ## 1. Objetivo
-Permitir que un usuario cree y publique su **mood** combinando libremente elementos (color, texto, imágenes, música, vídeo), de modo que quien esté cerca lo vea y pueda conectarse a él.
+Que publicar un mood tarde **menos de 10 segundos** y que el resultado se vea bien sin esfuerzo, como un filtro: el usuario elige **cómo se siente** (una vibra), puede añadir una frase corta y una música, y decide **hasta dónde quiere llegar** con los demás (solo compañía o abierto a conocer).
 
 ## 2. Historias de usuario
-- Como usuario, quiero componer mi mood eligiendo solo los elementos que me apetezcan, para expresar cómo me siento sin rellenar campos obligatorios.
-- Como usuario, quiero ver una previsualización de cómo se verá mi mood antes de publicarlo.
-- Como usuario, quiero editar o reemplazar mi mood en cualquier momento y que los cambios lleguen a quien esté conectado.
+- Como usuario, quiero expresar cómo me siento en un toque, sin rellenar campos.
+- Como usuario, quiero añadir una frase corta y mi música si me apetece.
+- Como usuario, quiero marcar si hoy solo quiero compañía o si estoy abierto a conocer gente, y cambiarlo cuando quiera.
+- Como usuario, quiero cambiar o quitar mi mood en cualquier momento.
 
 ## 3. Alcance
-**Incluye:** crear, editar y publicar el mood activo; añadir, quitar y reordenar elementos; validaciones y límites; publicar y despublicar (mood vacío).
-**No incluye:** moods guardados y alternar entre varios (F16, Should); contenido de vídeo (F14) y música (F15), que se especifican aparte; compartir fuera de la app (F50).
+**Incluye:** elegir vibra, frase opcional, música opcional (F15), apertura, publicar, editar, despublicar y borrador local.
+**No incluye (backlog v2, D-040):** título y texto largo, selector libre de color, imágenes, vídeo (F14), varias versiones y moods guardados (F16), compartir fuera de la app.
 
-## 4. Modelo del mood (decisiones)
+## 4. Modelo del mood
 | Elemento | Regla |
 |---|---|
-| **Composición** | Un mood es válido con **título obligatorio (D-015)**; los demás elementos (color, texto, imágenes, música, vídeo) son opcionales y combinables, **salvo música y vídeo, que son mutuamente excluyentes (D-031)**. Un mood con solo título es válido. |
-| **Título (nuevo, D-015)** | Texto corto, hasta **60 caracteres** (ej. "Entrenando duro en el gym"). Es el **resumen del mood**, lo engloba todo y sirve de **referencia/nombre** en los moods guardados (F16). Se muestra en el mapa, la lista y el detalle. **Obligatorio.** |
-| **Colores (F11)** | **1 color principal + 1 color secundario**, elegidos con selector. El principal representa al mood en el mapa y tiñe la app del usuario conectado. El secundario es complementario. Si no hay colores, se usa un color neutro por defecto. |
-| **Texto (F12)** | Hasta **280 caracteres**. Texto plano (sin formato). **Los enlaces se rechazan** con `validation_failed` (D-033); los vídeos se comparten con el elemento de vídeo. |
-| **Imágenes (F13)** | Hasta **4 imágenes** por mood, en orden (carrusel). |
-| **Música (F15)** | Una playlist de Spotify o "ahora suena". **Sin estilo musical en v1** (D-015): el título del mood engloba el ambiente. Detalles en el PRD de F15. |
-| **Vídeo (F14)** | Un vídeo de YouTube. Detalles en el PRD de F14. |
+| **Vibra (`vibe`)** | **Obligatoria.** Una de 12 de un conjunto cerrado (tabla 4.1). Define el color del mood en el mapa y en toda la interfaz. |
+| **Familia (`family`)** | Derivada de la vibra (4 familias). Se usa para la compatibilidad (F35). No se elige. |
+| **Frase (`phrase`)** | Opcional, hasta **60 caracteres**, texto plano, sin saltos de línea, **sin enlaces** (`validation_failed`). Moderada de forma síncrona (≤ 5 s). |
+| **Música** | Opcional: una playlist de Spotify o "ahora suena" (F15). Sin Spotify el mood se publica igual. |
+| **Apertura (`openness`)** | `company` (**solo compañía**, por defecto) o `open` (**abierto a conocer**). Cambiarla no reinicia el mood. `open` no es compatible con el modo fantasma (F40 RF-05). |
+
+### 4.1 Vibras (conjunto cerrado, v1)
+| `vibe` | es | en | `family` | Color (hex) |
+|---|---|---|---|---|
+| `calm` | Tranquilo | Calm | `calm` | `#6FB7C9` |
+| `focused` | Concentrado | Focused | `calm` | `#3F5EA8` |
+| `dreamy` | Soñador | Dreamy | `calm` | `#A98BDB` |
+| `energetic` | Enérgico | Energetic | `energy` | `#FF6B2C` |
+| `driven` | Motivado | Driven | `energy` | `#E63946` |
+| `party` | De fiesta | Party | `energy` | `#E83FA5` |
+| `happy` | Alegre | Happy | `joy` | `#FFC83D` |
+| `romantic` | Romántico | Romantic | `joy` | `#F27C9B` |
+| `social` | Sociable | Social | `joy` | `#4CC38A` |
+| `melancholic` | Melancólico | Melancholic | `reflective` | `#5C6B8A` |
+| `nostalgic` | Nostálgico | Nostalgic | `reflective` | `#C08A5B` |
+| `tired` | Cansado | Tired | `reflective` | `#8E8E93` |
+
+Cada vibra tiene además un icono propio (SF Symbol, a definir en alta fidelidad) para que **el color nunca sea la única señal** (accesibilidad). El texto sobre el color de una vibra usa el color de texto que cumpla contraste ≥ 4.5:1 (negro o blanco, calculado).
 
 ## 5. Requisitos funcionales
-- **RF-01:** El usuario puede abrir el editor desde la pantalla principal; si ya tiene mood publicado, el editor carga su contenido actual.
-- **RF-02:** El editor muestra una sección por tipo de elemento (color, texto, imágenes, música, vídeo), cada una **opcional** y añadible/quitable.
-- **RF-03:** El botón **Publicar** se habilita solo si el **título es válido** (no vacío, ≤ 60 caracteres, sin solo espacios) y todos los elementos añadidos son válidos.
-- **RF-04:** Al publicar, el mood pasa a ser el **mood activo** del usuario y es visible para usuarios cercanos (según D-002 y modo fantasma, F40). Persiste hasta que el usuario lo cambie o lo despublique.
-- **RF-05:** El usuario puede **editar** un mood publicado; al guardar, el cambio se propaga en tiempo real a los usuarios conectados (F34).
-- **RF-06:** El usuario puede **despublicar** su mood (quedar sin mood); deja de mostrarse a otros y los conectados son desconectados con aviso.
-- **RF-07:** Hay una **previsualización** que muestra el mood como lo vería otro usuario (tarjeta de detalle, F22).
-- **RF-14 (Música o vídeo, D-031):** el editor no permite tener a la vez música y vídeo: al añadir uno se avisa de que sustituirá al otro (condiciones de Spotify, ver `transversal/revision-legal-spotify.md`). Al añadir música se muestra el **consentimiento explícito** de compartir la playlist o "ahora suena" con las personas cercanas.
-- **RF-13:** **Título:** campo de texto de hasta 60 caracteres con contador; no admite saltos de línea; se modera igual que el texto (RF-12).
-- **RF-08:** **Texto:** contador de caracteres visible; no se puede exceder 280.
-- **RF-09:** **Imágenes:** se seleccionan desde la fototeca o la cámara; máximo 4; se pueden reordenar y eliminar. Se comprimen y redimensionan antes de subir.
-- **RF-10:** **Colores:** selector para principal y secundario; se muestra una muestra de contraste con texto para avisar si el texto resultaría ilegible sobre el color elegido.
-- **RF-11:** Si el usuario sale del editor con cambios sin guardar, se pide confirmación para descartarlos.
-- **RF-12:** Todo texto e imagen pasa por moderación (F43) antes o justo después de ser visible; si es rechazado se informa al usuario y no se publica ese elemento.
+- **RF-01:** Desde la pestaña "Mi mood" el usuario abre el editor; si ya tiene mood, carga el actual.
+- **RF-02:** El editor muestra primero la **rejilla de 12 vibras**; elegir una la selecciona y tiñe la vista previa. Es el único paso obligatorio.
+- **RF-03:** Debajo hay, todos opcionales: campo de **frase** con contador (60), sección **Música** (F15) y selector **Apertura** ("Solo compañía" / "Abierto a conocer") con una línea que explica qué implica cada una.
+- **RF-04:** **Publicar** se habilita en cuanto hay vibra y los elementos añadidos son válidos. Un mood con solo vibra es válido.
+- **RF-05:** Al publicar, el mood es el **mood activo**: visible para personas cercanas (según fantasma, F40) y cuenta en la "compañía" de los demás (F20). Persiste hasta que se cambie o se despublique (con la caducidad por presencia de F20).
+- **RF-06:** Editar un mood publicado propaga el cambio en tiempo real a quien sintoniza (F30). Cambiar la **vibra** no desconecta a nadie.
+- **RF-07:** **Despublicar** deja al usuario sin mood: deja de mostrarse, de contar en la compañía y de poder recibir interés (F35), y **termina las coincidencias activas** (F35 RF-10); quien sintonizaba es desconectado con aviso "El mood ya no está disponible".
+- **RF-08:** Pasar de `open` a `company` (o despublicar) **retira los intereses enviados aún pendientes** y no afecta a coincidencias ya creadas (F35).
+- **RF-09:** **Vista previa** del mood tal como lo ve otra persona (tarjeta de detalle) antes de publicar y en el editor.
+- **RF-10:** Si el usuario sale con cambios sin guardar se pide confirmación. Sin red: **un borrador local por cuenta** (sobrevive al reinicio; se borra al publicar, cerrar sesión o borrar la cuenta); **nunca se publica solo**.
+- **RF-11:** La frase pasa por moderación síncrona; si se rechaza, se informa y el resto del mood puede publicarse sin ella.
+- **RF-12:** Con música añadida se muestra el **consentimiento explícito** de compartir playlist o "ahora suena" con personas cercanas (F15).
 
 ## 6. Flujos y pantallas
-**Flujo feliz:** Inicio → "Mi mood" → Editor (vacío) → añadir color → añadir texto → (opcional) imágenes/música/vídeo → Previsualizar → Publicar → Inicio con mood activo visible.
-
-**Alternativos:**
-- Editar un mood existente → cambiar elementos → Guardar → propagación en tiempo real.
-- Despublicar → confirmación → sin mood activo.
-- Sin permiso de fototeca/cámara → mensaje explicativo con acceso a Ajustes del sistema.
-- Moderación rechaza una imagen/texto → aviso, elemento marcado, el resto del mood se puede publicar.
-- Sin conexión → el borrador se conserva en local (**un borrador por cuenta**, JSON + imágenes en Application Support; sobrevive al reinicio; se borra al publicar, cerrar sesión o borrar la cuenta) y se avisa de que no se puede publicar hasta recuperar red; **nunca se publica solo**.
-
-**Pantallas:** (1) Editor de mood, (2) Selector de color, (3) Selector de imágenes y orden, (4) Previsualización. Música y vídeo tienen sus propias pantallas (PRD F15 y F14).
-
-**Estados del editor:** vacío, con borrador, publicando, error de red, error de moderación, publicado.
+**Flujo feliz (≤ 10 s):** Mi mood → tocar una vibra → (opcional) frase / música / apertura → Publicar → vuelta a "Mi mood" con el mood activo y la compañía del entorno.
+**Alternativos:** editar; despublicar con confirmación; sin red (borrador); frase rechazada; usuario sancionado (no puede publicar, F40).
+**Pantallas:** (1) Editor (rejilla de vibras + frase + música + apertura), (2) Vista previa, (3) Selección de música (F15). Se retiran selector de color, selector de imágenes y editor de texto largo.
+**Estados:** vacío, con borrador, publicando, error de red, frase rechazada, publicado.
 
 ## 7. Reglas de negocio y casos límite
-- Solo existe **un mood activo** por usuario en v1 (la gestión de varios moods guardados es F16).
-- Un mood con **solo título** es válido; en el mapa usa el color neutro por defecto.
-- Texto con solo espacios o saltos de línea se considera vacío.
-- Caracteres especiales y emojis permitidos; el límite cuenta caracteres visibles (Unicode graphemes).
-- Si el usuario cambia el color principal, los usuarios conectados ven el cambio en tiempo real.
-- Subida de imágenes interrumpida: se reintenta; si falla, el elemento queda marcado como pendiente y no bloquea el resto.
-- Un usuario no puede publicar mientras tenga una **sanción o bloqueo** de moderación activo.
+- Un solo mood activo por usuario.
+- La frase con solo espacios se considera vacía. Emojis permitidos; el límite cuenta caracteres visibles (grafemas).
+- `phrase` se muestra truncada en mapa y lista, completa en el detalle.
+- La **versión** del mood (`version`, monótona, `If-Match`, `201` en la primera publicación, `422` si falta `If-Match`; contrato §14) se mantiene.
+- Un usuario con sanción activa no puede publicar.
+- Cambiar de vibra no cambia por sí mismo `openness` ni la música.
 
 ## 8. Datos
-Entidad `Mood` (referenciada en `transversal/modelo-de-datos.md`, pendiente):
-- `id`, `ownerEntityId`, `status` (activo | despublicado), `createdAt`, `updatedAt`
-- `colorPrimary`, `colorSecondary` (hex, opcionales)
-- `title` (≤ 60)
-- `text` (≤ 280, opcional)
-- `images[]` (≤ 4: `url`, `order`, `moderationStatus`)
-- `music` (ref. a F15), `video` (ref. a F14)
-El modelo usa **Entidad** genérica (tipo = persona en v1) para permitir negocios en v2 (D-004).
+Entidad `Mood` (1 por usuario): `id`, `ownerId`, `status` (`active | unpublished`), `vibe`, `family` (derivada), `phrase?`, `openness` (`company | open`), `music?` (F15), `version`, `createdAt`, `updatedAt`, `lastPresenceAt` (F20). Desaparecen `colorPrimary`, `colorSecondary`, `title`, `text`, `images[]`, `video`.
 
 ## 9. Permisos, privacidad y seguridad
-- Permisos de iOS: fototeca y/o cámara, solo cuando el usuario añade imágenes.
-- Las imágenes y textos son públicos para usuarios cercanos: el editor lo indica claramente.
-- Moderación obligatoria (R2). Eliminar el mood o la cuenta elimina sus imágenes del almacenamiento.
-- Las imágenes se limpian de metadatos (EXIF, incluida la ubicación) antes de subirse.
+- Sin permisos de fototeca ni cámara para el mood (siguen para el avatar, F01).
+- La frase y la vibra son públicas para personas cercanas: el editor lo indica.
+- Moderación síncrona de la frase (R2); el borrado de cuenta elimina el mood.
 
 ## 10. Requisitos no funcionales
-- Publicar un mood sin imágenes en menos de 2 s con buena conexión; con 4 imágenes, menos de 8 s.
-- Borrador local persistente si la app se cierra.
-- Accesibilidad: VoiceOver en todos los controles, Dynamic Type, contraste verificado; el color nunca es la única forma de transmitir información.
+- Publicar en < 2 s con buena conexión.
+- Accesibilidad: VoiceOver anuncia vibra, familia y apertura; Dynamic Type; el color no es la única señal; el selector de vibra es operable sin ver.
 - Textos en español e inglés (F63).
 
 ## 11. Criterios de aceptación
-- [ ] Dado un mood con música, cuando intento añadir un vídeo, entonces se me avisa de que sustituirá a la música y no pueden coexistir.
-- [ ] Dado un editor sin título, entonces "Publicar" está deshabilitado aunque haya otros elementos.
-- [ ] Dado un editor con solo un título válido, cuando pulso Publicar, entonces el mood se publica.
-- [ ] Dado un título de 61 caracteres, entonces no se permite escribirlo y el contador muestra el límite.
-- [ ] Dado un mood con título, entonces el título aparece en el mapa/lista y en el detalle del mood.
-- [ ] Dado un texto de 281 caracteres, entonces no se permite escribirlo y el contador muestra el límite.
-- [ ] Dado un mood con 4 imágenes, cuando intento añadir una quinta, entonces se rechaza con un mensaje claro.
-- [ ] Dado un mood publicado, cuando cambio el color principal y guardo, entonces un usuario conectado ve el cambio sin recargar.
-- [ ] Dado un mood publicado, cuando lo despublico, entonces deja de aparecer a otros usuarios y los conectados reciben aviso de desconexión.
-- [ ] Dado que subo una foto con ubicación en EXIF, entonces la imagen publicada no contiene metadatos de ubicación.
-- [ ] Dado que una imagen es rechazada por moderación, entonces el resto del mood puede publicarse y el usuario ve qué elemento fue rechazado.
-- [ ] Dado que no hay red, entonces mi borrador se conserva y se avisa de que no se puede publicar.
-- [ ] Dado el color principal y un texto con contraste insuficiente, entonces se muestra un aviso de legibilidad.
+- [ ] Dado un editor sin vibra, "Publicar" está deshabilitado.
+- [ ] Dado que elijo solo una vibra, cuando publico, el mood se publica con apertura "Solo compañía".
+- [ ] Dada una frase de 61 caracteres, no se permite escribirla y el contador muestra el límite.
+- [ ] Dada una frase con un enlace, el servidor responde `422 validation_failed`.
+- [ ] Dado un mood con música, la vibra y la frase siguen visibles en mapa, lista y detalle.
+- [ ] Dado que cambio la vibra de un mood publicado, quien sintoniza ve el color nuevo en < 2 s sin desconectarse.
+- [ ] Dado que paso de "Abierto a conocer" a "Solo compañía", mis intereses pendientes se retiran y mis coincidencias existentes se conservan.
+- [ ] Dado que despublico, quien sintoniza recibe "El mood ya no está disponible".
+- [ ] Dado el modo fantasma activo, no puedo elegir "Abierto a conocer" y se explica por qué.
+- [ ] Dado que no hay red, mi borrador se conserva y no se publica hasta que yo lo pida.
+- [ ] Dada cualquier vibra, el texto sobre su color cumple contraste ≥ 4.5:1 y la vibra tiene un icono propio.
 
 ## 12. Dependencias
-F01–F02 (cuenta y perfil), F15 (música), F14 (vídeo), F22 (previsualización), F34 (tiempo real), F40 (modo fantasma), F43 (moderación), F60 (backend).
+F01 (cuenta), F15 (música), F20 (descubrimiento y compañía), F30 (sintonizar), F35 (coincidencia), F40 (fantasma, moderación), F60 (backend).
 
 ## 13. Métricas
-- % de usuarios que publican un mood tras el onboarding.
-- Mediana de elementos por mood.
-- % de moods con música, imágenes, vídeo.
-- Tiempo desde el registro hasta el primer mood publicado.
+% de usuarios que publican un mood el primer día; tiempo desde el registro hasta el primer mood; reparto de vibras; % con música; % en `open`.
 
 ## 14. Preguntas resueltas y abiertas
-**Resueltas (D-014):**
-- ✅ **Enlaces en el texto:** texto plano; el servidor **rechaza** las URL (D-033, supersede "no clicables" de D-014). Los vídeos se comparten con el elemento de vídeo (F14).
-- ✅ **Moderación:** automática **previa** a publicar (segundos) + revisión humana **posterior** activada por reportes (F42/F43). Un elemento rechazado no se publica y se informa al usuario (RF-12).
-- ✅ **Spotify no obligatorio:** se puede publicar un mood sin Spotify conectado; solo se necesita para añadir u oír música.
-
-**Abiertas:**
-- ✅ **Estilo musical:** aplazado a una versión posterior (D-015). Se elimina de la v1.
-- ✅ **Título obligatorio** (D-015).
+**Resueltas (D-040):** mood como estado (vibra cerrada + frase + música + apertura); sin selector libre de color.
+**Abiertas:** iconos y animación de cada vibra (alta fidelidad); revisar el reparto de familias tras la beta.

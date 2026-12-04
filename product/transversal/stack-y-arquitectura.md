@@ -1,9 +1,9 @@
 # Stack y arquitectura (v1)
 
-- **Estado:** Borrador · **Última actualización:** 2026-12-03 · **Decisión:** D-027
+- **Estado:** Borrador · **Última actualización:** 2026-12-04 · **Decisiones:** D-027, D-039, **D-040** (nuevo concepto: sin imágenes de mood ni YouTube; contactos cifrados; trabajos de caducidad de F35)
 
 ## 1. Resumen
-App iOS nativa (SwiftUI) + backend propio en Go con PostgreSQL, WebSocket para tiempo real y almacenamiento de objetos, alojado en un PaaS de la UE. Integraciones: Spotify (música), YouTube (enlaces de vídeo), Sign in with Apple, Google Sign-In, APNs y un proveedor de moderación automática.
+App iOS nativa (SwiftUI) + backend propio en Go con PostgreSQL, WebSocket para tiempo real y almacenamiento de objetos, alojado en un PaaS de la UE. Integraciones: Spotify (música), Sign in with Apple, Google Sign-In, APNs y un proveedor de moderación automática de texto (frase y nombre) y del avatar. **YouTube se retira en D-040** (backlog).
 
 ## 2. Decisiones de stack
 | Capa | Elección | Motivo |
@@ -13,60 +13,65 @@ App iOS nativa (SwiftUI) + backend propio en Go con PostgreSQL, WebSocket para t
 | Backend | **Go** (API HTTP + WebSocket) | Muchas conexiones concurrentes con poco coste |
 | Base de datos | **PostgreSQL** (índices por celda, TTL por tarea) | Relacional, consultas por celda sin PostGIS |
 | Difusión en tiempo real | Redis Pub/Sub (entre instancias) ❓ o `LISTEN/NOTIFY` de Postgres | Escala a varias instancias; con una sola basta Postgres |
-| Almacenamiento de imágenes | Almacenamiento de objetos compatible S3 en la UE | URLs firmadas, borrado por prefijo |
+| Almacenamiento de imágenes | Almacenamiento de objetos compatible S3 en la UE, **solo para el avatar** (D-040: el mood ya no tiene imágenes) | URLs firmadas, borrado por prefijo |
+| Cifrado de contactos | AES-256-GCM a nivel de campo en la aplicación; clave en la variable de entorno `CONTACTS_ENCRYPTION_KEY` (sin valor en el repositorio) | Datos personales sensibles de F35; contrato §16.4 |
 | Hosting | **PaaS en región UE** (Fly.io, Railway o Render; elegir al desplegar) | Despliegue simple y barato para 5 usuarios |
 | Autenticación | Propia: verificación de tokens de Apple/Google + correo/contraseña (argon2id), tokens JWT cortos + refresh rotativo | D-025 |
-| Moderación | API de moderación de texto e imagen de terceros (proveedor por decidir) | D-023 |
-| Notificaciones | APNs (F51, Should) | |
+| Moderación | API de moderación de texto (frase del mood y nombre) y de imagen (avatar) de terceros (proveedor por decidir) | D-023, D-040 |
+| Notificaciones | APNs (F51, Should): solo "coincidencia creada" y "acuerdo alcanzado", sin nombres (D-040) | |
 | Observabilidad | Logs estructurados, métricas Prometheus-compatibles, alertas básicas, registro de errores | F61 |
 | CI/CD | Pipeline que compila, prueba y despliega staging; producción manual | RF-18 de F60 |
 
 ## 3. Componentes
 ```
 iPhone (SwiftUI)
- ├─ Location (celda H3 res. 10, ~120 m, calculada en el dispositivo)
+ ├─ Location (celda H3 res. 10, ~66 m de arista, calculada en el dispositivo; radio fijo 500 m)
  ├─ Network: REST /v1  +  WebSocket /v1/ws
- ├─ Music: MusicProvider (SpotifyProvider)  ──►  Spotify (OAuth PKCE, Web API / App Remote)
- └─ Video: reproductor incrustado de YouTube (enlace)
+ └─ Music: MusicProvider (SpotifyProvider)  ──►  Spotify (OAuth PKCE, Web API / App Remote)
 
 Backend (Go, sin estado)
- ├─ API REST: auth, perfil, mood, presencia, descubrimiento, conexiones, bloqueos, reportes, ajustes
- ├─ Hub WebSocket: un canal por mood; difusión entre instancias
- ├─ Jobs: caducidad de presencia, limpieza de imágenes y logs, cierre de conexiones inactivas
- ├─ Moderación: cliente al proveedor + cola de revisión humana
- └─ PostgreSQL · Redis (opcional) · Almacenamiento de objetos
+ ├─ API REST: auth, perfil, mood (vibra), presencia, descubrimiento y compañía, sintonías, intereses, coincidencias, contactos, bloqueos, reportes, ajustes
+ ├─ Hub WebSocket: un canal por mood (oyentes/observadores) y un canal de usuario para `match.*`; difusión entre instancias
+ ├─ Jobs: caducidad de presencia, de intereses (24 h) y de coincidencias (48 h) cada ≤ 5 min, retirada de "ahora suena" (10 min), sintonías perdidas (15 min sin socket), limpieza de avatares huérfanos y logs, borrado de metadatos de música
+ ├─ Moderación: cliente al proveedor (frase, nombre, avatar) + cola de revisión humana
+ ├─ Cifrado de campos: contactos de F35 (AES-256-GCM, clave por variable de entorno)
+ └─ PostgreSQL · Redis (opcional) · Almacenamiento de objetos (avatares)
 ```
 
 ## 4. Contratos clave
 > **Superado por `contrato-tecnico.md` y `backend/openapi.yaml`:** los nombres y formas de mensajes de esta sección son orientativos; manda el contrato (D-039).
 - **REST** versionado `/v1`; JSON; errores `{code, message}`; paginación por cursor; tiempos en UTC ISO-8601.
-- **WebSocket** `/v1/ws`: autenticado con el token de acceso; mensajes `{type, moodId, version, payload}`. Tipos: `mood.updated`, `mood.unpublished`, `connection.ended`, `owner.counters`, `ping/pong`. La versión por mood permite reanudar sin duplicados.
-- **Descubrimiento:** `POST /v1/presence {cell}` y `GET /v1/nearby` → lista con tramo de distancia, sin coordenadas.
-- **Celdas:** H3 resolución 10 (~120 m) calculadas en el dispositivo (D-039; `contrato-tecnico.md` §4).
+- **WebSocket** `/v1/ws`: autenticado con el token de acceso; mensajes `{type, userId, version, …}`. Tipos: `mood.updated`, `mood.unpublished`, `connection.ended`, `mood.counter {listenersCount}`, `match.created|updated|ended` (solo participantes), `ping/pong`. La versión por mood permite reanudar sin duplicados. Retirado `owner.counters` con lista.
+- **Descubrimiento:** `PUT /v1/presence {cell}` y `GET /v1/nearby` → personas con `ring`, `center` (celda difuminada), vibra, `compatibility` y la compañía agregada `companionship {same, similar}`; sin coordenadas exactas.
+- **F35:** `POST /v1/interests`, `GET /v1/me/matches`, `PUT /v1/me/matches/{id}/choice`, `GET/PUT /v1/me/contacts`… (contrato §16).
+- **Celdas:** H3 resolución 10 calculadas en el dispositivo (D-039; `contrato-tecnico.md` §4); radio fijo de 500 m.
 - **MusicProvider (app):** `connect()`, `disconnect()`, `nowPlaying()`, `playlist(id)`, `play(context)`, `pause()`, `capabilities`; implementación Spotify; futura Apple Music (F15 sección 8).
 
 ## 5. Seguridad
-TLS en todo; tokens en Keychain; secretos como variables de entorno del PaaS; rate limiting; validación de entrada; autorización por recurso; tokens de Spotify cifrados en reposo; datos en la UE; copias sin presencia; auditoría de acciones de moderación.
+TLS en todo; tokens en Keychain; secretos como variables de entorno del PaaS (incluida `CONTACTS_ENCRYPTION_KEY`); rate limiting; validación de entrada; autorización por recurso (una coincidencia solo la lee quien participa); **contactos cifrados a nivel de campo y nunca en logs ni copias en claro**; los tokens de Spotify viven solo en el dispositivo (D-033); datos en la UE; copias sin presencia; auditoría de acciones de moderación; el personal de moderación no ve el valor de los contactos.
 
 ## 6. Entornos
 | Entorno | Uso | Datos |
 |---|---|---|
 | Desarrollo | Local (Docker Compose: API, Postgres, Redis) | Simulados |
-| Staging | Pruebas y beta técnica | Simulados + testers de prueba |
+| Staging | Pruebas y beta técnica | Simulados (**vibras variadas, repartidas por las 4 familias, y varias personas `open`** para ejercitar compatibilidad, interés y coincidencia, F60 RF-25) + testers de prueba |
 | Producción | Beta cerrada de 5 usuarios | Reales, sin simulados |
 
 ## 7. Rendimiento y capacidad v1
 100 usuarios simultáneos, 200 conexiones WebSocket, p95 < 2 s en propagación, p95 < 500 ms en consulta de cercanos. Una instancia es suficiente; el diseño permite varias.
 
 ## 8. Riesgos técnicos
-- Mecanismo de reproducción de Spotify (Web API vs App Remote) → spike D-020.
+- Mecanismo de reproducción de Spotify: resuelto en D-035 (App Remote primero, Web API de apoyo).
+- Masa crítica: con 5 testers la compatibilidad y las coincidencias solo se ejercitan con simulados en staging.
+- Seguridad y legal de encuentros (contactos entre desconocidos, política de Apple, edad 18+) → revisión previa al lanzamiento público (F35 §7).
 - Reproducción en segundo plano y bloqueo de pantalla de Spotify → spike.
 - Latencia del canal en redes móviles inestables → reconexión y versionado.
-- Revisión de App Store (UGC, ubicación, Sign in with Apple) → cumplimiento 1.2, 4.8, 5.1.
+- Revisión de App Store (UGC, ubicación, Sign in with Apple, apps de encuentros) → cumplimiento 1.2, 4.8, 5.1 y política de encuentros.
 
 ## 9. Preguntas abiertas
 - ❓ Redis o `LISTEN/NOTIFY` para difusión.
-- ❓ Proveedor de PaaS concreto y almacenamiento de objetos.
+- ❓ Proveedor de PaaS concreto y almacenamiento de objetos (solo avatares).
+- ❓ Gestión y rotación de `CONTACTS_ENCRYPTION_KEY` (un único valor por entorno en la beta; KMS del PaaS más adelante).
 - ✅ Algoritmo de celdas: H3 res. 10 (D-039).
 - ❓ Proveedor de moderación automática.
 - ❓ Estructura exacta del repositorio (monorepo app + backend recomendado).

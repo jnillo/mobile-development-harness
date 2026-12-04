@@ -1,7 +1,9 @@
 # F16 — Moods guardados y vista previa
 
+> **APLAZADO a v2 por D-040; no forma parte de v1.** El mood de v1 es vibra + frase + música + apertura (F10) y no admite moods guardados ni versiones. Este documento se conserva solo como referencia de la especificación anterior (ver `product/backlog-v2.md`). Los criterios de aceptación de abajo **no se implementan en v1**. La vista previa antes de publicar (F17) ya está cubierta por F10 RF-09 y sigue vigente allí.
+
 - **ID:** F16 (moods guardados) y F17 (vista previa antes de publicar)
-- **Estado:** Borrador · **Prioridad v1:** Should · **Última actualización:** 2026-12-03
+- **Estado:** APLAZADO a v2 (D-040) · **Prioridad v1:** — (fuera de v1) · **Última actualización:** 2026-12-04
 
 ## 1. Objetivo
 Permitir guardar moods propios para reutilizarlos con un toque (identificados por su título) y ver cómo quedará un mood antes de publicarlo.

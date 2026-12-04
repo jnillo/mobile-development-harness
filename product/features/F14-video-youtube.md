@@ -1,7 +1,9 @@
 # F14 — Vídeo de YouTube (y cuenta de YouTube)
 
+> **APLAZADO a v2 por D-040; no forma parte de v1.** El mood de v1 es vibra + frase + música + apertura (F10) y no admite vídeo. Este documento se conserva solo como referencia de la especificación anterior (ver `product/backlog-v2.md`). Los criterios de aceptación de abajo **no se implementan en v1**. La vista previa antes de publicar (F17) ya está cubierta por F10 RF-09.
+
 - **ID:** F14 (elemento vídeo). F07 (cuenta de YouTube) está **aplazada fuera de v1** (D-032)
-- **Estado:** Borrador · **Prioridad v1:** Should · **Última actualización:** 2026-12-03
+- **Estado:** APLAZADO a v2 (D-040) · **Prioridad v1:** — (fuera de v1) · **Última actualización:** 2026-12-04
 
 ## 1. Objetivo
 Permitir añadir a un mood **un vídeo de YouTube** mediante su enlace, que los demás ven incrustado, sin alojar vídeo propio (D-011).

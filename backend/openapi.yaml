@@ -4,8 +4,10 @@ info:
   version: 1.0.0-draft.1
   summary: API REST v1 de la app iOS "Mood" (beta cerrada).
   description: |
-    Traducción fiel de `product/transversal/contrato-tecnico.md` (D-033), `modelo-de-datos.md`,
-    `02-decisiones.md` y los PRD F01, F10, F14, F15, F16, F20, F23, F30, F40, F51 y F60.
+    Traducción fiel de `product/transversal/contrato-tecnico.md` (D-033, D-039, **D-040**), `modelo-de-datos.md`,
+    `02-decisiones.md` y los PRD F01, F10, F15, F20, F30, F35, F40, F51 y F60. **D-040 (nuevo concepto)** sustituye el
+    mood de título/color/texto/imágenes/vídeo por vibra + frase + música + apertura, el conectar Invitado/Match por
+    sintonizar, y añade interés, coincidencia y contactos (F35). Lo retirado está en `product/backlog-v2.md`.
     **Precedencia:** `02-decisiones.md` manda; después el contrato técnico; después los PRD.
 
     ## Convenciones
@@ -15,12 +17,13 @@ info:
     - Errores: `{ code, message, fields? }`; la app traduce por `code` (F51 RF-17). Ver `Error` y `ErrorCode`.
     - Paginación por cursor opaco: `?cursor=&limit=` (por defecto 50, máx. 100); respuesta `{ items, nextCursor }`.
     - Control optimista del mood: `If-Match: <version>`; si no coincide, `409 version_conflict`.
-    - `entityRef`: identificador opaco estable por entidad (distinto del `entityId` interno) usado en detalle, conexión, reporte y bloqueo.
+    - `userId` (UUID v7): identifica a la persona en descubrimiento, detalle, sintonía, interés, bloqueo, reporte y WebSocket. Sustituye a `entityRef` (D-040).
     - Nunca se envían ni devuelven coordenadas: la app calcula la celda H3 (resolución 10) y solo envía `cell`. La API devuelve el centro difuminado de la celda de otras personas (`center`), nunca su posición exacta.
 
     ## Límites de uso (`x-rate-limit` en cada operación)
     General 120 req/min por usuario · acceso 5/15 min por correo y por IP · presencia 4/min (mín. 15 s entre
-    actualizaciones) · reportes 10/h · subidas 20/h · publicar/editar mood 30/h · solicitudes de acceso 3/h por IP.
+    actualizaciones) · música 6/min · reportes 10/h · subidas de avatar 20/h · publicar/editar mood 30/h ·
+    **intereses nuevos 10/24 h** · contactos 10/h · solicitudes de acceso 3/h por IP.
     Al excederlos: `429 rate_limited` con cabecera `Retry-After`.
 
     ## Tiempo real (WebSocket `/v1/ws`)
@@ -29,14 +32,18 @@ info:
     - Handshake: `GET /v1/ws` con `Authorization: Bearer`. Si el JWT caduca con el socket abierto, el servidor
       cierra con código **4002** y el cliente renueva y reconecta. Un segundo dispositivo desplaza al primero con **4001**.
     - Mensajes JSON con discriminador `type`. Cliente → servidor: `WsSubscribe`, `WsUnsubscribe`, `WsPing`.
-      Servidor → cliente: `WsMoodUpdated`, `WsMoodUnpublished`, `WsConnectionEnded`, `WsOwnerCounters`,
-      `WsMoodCounter`, `WsPong`.
-    - Roles de suscripción: *dueño* (`owner.counters`, `mood.counter`), *conectado* (`mood.updated`,
-      `mood.unpublished`, `connection.ended`, `mood.counter`), *observador* (detalle abierto sin conexión; solo
-      `mood.updated` y `mood.unpublished`; suscripción transitoria que se cierra al salir del detalle).
-    - Latido: `ping` cada 30 s; sin latido en 90 s el **socket** se considera caído. La `Connection` sobrevive 15 min
+      Servidor → cliente: `WsSubscribed`, `WsError`, `WsMoodUpdated`, `WsMoodUnpublished`, `WsConnectionEnded`,
+      `WsMoodCounter`, `WsMatchCreated`, `WsMatchUpdated`, `WsMatchEnded`, `WsPong`.
+    - Roles de suscripción (por `userId`): *dueño* (`mood.updated`, `mood.counter`), *oyente* (quien sintoniza:
+      `mood.updated`, `mood.unpublished`, `connection.ended`, `mood.counter`), *observador* (detalle abierto sin
+      sintonía; `mood.updated`, `mood.unpublished` y `mood.counter`; suscripción transitoria que se cierra al salir
+      del detalle). El dueño solo recibe el número `listenersCount` (D-040), nunca una lista (`owner.counters` se retira).
+    - Canal de usuario: todo socket autenticado recibe `match.created`, `match.updated` y `match.ended` **solo si es
+      participante** de esa coincidencia, sin necesidad de `subscribe`. Del interés (doble ciego) no se emite ningún
+      mensaje a la otra persona.
+    - Latido: `ping` cada 30 s; sin latido en 90 s el **socket** se considera caído. La sintonía (`Connection`) sobrevive 15 min
       sin socket; al reabrir dentro del plazo se restaura con `lastVersion`; pasado el plazo termina con `lost`.
-      El contador del dueño no cuenta a quien lleva > 90 s sin socket.
+      `listenersCount` no cuenta a quien lleva > 90 s sin socket.
     - Reconexión: el cliente envía `subscribe` con `lastVersion`; si hay cambios recibe `mood.updated` con el estado
       actual, sin duplicados ni pérdidas (versión de estado por mood). Propagación objetivo p95 < 2 s.
   license:
@@ -58,14 +65,15 @@ tags:
   - name: Yo
   - name: Perfil
   - name: Mood activo
-  - name: Guardados
   - name: Imágenes
-  - name: Vídeo
   - name: Música
   - name: Presencia
   - name: Cercanos
   - name: Detalle
-  - name: Conexión
+  - name: Sintonizar
+  - name: Interés
+  - name: Coincidencias
+  - name: Contactos
   - name: Bloqueos
   - name: Reportes
   - name: Analítica
@@ -259,7 +267,7 @@ paths:
       operationId: authLogout
       summary: Cierra la sesión actual.
       description: |
-        Revoca el refresh token, elimina el token APNs de la sesión, **borra la presencia** y cierra la conexión
+        Revoca el refresh token, elimina el token APNs de la sesión, **borra la presencia** y cierra la sintonía
         activa; el mood se conserva y se republica al iniciar sesión (F01 RF-27). Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
@@ -319,7 +327,7 @@ paths:
       summary: Cambia el nombre visible.
       description: |
         Nombre 2-30 caracteres sin saltos de línea, pasa por moderación (síncrona <= 5 s); rechazo -> `422 validation_failed`.
-        Máximo 3 cambios cada 30 días. Se propaga a las conexiones activas. Límite general 120 req/min.
+        Máximo 3 cambios cada 30 días. Se propaga por `mood.updated` a quienes sintonizan. Límite general 120 req/min.
       x-decision: "Superar los 3 cambios/30 días devuelve 422 validation_failed con fields.displayName=name_change_limit (el catálogo §11 no tiene código propio). El cambio de correo (F01 RF-12) no tiene ruta en el contrato §2."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
@@ -346,8 +354,9 @@ paths:
       operationId: deleteMe
       summary: Borra mi cuenta de forma inmediata e irreversible.
       description: |
-        Transacción < 10 s: cierra conexiones propias y ajenas (restaurando matches), borra bloqueos en ambos
-        sentidos, sesiones, tokens APNs, mood, guardados, snapshots y presencia; encola borrado de imágenes (< 24 h);
+        Transacción < 10 s: cierra sintonías propias y ajenas, **termina coincidencias**, borra intereses y
+        **contactos cifrados**, bloqueos en ambos sentidos, sesiones, tokens APNs, mood y presencia; encola borrado
+        del avatar (< 24 h);
         revoca el token de Apple; **conserva anonimizados** `Report` y `ModerationDecision` y un hash del identificador
         de una cuenta baneada. La doble confirmación (escribir "BORRAR" o reautenticar) es del cliente.
         Límite general 120 req/min.
@@ -363,10 +372,11 @@ paths:
       operationId: putMeSettings
       summary: Reemplaza mis ajustes.
       description: |
-        Modo fantasma, radio de búsqueda (150/300/500 m), analítica, idioma y zona horaria IANA. El cambio de
-        fantasma surte efecto en < 2 s y **no** cierra conexiones existentes. Cambiar el radio no cambia lo que otros
-        ven de mí. Límite general 120 req/min.
-      x-decision: "notifyConnections (F51 RF-04, Ajustes -> Notificaciones) no figura en la lista de ajustes del contrato §2; se añade como campo opcional."
+        Modo fantasma, analítica, idioma, zona horaria IANA y `notifyMatches`. El radio es fijo (500 m): `searchRadius`
+        se retira (D-040). El cambio de fantasma surte efecto en < 2 s y **no** cierra sintonías ni coincidencias
+        existentes; activarlo fuerza `openness=company` en mi mood y retira mis intereses pendientes (el fantasma
+        impide estar `open`). Límite general 120 req/min.
+      x-decision: "notifyMatches sustituye a notifyConnections (retirado en D-040: ya no hay aviso de «alguien se conectó»); no figura en la lista de ajustes del contrato §2."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -473,7 +483,8 @@ paths:
       summary: Devuelve mi mood activo.
       description: |
         `404 not_found` si no tengo mood publicado. Si está oculto por reportes devuelve `status=hidden_by_reports`.
-        Incluye cabecera `ETag` con la versión. Límite general 120 req/min.
+        Incluye cabecera `ETag` con la versión y `listenersCount` (cuántas personas sintonizan conmigo ahora; nunca
+        quiénes, D-040). Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       responses:
         '200':
@@ -491,13 +502,19 @@ paths:
       operationId: putMeMood
       summary: Publica o reemplaza mi mood activo.
       description: |
-        Reemplaza el mood completo. Si ya existe mood activo, **exige `If-Match: "<version>"`**; sin cabecera -> `422 validation_failed` con `fields.ifMatch=required`; versión distinta -> `409 version_conflict`. Un mood `unpublished` cuenta como inexistente (no exige If-Match). **La primera publicación responde `201`**; las siguientes `200`. `version` es monótona por entidad y **nunca se reinicia** (tampoco al despublicar y volver a publicar). Música y vídeo a la vez -> `422 music_video_exclusive`. Texto sin enlaces (se rechazan
-        con `validation_failed`); título y texto en NFC, longitud por grafemas. Moderación de texto síncrona (<= 5 s);
-        imágenes asíncronas (el mood se publica y la imagen queda `pending`, no visible, hasta aprobar en <= 10 s).
-        Mientras hay un match activo no se puede editar (F30 RF-24). Si el mood está `hidden_by_reports` o el usuario
-        está suspendido: `403 mood_hidden` / `403 account_suspended`. Propaga `mood.updated` por WebSocket.
-        Límite 30/h por usuario.
-      x-decision: "Editar durante un match activo no tiene código propio en §11; se usa 409 already_connected. Sin mood previo, If-Match se omite."
+        Reemplaza el mood completo (D-040): `vibe` obligatoria (una de 12), `phrase` opcional (<= 60 grafemas, NFC,
+        sin saltos de línea ni enlaces), `openness` (`company` por defecto | `open`) y `music` opcional. `family` se
+        deriva de la vibra y no se envía. Si ya existe mood activo, **exige `If-Match: "<version>"`**; sin cabecera ->
+        `422 validation_failed` con `fields.ifMatch=required`; versión distinta -> `409 version_conflict`. Un mood
+        `unpublished` cuenta como inexistente (no exige If-Match). **La primera publicación responde `201`**; las
+        siguientes `200`. `version` es monótona por usuario y **nunca se reinicia** (tampoco al despublicar y volver a
+        publicar). La frase pasa por moderación síncrona (<= 5 s); si se rechaza -> `422 validation_failed` con
+        `fields.phrase=rejected` y la app puede publicar sin ella. Una frase con enlaces -> `422 validation_failed`.
+        Con el modo fantasma activo, `openness=open` -> `409 ghost_cannot_match` (D-040). Pasar de `open` a `company`
+        retira los intereses enviados aún pendientes y **no** toca las coincidencias existentes (F10 RF-08). Si el
+        mood está `hidden_by_reports` o el usuario está suspendido: `403 mood_hidden` / `403 account_suspended`.
+        Propaga `mood.updated` por WebSocket (cambiar la vibra no desconecta a nadie). Límite 30/h por usuario.
+      x-decision: "D-040 sustituye el mood de título/color/texto/imágenes/vídeo por el de estado (F10). Sin mood previo, If-Match se omite. Fantasma + open reutiliza el código ghost_cannot_match (redefinido; antes era Match en fantasma)."
       x-rate-limit: {limit: 30, window: 1h, scope: user}
       parameters:
         - $ref: '#/components/parameters/IfMatch'
@@ -532,16 +549,14 @@ paths:
       operationId: deleteMeMood
       summary: Despublica mi mood.
       description: |
-        Cambia el estado a `unpublished` (**no borra imágenes**). Termina las conexiones recibidas con
-        `endReason=owner_unpublished` (y los matches restauran el snapshot) y emite `mood.unpublished`.
-        Durante un match propio no se puede despublicar (RF-24). Límite 30/h.
-      x-decision: "Despublicar en match: 409 already_connected (sin código propio en §11)."
+        Cambia el estado a `unpublished`. Termina las sintonías recibidas con `endReason=owner_unpublished`, retira
+        mis intereses pendientes, **termina mis coincidencias activas** (F35 RF-10; un contacto ya revelado no se
+        recupera) y emite `mood.unpublished`. Límite 30/h.
       x-rate-limit: {limit: 30, window: 1h, scope: user}
       responses:
         '204': {description: Mood despublicado.}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
-        '409': {$ref: '#/components/responses/Conflict'}
         '429': {$ref: '#/components/responses/RateLimited'}
   /me/mood/music:
     put:
@@ -581,119 +596,6 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
-  # ------------------------------------------------------------------ Guardados
-  /me/saved-moods:
-    get:
-      tags: [Guardados]
-      operationId: listSavedMoods
-      summary: Lista mis moods guardados.
-      description: Máx. 10; ordenados por último uso. Límite general 120 req/min.
-      x-rate-limit: {limit: 120, window: 1m, scope: user}
-      parameters:
-        - $ref: '#/components/parameters/Cursor'
-        - $ref: '#/components/parameters/Limit'
-      responses:
-        '200':
-          description: Guardados.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/SavedMoodPage'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '429': {$ref: '#/components/responses/RateLimited'}
-    post:
-      tags: [Guardados]
-      operationId: createSavedMood
-      summary: Guarda un mood ("Guardar como…" o duplicar).
-      description: |
-        Mismas reglas de validación que `PUT /me/mood`. Límite de 10 guardados: el 11.º devuelve
-        `422 validation_failed` con `fields.savedMoods=limit_reached`. Límite 30/h.
-      x-decision: "El contrato no da código propio para exceder 10 guardados; se usa 422 validation_failed."
-      x-rate-limit: {limit: 30, window: 1h, scope: user}
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/MoodInput'}
-      responses:
-        '201':
-          description: Guardado creado.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/SavedMood'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '429': {$ref: '#/components/responses/RateLimited'}
-  /me/saved-moods/{id}:
-    parameters:
-      - $ref: '#/components/parameters/SavedMoodId'
-    patch:
-      tags: [Guardados]
-      operationId: patchSavedMood
-      summary: Edita un mood guardado (p. ej. su título).
-      description: Edición parcial sin crear un duplicado. Límite 30/h.
-      x-rate-limit: {limit: 30, window: 1h, scope: user}
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/SavedMoodPatch'}
-      responses:
-        '200':
-          description: Guardado actualizado.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/SavedMood'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '429': {$ref: '#/components/responses/RateLimited'}
-    delete:
-      tags: [Guardados]
-      operationId: deleteSavedMood
-      summary: Elimina un mood guardado.
-      description: |
-        Borra también sus imágenes. Eliminar el guardado que está activo lo despublica (la app pide confirmación).
-        Límite general 120 req/min.
-      x-rate-limit: {limit: 120, window: 1m, scope: user}
-      responses:
-        '204': {description: Guardado eliminado.}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '429': {$ref: '#/components/responses/RateLimited'}
-  /me/saved-moods/{id}/activate:
-    post:
-      tags: [Guardados]
-      operationId: activateSavedMood
-      summary: Activa (publica) un mood guardado.
-      description: |
-        Pasa por moderación igual que publicar. Si hay un match activo se exige `confirmEndMatch=true` (el match
-        termina antes de cambiar). Avisa si un enlace de vídeo o Spotify dejó de estar disponible. Límite 30/h.
-      x-decision: "confirmEndMatch no está en el contrato; refleja F16 RF-04. Sin confirmar durante un match -> 409 already_connected."
-      x-rate-limit: {limit: 30, window: 1h, scope: user}
-      parameters:
-        - $ref: '#/components/parameters/SavedMoodId'
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                confirmEndMatch: {type: boolean, default: false}
-      responses:
-        '200':
-          description: Mood activado.
-          headers:
-            ETag: {$ref: '#/components/headers/ETag'}
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Mood'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/ForbiddenAccount'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409': {$ref: '#/components/responses/Conflict'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '429': {$ref: '#/components/responses/RateLimited'}
   # ------------------------------------------------------------------ Imágenes
   /uploads:
     post:
@@ -701,8 +603,8 @@ paths:
       operationId: createUpload
       summary: Solicita una subida firmada de imagen.
       description: |
-        JPEG/PNG/HEIC, máx. 10 MB. Devuelve una URL firmada de un solo uso y el `imageId`. El servidor elimina EXIF,
-        convierte a JPEG q82 (lado largo 1600 px, miniatura 400 px; avatar 512x512). Las imágenes huérfanas se borran
+        Solo `kind=avatar` en v1 (las imágenes del mood se retiran en D-040). JPEG/PNG/HEIC, máx. 10 MB. Devuelve una URL firmada de un solo uso y el `imageId`. El servidor elimina EXIF,
+        convierte a JPEG q82 (lado largo 1600 px, avatar 512x512). Las imágenes huérfanas se borran
         a las 24 h. Límite 20/h.
       x-rate-limit: {limit: 20, window: 1h, scope: user}
       requestBody:
@@ -743,41 +645,6 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
-  # ------------------------------------------------------------------ Vídeo
-  /video/validate:
-    post:
-      tags: [Vídeo]
-      operationId: validateVideo
-      summary: Valida un enlace de YouTube en el servidor.
-      description: |
-        Admite `youtube.com/watch`, `youtu.be` y `shorts`. Un `videos.list` por validación (1 unidad de cuota): debe
-        existir, ser público o no listado, incrustable, no `madeForKids` ni restringido por edad. Fallo ->
-        `422 validation_failed` con `fields.url` (motivo). Cuota agotada -> `503 video_quota`. Límite general 120 req/min.
-      x-decision: "Los motivos concretos de rechazo en fields.url no están enumerados en el contrato."
-      x-rate-limit: {limit: 120, window: 1m, scope: user}
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [url]
-              properties:
-                url: {type: string, format: uri, maxLength: 2048}
-      responses:
-        '200':
-          description: Vídeo válido.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Video'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '429': {$ref: '#/components/responses/RateLimited'}
-        '503':
-          description: Cuota de la API de YouTube agotada (`video_quota`).
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
   # ------------------------------------------------------------------ Música
   /me/spotify:
     put:
@@ -856,26 +723,28 @@ paths:
     get:
       tags: [Cercanos]
       operationId: listNearby
-      summary: Lista de moods cercanos (hasta 100).
+      summary: Personas cercanas (hasta 100) y compañía agregada.
       description: |
-        Excluye fantasmas, bloqueados mutuos, sin mood publicado, `hidden_by_reports`, suspendidos/baneados,
-        simulados en producción, la propia persona, sin presencia vigente y fuera del radio del solicitante
-        (`searchRadius`; lo que no se ve no se conecta). Orden `distance`: por `distanceBand` y, dentro del tramo,
-        aleatorio estable por sesión (semilla = `sid`). Orden `similarity`: por parecido a mi mood activo
-        (ΔE2000 60 % + Jaccard de título 40 %). Nunca devuelve celdas ni distancias exactas. Límite general 120 req/min.
-      x-decision: "Si el solicitante no tiene presencia vigente se devuelve 200 con items vacío (el contrato no define error)."
+        Radio **fijo de 500 m** (`gridDistance <= 4`, H3 res. 10); sin radio configurable ni orden por similitud
+        (retirados en D-040, backlog). Cada persona lleva `userId`, vibra, familia, frase, música resumida, apertura,
+        `compatibility` respecto a mi mood (`same` = misma vibra; `similar` = distinta vibra, misma familia; `null` si
+        no es compatible o no tengo mood), `ring` (tramo de distancia) y `center` (centro difuminado de su celda; la
+        app agrupa por `center`). Excluye fantasmas, bloqueados mutuos, sin mood publicado, `hidden_by_reports`,
+        suspendidos/baneados, simulados en producción, la propia persona, sin presencia vigente y fuera de radio.
+        Orden por `ring` y, dentro del tramo, aleatorio estable por sesión (semilla = `sid`); tope de 100 (`truncated`).
+        `companionship` es el resumen de **nivel 0 (compañía)**: `same` = personas cercanas con mi misma vibra;
+        `similar` = personas cercanas de mi misma familia pero distinta vibra (los dos conjuntos son disjuntos; la
+        app suma ambos para "N personas sienten algo parecido"). Se calcula sobre **todas** las personas visibles
+        dentro de los 500 m (no solo las 100 devueltas), con las mismas exclusiones, y **no cuenta al propio usuario
+        ni a quienes están en modo fantasma**. Sin mood publicado: `{same: 0, similar: 0}`. Nunca devuelve celdas ni
+        distancias exactas. Límite general 120 req/min.
+      x-decision: "Si el solicitante no tiene presencia vigente se devuelve 200 con items vacío y companionship a 0. El umbral mínimo para mostrar cifras muy bajas de compañía (F20 regla 0) está ❓ pendiente."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
-        - name: sort
-          in: query
-          schema:
-            type: string
-            enum: [distance, similarity]
-            default: distance
         - $ref: '#/components/parameters/Cursor'
         - name: limit
           in: query
-          description: Por defecto 50, máx. 100.
+          description: Por defecto 50, máx. 100 (la app pide 100 y no pagina).
           schema: {type: integer, minimum: 1, maximum: 100, default: 50}
       responses:
         '200':
@@ -887,19 +756,19 @@ paths:
         '403': {$ref: '#/components/responses/ForbiddenAccount'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
-  /moods/{entityRef}:
+  /moods/{userId}:
     get:
       tags: [Detalle]
       operationId: getMoodDetail
-      summary: Detalle completo de un mood ajeno.
+      summary: Detalle completo del mood de otra persona.
       description: |
-        Solo si la entidad apareció en `/nearby` durante la sesión o existe conexión; si no, `404 not_found`
-        (también si hay bloqueo, mood despublicado u oculto). Incluye el vídeo como miniatura (sin reproductor) y la
-        música como metadatos (sin audio). Un dueño que pasó a fantasma tras aparecer sigue visible solo para quien
-        ya lo tiene en su sesión. Límite general 120 req/min.
+        Solo si la persona apareció en `/nearby` durante la sesión o existe sintonía; si no, `404 not_found`
+        (también si hay bloqueo, mood despublicado u oculto). Incluye la música como metadatos (sin audio),
+        `compatibility`, `listenersCount` y las banderas `canTune` y `canExpressInterest`. Una persona que pasó a
+        fantasma tras aparecer sigue visible solo para quien ya la tiene en su sesión. Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
-        - $ref: '#/components/parameters/EntityRef'
+        - $ref: '#/components/parameters/UserId'
       responses:
         '200':
           description: Detalle.
@@ -909,21 +778,22 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimited'}
-  # ------------------------------------------------------------------ Conexión
+  # ------------------------------------------------------------------ Sintonizar (nivel 1, F30)
   /connections:
     post:
-      tags: [Conexión]
+      tags: [Sintonizar]
       operationId: createConnection
-      summary: Inicia una conexión a un mood.
+      summary: Empieza a sintonizar con el mood de otra persona.
       description: |
-        El servidor comprueba presencia vigente del solicitante y `gridDistance <= 4` (con tolerancia de una celda)
-        al iniciar (`403 out_of_range`), que el dueño sea visible para el solicitante, no sea él mismo ni lo haya
-        bloqueado, y no haya veto de 24 h (3 expulsiones del mismo dueño en 24 h). Una sola conexión activa por
-        usuario. `match`: prohibido en modo fantasma (`409 ghost_cannot_match`), contra un mood que ya está en match
-        o si el solicitante tiene matches entrantes (`409 match_chain`); serializable. Al pasar a `match` se guarda un
-        `MoodSnapshot` y mi mood pasa a reflejar el del origen. Mood del dueño oculto: `403 mood_hidden`.
-        Límite general 120 req/min.
-      x-decision: "replaceExisting es un campo añadido (F30 RF-03: confirmar y cerrar la anterior, endReason=replaced); sin él, existir una conexión activa devuelve 409 already_connected. El veto de 24 h (F23 RF-15) responde 403 connection_unavailable (D-036)."
+        "Sintonizar" (D-040) sustituye al conectar Invitado/Match: la ruta se conserva (`POST /connections`) y el
+        cuerpo pasa de `{ownerRef, mode}` a `{ownerId, replaceExisting?}`. El servidor comprueba presencia vigente
+        del solicitante y `gridDistance <= 4` al iniciar (`403 out_of_range`), que el dueño sea visible para el
+        solicitante y no sea él mismo ni haya bloqueo en ningún sentido (`404 not_found`). Una sola sintonía activa
+        por usuario (`409 already_connected` salvo `replaceExisting=true`, que cierra la anterior con
+        `endReason=replaced`). Mi mood **no cambia** al sintonizar. Un usuario en modo fantasma puede sintonizar y
+        cuenta en el contador del dueño. Mood del dueño oculto: `403 mood_hidden`. El dueño solo recibe el
+        contador `listenersCount` (`mood.counter`), nunca una lista ni una notificación. Límite general 120 req/min.
+      x-decision: "replaceExisting es un campo añadido (F30 RF-03). Se retiran los modos guest/match, anonymous, el snapshot de mood y el veto de 24 h (D-040)."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -932,7 +802,7 @@ paths:
             schema: {$ref: '#/components/schemas/ConnectionCreate'}
       responses:
         '201':
-          description: Conexión creada.
+          description: Sintonía creada.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Connection'}
@@ -944,135 +814,232 @@ paths:
         '429': {$ref: '#/components/responses/RateLimited'}
   /connections/current:
     get:
-      tags: [Conexión]
+      tags: [Sintonizar]
       operationId: getCurrentConnection
-      summary: Devuelve mi conexión activa (con el estado actual del mood).
+      summary: Devuelve mi sintonía activa (con el estado actual del mood).
       description: |
-        Usada para restaurar al reabrir la app (la conexión sobrevive 15 min sin socket). `404 not_found` si no hay
-        conexión activa. Límite general 120 req/min.
+        Usada para restaurar al reabrir la app (la sintonía sobrevive 15 min sin socket). `404 not_found` si no hay
+        sintonía activa. Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       responses:
         '200':
-          description: Conexión activa.
+          description: Sintonía activa.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Connection'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimited'}
-    patch:
-      tags: [Conexión]
-      operationId: patchCurrentConnection
-      summary: Cambia el modo (guest <-> match) sin cerrar la conexión.
+    delete:
+      tags: [Sintonizar]
+      operationId: deleteCurrentConnection
+      summary: Deja de sintonizar (endReason=user).
+      description: Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '204': {description: Sintonía terminada.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Interés (nivel 2, F35)
+  /interests:
+    post:
+      tags: [Interés]
+      operationId: createInterest
+      summary: Envía "me apetece conocerte" (doble ciego).
       description: |
-        Pasar a `match` guarda mi mood (snapshot) y lo hace reflejo del origen; pasar a `guest` lo restaura.
-        Mismos errores que `POST /connections` para `match` (`ghost_cannot_match`, `match_chain`).
-        `anonymous` es inmutable. Límite general 120 req/min.
+        Elegibilidad (F35 §4, todas): ambas personas con mood publicado y `openness=open`, 18+, sin sanción, sin
+        modo fantasma, sin bloqueo, dentro del radio (`gridDistance <= 4`, `403 out_of_range`) y **compatibles**
+        (`same` o `similar`; si no, `422 not_compatible`). Si el solicitante no es elegible (no está en `open`, en
+        fantasma, sin mood, sancionado, o la otra persona no está abierta) -> `403 interest_not_allowed`. Bloqueo en
+        cualquier sentido o persona inexistente/no visible -> `404 not_found` (para no revelarlo). La otra persona
+        **no recibe nada**. Respuesta `pending`, salvo que ella ya tuviera un interés vigente hacia mí: entonces nace
+        la coincidencia (`matched` + `matchId`) y ambos reciben `match.created` y la notificación push. El interés
+        caduca a las 24 h en silencio (sin rechazo ni "visto"). Límites: **10 intereses nuevos cada 24 h** por
+        usuario (`429 interest_limit`); `409 already_interested` si ya hay un interés vigente hacia esa persona o
+        no han pasado **7 días** desde que caducó el anterior.
+      x-decision: "Fuera de radio reutiliza 403 out_of_range. El reenvío tras retirar el interés (no solo tras caducar) queda ❓ pendiente: se propone aplicar los mismos 7 días desde la retirada."
+      x-rate-limit: {limit: 10, window: 24h, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InterestCreate'}
+      responses:
+        '201':
+          description: Interés registrado (`pending`) o coincidencia creada (`matched`).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InterestResult'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenInterest'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /interests/{id}:
+    delete:
+      tags: [Interés]
+      operationId: withdrawInterest
+      summary: Retira un interés enviado.
+      description: |
+        Solo mis intereses vigentes; la otra persona no recibe nada. Si no existe, no es mío o ya no está vigente ->
+        `404 not_found`. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Uuid'}
+      responses:
+        '204': {description: Interés retirado.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/interests:
+    get:
+      tags: [Interés]
+      operationId: listMyInterests
+      summary: Mis intereses enviados y vigentes.
+      description: |
+        Solo los enviados por mí y vigentes (`active`, no caducados). Nunca los recibidos (doble ciego). Límite general
+        120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Intereses enviados.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InterestPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  # ------------------------------------------------------------------ Coincidencias y encuentro (niveles 2-3, F35)
+  /me/matches:
+    get:
+      tags: [Coincidencias]
+      operationId: listMyMatches
+      summary: Mis coincidencias activas.
+      description: |
+        Coincidencias en `pending_choice` o `agreed`, con tiempo restante (`expiresAt`). No incluye `ended` ni
+        `expired` (desaparecen en silencio). El contacto de la otra parte solo aparece en `reveal` cuando está
+        revelado. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Coincidencias.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MatchPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/matches/{id}:
+    parameters:
+      - $ref: '#/components/parameters/MatchId'
+    get:
+      tags: [Coincidencias]
+      operationId: getMyMatch
+      summary: Detalle de una coincidencia.
+      description: |
+        Solo para los dos participantes (otro usuario: `404 not_found`). Una coincidencia terminada por la otra
+        persona o por mí responde `200` con `status=ended` y **sin datos personales** (`other=null`), para que la app
+        muestre "Esta coincidencia ya no está disponible", sin motivo; una `expired` responde `404 not_found`.
+        Límite general 120 req/min.
+      x-decision: "Cuánto tiempo conserva el servidor el estado ended legible por id queda ❓ pendiente (F35 no lo fija)."
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '200':
+          description: Coincidencia.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Match'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/matches/{id}/choice:
+    put:
+      tags: [Coincidencias]
+      operationId: putMatchChoice
+      summary: Elijo cómo conocernos (quedar y/o compartir contacto).
+      description: |
+        `{meet, shareContact}`: `meet=true` quiere quedar en persona; `shareContact` es el `kind` del contacto que
+        decido revelar (debe estar guardado en `/me/contacts`; si no -> `422 validation_failed` con
+        `fields.shareContact=contact_required`). Mi elección es privada: no se revela la del otro hasta que
+        coincidan. Cuando **ambos** hayan elegido compartir contacto se revelan **a la vez** los dos contactos; cuando
+        **ambos** hayan marcado quedar, `reveal.meet=true` con `proximity` (`near` si ambos tienen presencia de <= 30
+        min y están dentro del radio; si no, `far`), **nunca** ubicación, celda ni distancia exacta. Al alcanzarse el
+        acuerdo la coincidencia pasa a `agreed`, se emite `match.updated` a ambos y una notificación push sin
+        nombres. Una vez revelado algo (`myChoice.revealedAt`), la elección ya no se puede cambiar
+        (`422 validation_failed` con `fields.choice=locked`). Coincidencia no vigente: `404 not_found`. No requiere
+        `If-Match`. Límite general 120 req/min.
+      x-decision: "Bloqueo de la elección tras el primer revelado: F35 §5.5 dice «mientras no se haya revelado nada»; consecuencia: si se revela quedar antes que contacto, el contacto ya no puede añadirse. ❓ confirmar."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [mode]
-              properties:
-                mode: {$ref: '#/components/schemas/ConnectionMode'}
+            schema: {$ref: '#/components/schemas/MatchChoiceInput'}
       responses:
         '200':
-          description: Conexión actualizada.
+          description: Coincidencia con mi elección guardada (y, si procede, lo revelado).
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Connection'}
+              schema: {$ref: '#/components/schemas/Match'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
-        '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
-    delete:
-      tags: [Conexión]
-      operationId: deleteCurrentConnection
-      summary: Termina mi conexión (endReason=user).
-      description: Restaura el `MoodSnapshot` en la misma transacción si estaba en match. Límite general 120 req/min.
-      x-rate-limit: {limit: 120, window: 1m, scope: user}
-      responses:
-        '204': {description: Conexión terminada.}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '429': {$ref: '#/components/responses/RateLimited'}
-  /me/mood/connections:
-    get:
-      tags: [Conexión]
-      operationId: getOwnerConnections
-      summary: Contador y lista de conectados a mi mood (dueño).
+  /me/matches/{id}/end:
+    post:
+      tags: [Coincidencias]
+      operationId: endMatch
+      summary: Termina la coincidencia sin dar explicaciones.
       description: |
-        Total, matches y lista con marca `guest`/`match`. Los conectados en modo fantasma cuentan en el total pero
-        aparecen sin nombre ni avatar (`anonymous=true`, "Anónimo"). No cuenta a quien lleva > 90 s sin socket.
-        Límite general 120 req/min.
-      x-rate-limit: {limit: 120, window: 1m, scope: user}
-      responses:
-        '200':
-          description: Conectados.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/OwnerCounters'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '429': {$ref: '#/components/responses/RateLimited'}
-  /me/mood/connections/{id}:
-    delete:
-      tags: [Conexión]
-      operationId: expelConnection
-      summary: Expulsa a un conectado (endReason=expelled).
-      description: |
-        Aplica también a anónimos. El expulsado ve el texto genérico "La conexión terminó". Si era match se restaura
-        su mood. Se registra para moderación (no es un reporte). 3 expulsiones del mismo conectado en 24 h vetan
-        su reconexión 24 h. La app ofrece bloquear después (`PUT /me/blocks/{entityRef}`). Límite general 120 req/min.
+        La otra persona ve "Esta coincidencia ya no está disponible" y **no recibe notificación** (solo
+        `match.ended` si tiene el socket abierto). Un contacto ya revelado no se puede recuperar. Si ya no es visible,
+        `404 not_found`. Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
-        - name: id
-          in: path
-          required: true
-          description: '`connectionId` de la lista del dueño.'
-          schema: {$ref: '#/components/schemas/Uuid'}
+        - $ref: '#/components/parameters/MatchId'
       responses:
-        '204': {description: Conectado expulsado.}
+        '204': {description: Coincidencia terminada.}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimited'}
-  /me/mood/connections/{id}/block:
+  /me/matches/{id}/block:
     post:
-      tags: [Conexión]
-      operationId: blockConnection
-      summary: Bloquea a un conectado desde la lista del dueño.
+      tags: [Coincidencias]
+      operationId: blockMatch
+      summary: '"Esto no va bien": bloquea a la otra persona desde la coincidencia.'
       description: |
-        El servidor resuelve a la persona a partir de `connectionId` **sin revelar su identidad** al dueño (también
-        si es anónima). Equivale a `PUT /me/blocks/{entityRef}`: cierra las conexiones en ambos sentidos
-        (`endReason=blocked`, restaurando matches). Límite general 120 req/min.
+        Equivale a `PUT /me/blocks/{userId}` sobre la otra persona: termina la coincidencia para ambos, retira
+        intereses vigentes y cierra sintonías entre los dos (`endReason=blocked`). Oculta el contacto; un contacto
+        ya revelado no se puede recuperar (la app lo informa). Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema: {$ref: '#/components/schemas/Uuid'}
+        - $ref: '#/components/parameters/MatchId'
       responses:
-        '204': {description: Persona bloqueada.}
+        '204': {description: Persona bloqueada y coincidencia terminada.}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimited'}
-  /me/mood/connections/{id}/report:
+  /me/matches/{id}/report:
     post:
-      tags: [Conexión]
-      operationId: reportConnection
-      summary: Reporta a un conectado desde la lista del dueño.
+      tags: [Coincidencias]
+      operationId: reportMatch
+      summary: '"Esto no va bien": reporta a la otra persona desde la coincidencia.'
       description: |
-        Igual que `POST /reports` (`targetType=user`) pero identificando a la persona por `connectionId`; el servidor
-        la resuelve sin revelar su identidad. Un reporte por (reportante, persona). Límite 10/h.
+        Igual que `POST /reports` (`targetType=user`) pero identificando a la persona por la coincidencia; la
+        coincidencia aporta contexto al reporte (F35 §7). Un reporte por (reportante, persona): repetido ->
+        `409 already_reported`. No termina la coincidencia por sí solo (la app ofrece bloquear). Límite 10/h.
       x-rate-limit: {limit: 10, window: 1h, scope: user}
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema: {$ref: '#/components/schemas/Uuid'}
+        - $ref: '#/components/parameters/MatchId'
       requestBody:
         required: true
         content:
@@ -1081,7 +1048,7 @@ paths:
               type: object
               required: [reason]
               properties:
-                reason: {type: string}
+                reason: {$ref: '#/components/schemas/ReportReason'}
                 text: {type: [string, 'null'], maxLength: 280}
       responses:
         '201':
@@ -1092,6 +1059,50 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/contacts:
+    get:
+      tags: [Contactos]
+      operationId: getMyContacts
+      summary: Mis contactos para compartir (F37).
+      description: |
+        Solo los devuelve a su dueño, descifrados. Se guardan **cifrados a nivel de campo** (contrato técnico §16).
+        Se revelan a la contraparte únicamente dentro de una coincidencia con doble elección. Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      responses:
+        '200':
+          description: Contactos (lista vacía si no hay ninguno).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ContactList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+    put:
+      tags: [Contactos]
+      operationId: putMyContacts
+      summary: Reemplaza mis contactos (hasta 4, uno por tipo).
+      description: |
+        Reemplaza la lista completa. Validaciones (F35 §6): `instagram` 1-30 `[A-Za-z0-9._]` (sin `@`); `whatsapp`
+        teléfono E.164; `telegram` 5-32 `[A-Za-z0-9_]` (sin `@`); `other` con `label` <= 20 y `value` <= 60, sin
+        enlaces. Máximo 4 y uno por `kind`. Si se elimina un contacto que estaba elegido en una coincidencia sin
+        revelar, esa elección `shareContact` se anula. Fallo -> `422 validation_failed` con `fields.<kind>`.
+        La app avisa al guardar WhatsApp ("Compartirás tu número con quien elijas") y de que **no verifica** los
+        contactos. Los valores nunca se registran en logs ni en analítica. Límite 10/h.
+      x-decision: "Límite 10/h por defecto (F35 no lo fija)."
+      x-rate-limit: {limit: 10, window: 1h, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ContactList'}
+      responses:
+        '200':
+          description: Contactos guardados.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ContactList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
   # ------------------------------------------------------------------ Bloqueos
@@ -1113,16 +1124,16 @@ paths:
               schema: {$ref: '#/components/schemas/BlockPage'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '429': {$ref: '#/components/responses/RateLimited'}
-  /me/blocks/{entityRef}:
+  /me/blocks/{userId}:
     parameters:
-      - $ref: '#/components/parameters/EntityRef'
+      - $ref: '#/components/parameters/UserId'
     put:
       tags: [Bloqueos]
       operationId: putBlock
       summary: Bloquea a una entidad (idempotente).
       description: |
-        Invisibilidad mutua y cierre de conexiones activas entre ambos (endReason=`blocked`); el bloqueado no recibe
-        aviso. No se puede bloquear a uno mismo (`422 validation_failed`). Límite general 120 req/min.
+        Invisibilidad mutua, cierre de sintonías activas entre ambos (endReason=`blocked`), retirada de intereses
+        vigentes y **fin de coincidencias** entre ambos; el bloqueado no recibe aviso (F35 RF-09). No se puede bloquear a uno mismo (`422 validation_failed`). Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       responses:
         '200':
@@ -1154,8 +1165,8 @@ paths:
       description: |
         Guarda una instantánea del contenido. Un reporte por (reportante, objetivo): repetido -> `409 already_reported`.
         No se puede reportar a uno mismo (`422 validation_failed`). Con 3 reportantes distintos sobre el mismo
-        objetivo el contenido se oculta (`hidden_by_reports`). Un reporte sobre un mood en match se dirige al
-        origen. Límite 10/h.
+        objetivo el contenido se oculta (`hidden_by_reports`). `targetId` es el `userId`. Límite 10/h. Desde una
+        coincidencia se usa `POST /me/matches/{id}/report`.
       x-rate-limit: {limit: 10, window: 1h, scope: user}
       requestBody:
         required: true
@@ -1364,16 +1375,17 @@ components:
       required: false
       description: Versión actual del mood (`Mood.version`). Obligatorio si ya existe un mood activo; si no coincide -> `409 version_conflict`.
       schema: {type: string, examples: ['"7"']}
-    EntityRef:
-      name: entityRef
+    UserId:
+      name: userId
       in: path
       required: true
-      description: Identificador opaco estable de la entidad.
+      description: Identificador de la persona (UUID v7). Sustituye a `entityRef` (D-040; sin modo anónimo ya no hace falta un identificador opaco distinto).
       schema: {$ref: '#/components/schemas/Uuid'}
-    SavedMoodId:
+    MatchId:
       name: id
       in: path
       required: true
+      description: Identificador de la coincidencia (solo accesible para sus dos participantes).
       schema: {$ref: '#/components/schemas/Uuid'}
   responses:
     NeutralAccepted:
@@ -1410,7 +1422,12 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
     ForbiddenConnection:
-      description: Conexión denegada (`out_of_range`, `mood_hidden`, `account_suspended`, `terms_required`).
+      description: Sintonía denegada (`out_of_range`, `mood_hidden`, `account_suspended`, `terms_required`).
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ForbiddenInterest:
+      description: Interés denegado (`interest_not_allowed`, `out_of_range`, `account_suspended`, `terms_required`, `age_restricted`).
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
@@ -1425,17 +1442,17 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
     Conflict:
-      description: Conflicto (`version_conflict`, `ghost_cannot_match`, `match_chain`, `already_connected`, `already_reported`).
+      description: Conflicto (`version_conflict`, `ghost_cannot_match`, `already_connected`, `already_reported`, `already_interested`).
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
     ValidationFailed:
-      description: Validación fallida (`validation_failed`, `music_video_exclusive`, `presence_implausible`); `fields` indica los campos.
+      description: Validación fallida (`validation_failed`, `presence_implausible`, `not_compatible`); `fields` indica los campos.
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
     RateLimited:
-      description: Límite de uso superado (`rate_limited`).
+      description: Límite de uso superado (`rate_limited`, `interest_limit`).
       headers:
         Retry-After: {$ref: '#/components/headers/RetryAfter'}
       content:
@@ -1472,10 +1489,34 @@ components:
       maxLength: 30
       pattern: '^[^\r\n]+$'
       description: Nombre visible, 2-30 grafemas (NFC), sin saltos de línea.
-    Color:
+    Vibe:
       type: string
-      pattern: '^#[0-9A-F]{6}$'
-      description: '`#RRGGBB` en mayúsculas. Neutro por defecto `#9E9E9E`.'
+      enum: [calm, focused, dreamy, energetic, driven, party, happy, romantic, social, melancholic, nostalgic, tired]
+      description: |
+        Una de las 12 vibras del conjunto cerrado de v1 (F10 §4.1, D-040). Define el color en la app; el servidor no
+        guarda colores. Familia derivada: `calm`, `focused`, `dreamy` -> `calm`; `energetic`, `driven`, `party` ->
+        `energy`; `happy`, `romantic`, `social` -> `joy`; `melancholic`, `nostalgic`, `tired` -> `reflective`.
+    Family:
+      type: string
+      enum: [calm, energy, joy, reflective]
+      description: Familia derivada de la vibra (nunca se envía; la calcula el servidor).
+    Openness:
+      type: string
+      enum: [company, open]
+      default: company
+      description: '`company` = solo compañía; `open` = abierto a conocer (incompatible con el modo fantasma).'
+    Compatibility:
+      type: [string, 'null']
+      enum: [same, similar, null]
+      description: |
+        Respecto al mood de quien consulta (tabla normativa del contrato técnico §14): `same` = misma `vibe`
+        ("Mismo mood"); `similar` = distinta `vibe`, misma `family` ("Mood parecido"); `null` = no compatible o
+        quien consulta no tiene mood publicado. La compatibilidad no depende de `openness`; para poder mostrar
+        interés (F35 §4) hacen falta además ambas personas en `open`.
+    Ring:
+      type: string
+      enum: [lt_150, '150_300', '300_500']
+      description: 'Tramo de distancia (antes `distanceBand`): "Menos de 150 m" (anillos 0-1), "150–300 m" (anillo 2), "300–500 m" (anillos 3-4).'
     Cell:
       type: string
       pattern: '^[0-9a-f]{15}$'
@@ -1483,28 +1524,12 @@ components:
     Locale:
       type: string
       enum: [es, en]
-    SearchRadius:
-      type: integer
-      enum: [150, 300, 500]
-      default: 500
-      description: Metros.
-    DistanceBand:
-      type: string
-      enum: [lt_150, '150_300', '300_500']
-      description: 'Tramo de distancia: "Menos de 150 m", "150–300 m", "300–500 m".'
-    Similarity:
-      type: [string, 'null']
-      enum: [very_similar, similar, null]
-      description: '`very_similar` >= 0,7; `similar` >= 0,4; `null` si no aplica.'
-    ConnectionMode:
-      type: string
-      enum: [guest, match]
     EndReason:
       type: string
-      enum: [user, owner_unpublished, owner_deleted, blocked, expelled, lost, revoked, banned, replaced]
+      enum: [user, owner_unpublished, owner_deleted, blocked, lost, revoked, banned, replaced]
       description: |
-        Motivo de fin. El texto visible al usuario es siempre el genérico "La conexión terminó"; solo
-        `owner_unpublished` muestra "El mood ya no está disponible".
+        Motivo de fin de una sintonía (D-040: desaparece `expelled`). El texto visible al usuario es siempre el
+        genérico "La conexión terminó"; solo `owner_unpublished` muestra "El mood ya no está disponible".
     Pagination:
       type: object
       required: [nextCursor]
@@ -1516,7 +1541,6 @@ components:
       type: string
       enum:
         - validation_failed
-        - music_video_exclusive
         - version_conflict
         - beta_closed
         - age_restricted
@@ -1524,7 +1548,6 @@ components:
         - account_suspended
         - out_of_range
         - ghost_cannot_match
-        - match_chain
         - already_connected
         - already_reported
         - mood_hidden
@@ -1532,14 +1555,18 @@ components:
         - rate_limited
         - unauthorized
         - not_found
-        - video_quota
-        - connection_unavailable
         - account_exists
+        - interest_not_allowed
+        - not_compatible
+        - already_interested
+        - interest_limit
       description: |
-        Estado HTTP: validation_failed, music_video_exclusive, presence_implausible 422 · version_conflict,
-        ghost_cannot_match, match_chain, already_connected, already_reported 409 · beta_closed, age_restricted,
-        terms_required, account_suspended, out_of_range, mood_hidden 403 · rate_limited 429 · unauthorized 401 ·
-        not_found 404 · video_quota 503 · connection_unavailable 403 (veto de 24 h) · account_exists 409 (el correo ya existe con otro método). La app traduce por `code` (F51 RF-17).
+        Estado HTTP: validation_failed, presence_implausible, not_compatible 422 · version_conflict, ghost_cannot_match
+        (fantasma activo impide `openness=open`), already_connected, already_reported, already_interested,
+        account_exists 409 · beta_closed, age_restricted, terms_required, account_suspended, out_of_range,
+        mood_hidden, interest_not_allowed 403 · rate_limited, interest_limit 429 · unauthorized 401 · not_found 404.
+        Retirados en D-040: `music_video_exclusive`, `video_quota`, `match_chain`, `connection_unavailable`
+        (veto de 24 h). La app traduce por `code` (F51 RF-17).
     Error:
       type: object
       required: [code, message]
@@ -1607,17 +1634,20 @@ components:
         user: {$ref: '#/components/schemas/Me'}
     Settings:
       type: object
-      required: [ghostMode, searchRadius, analyticsOptOut, locale, timeZone]
+      required: [ghostMode, analyticsOptOut, locale, timeZone]
+      description: |
+        Ajustes. El radio de búsqueda es fijo (500 m) y `searchRadius` se retira (D-040, backlog). Activar el modo
+        fantasma fuerza `openness=company` en mi mood publicado (emite `mood.updated`) y retira mis intereses
+        pendientes; las sintonías y coincidencias existentes se conservan.
       properties:
         ghostMode: {type: boolean, default: false}
-        searchRadius: {$ref: '#/components/schemas/SearchRadius'}
         analyticsOptOut: {type: boolean, default: false}
         locale: {$ref: '#/components/schemas/Locale'}
         timeZone: {type: string, maxLength: 64, examples: [Europe/Madrid], description: Zona horaria IANA (silencio de pushes 23:00-08:00 hora local).}
-        notifyConnections:
+        notifyMatches:
           type: boolean
           default: true
-          description: Push "Conexiones a mi mood" (F51 RF-04).
+          description: Push de coincidencia ("coincidencia creada" y "acuerdo alcanzado", sin nombres; F35 RF-11, F51). Sustituye a `notifyConnections` (retirado en D-040).
           x-decision: "Campo añadido; no está en la lista de ajustes del contrato §2."
     SpotifyLink:
       type: object
@@ -1630,9 +1660,9 @@ components:
     User:
       type: object
       description: Perfil público de una persona (nunca incluye correo).
-      required: [entityRef, displayName]
+      required: [userId, displayName]
       properties:
-        entityRef: {$ref: '#/components/schemas/Uuid'}
+        userId: {$ref: '#/components/schemas/Uuid'}
         displayName: {$ref: '#/components/schemas/DisplayName'}
         avatarUrl: {type: [string, 'null'], format: uri, description: URL firmada de 1 h; `null` sin avatar (se muestran iniciales).}
     Me:
@@ -1640,7 +1670,6 @@ components:
       required: [id, emailVerified, authProviders, displayName, isAdult, status, role, settings, createdAt]
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
-        entityRef: {$ref: '#/components/schemas/Uuid'}
         email: {type: [string, 'null'], format: email, description: Puede ser el relé de Apple o `null`.}
         emailVerified: {type: boolean}
         authProviders:
@@ -1669,6 +1698,7 @@ components:
     Image:
       type: object
       required: [id, moderationStatus]
+      description: Imagen de avatar (la única imagen que existe en v1; las del mood se retiran en D-040).
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
         url:
@@ -1676,7 +1706,6 @@ components:
           format: uri
           description: URL firmada de lectura (1 h). `null` mientras esté `pending` para quien no es el dueño.
         thumbnailUrl: {type: [string, 'null'], format: uri, description: Miniatura de 400 px.}
-        order: {type: integer, minimum: 1, maximum: 4}
         moderationStatus: {type: string, enum: [pending, approved, rejected]}
     Music:
       type: object
@@ -1707,109 +1736,53 @@ components:
         title: {type: string, maxLength: 200}
         artist: {type: [string, 'null'], maxLength: 200}
         coverUrl: {type: [string, 'null'], format: uri}
-    Video:
+    MusicSummary:
       type: object
-      required: [youtubeId, title, channel, thumbnailUrl]
-      description: Solo identificador y metadatos (caducan en <= 30 días con refresco). Se reproduce solo estando conectado.
+      required: [kind, title]
+      description: Música resumida para mapa y lista (el detalle completo va en `Music`). Sin audio.
       properties:
-        youtubeId: {type: string, pattern: '^[A-Za-z0-9_-]{11}$'}
+        kind: {type: string, enum: [playlist, now_playing]}
         title: {type: string, maxLength: 200}
-        channel: {type: string, maxLength: 200}
-        thumbnailUrl: {type: string, format: uri}
-    VideoInput:
-      type: object
-      required: [youtubeId]
-      description: Identificador devuelto por `/video/validate`; el servidor resuelve el resto de metadatos.
-      x-decision: "El contrato no dice qué envía el cliente en PUT /me/mood para el vídeo; se elige solo youtubeId y el servidor revalida con la caché de videos.list."
-      properties:
-        youtubeId: {type: string, pattern: '^[A-Za-z0-9_-]{11}$'}
-    MatchOf:
-      type: [object, 'null']
-      description: 'Marca "en match con [nombre]". `displayName` es `null` si el origen está en modo fantasma ("en match con alguien"). El objeto es `null` si no hay match.'
-      properties:
-        displayName: {type: [string, 'null']}
+        artist: {type: [string, 'null'], maxLength: 200}
     MoodContent:
       type: object
-      description: Campos editables de un mood. Música y vídeo son mutuamente excluyentes (`422 music_video_exclusive`).
-      required: [title]
+      description: Campos editables del mood (D-040, F10 §4). Sin título, texto, colores, imágenes ni vídeo (backlog).
+      required: [vibe]
       properties:
-        title:
-          type: string
-          minLength: 1
-          maxLength: 60
-          pattern: '^[^\r\n]*\S[^\r\n]*$'
-          description: Obligatorio, <= 60 grafemas, sin saltos de línea ni solo espacios.
-        colorPrimary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
-        colorSecondary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
-        text:
+        vibe: {$ref: '#/components/schemas/Vibe'}
+        phrase:
           type: [string, 'null']
-          maxLength: 280
-          description: <= 280 grafemas (NFC); los enlaces se rechazan con `validation_failed`.
+          maxLength: 60
+          pattern: '^[^\r\n]*$'
+          description: <= 60 grafemas (NFC), una sola línea, sin enlaces (`validation_failed`); solo espacios = vacía. Moderación síncrona <= 5 s.
     MoodInput:
       allOf:
         - $ref: '#/components/schemas/MoodContent'
         - type: object
           properties:
-            imageIds:
-              type: array
-              maxItems: 4
-              uniqueItems: true
-              items: {$ref: '#/components/schemas/Uuid'}
-              description: Imágenes subidas y confirmadas, en orden (máx. 4).
+            openness: {$ref: '#/components/schemas/Openness'}
             music:
               oneOf: [{$ref: '#/components/schemas/MusicInput'}, {type: 'null'}]
-            video:
-              oneOf: [{$ref: '#/components/schemas/VideoInput'}, {type: 'null'}]
     Mood:
       allOf:
         - $ref: '#/components/schemas/MoodContent'
         - type: object
-          required: [id, status, version, images, createdAt, updatedAt]
+          required: [id, status, family, openness, version, listenersCount, createdAt, updatedAt]
           properties:
             id: {$ref: '#/components/schemas/Uuid'}
-            status: {type: string, enum: [active, saved, unpublished, hidden_by_reports]}
-            version: {type: integer, minimum: 1, description: Sube de forma atómica en cada cambio; es el valor de `ETag`/`If-Match`.}
-            images:
-              type: array
-              maxItems: 4
-              items: {$ref: '#/components/schemas/Image'}
+            status: {type: string, enum: [active, unpublished, hidden_by_reports]}
+            family: {$ref: '#/components/schemas/Family'}
+            openness: {$ref: '#/components/schemas/Openness'}
+            version: {type: integer, minimum: 1, description: Sube de forma atómica en cada cambio y no se reinicia; es el valor de `ETag`/`If-Match`.}
             music: {oneOf: [{$ref: '#/components/schemas/Music'}, {type: 'null'}]}
-            video: {oneOf: [{$ref: '#/components/schemas/Video'}, {type: 'null'}]}
-            matchOf: {$ref: '#/components/schemas/MatchOf'}
+            listenersCount: {type: integer, minimum: 0, description: Personas que sintonizan con este mood ahora (sin lista ni nombres). No cuenta a quien lleva > 90 s sin socket.}
             createdAt: {$ref: '#/components/schemas/Timestamp'}
             updatedAt: {$ref: '#/components/schemas/Timestamp'}
-    SavedMood:
-      allOf:
-        - $ref: '#/components/schemas/Mood'
-        - type: object
-          properties:
-            lastUsedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
-            isActive: {type: boolean, description: Marca el guardado que es el mood activo.}
-            sourceMoodId: {oneOf: [{$ref: '#/components/schemas/Uuid'}, {type: 'null'}]}
-    SavedMoodPatch:
-      type: object
-      minProperties: 1
-      description: Edición parcial de un guardado; mismas restricciones que `MoodInput`.
-      properties:
-        title: {type: string, minLength: 1, maxLength: 60, pattern: '^[^\r\n]*\S[^\r\n]*$'}
-        colorPrimary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
-        colorSecondary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
-        text: {type: [string, 'null'], maxLength: 280}
-        imageIds: {type: array, maxItems: 4, uniqueItems: true, items: {$ref: '#/components/schemas/Uuid'}}
-        music: {oneOf: [{$ref: '#/components/schemas/MusicInput'}, {type: 'null'}]}
-        video: {oneOf: [{$ref: '#/components/schemas/VideoInput'}, {type: 'null'}]}
-    SavedMoodPage:
-      allOf:
-        - $ref: '#/components/schemas/Pagination'
-        - type: object
-          required: [items]
-          properties:
-            items: {type: array, maxItems: 10, items: {$ref: '#/components/schemas/SavedMood'}}
     UploadRequest:
       type: object
       required: [kind, contentType, size]
       properties:
-        kind: {type: string, enum: [mood_image, avatar]}
+        kind: {type: string, enum: [avatar], description: 'Solo avatar (D-040: se retira `mood_image`).'}
         contentType: {type: string, enum: [image/jpeg, image/png, image/heic]}
         size: {type: integer, minimum: 1, maximum: 10485760, description: Bytes (máx. 10 MB).}
     UploadTicket:
@@ -1835,94 +1808,218 @@ components:
         lng: {type: number, minimum: -180, maximum: 180}
     NearbyItem:
       type: object
-      required: [entityRef, displayName, center, title, hasMusic, hasVideo, connectedCount, distanceBand]
-      description: Incluye el centro de la celda (`center`), nunca la posición exacta ni la distancia exacta. La app agrupa a quienes comparten `center`.
+      required: [userId, displayName, center, vibe, family, openness, ring]
+      description: Incluye el centro de la celda (`center`), nunca la posición exacta ni la distancia exacta. La app agrupa a quienes comparten `center`. Sin contador de quien sintoniza ni imágenes.
       properties:
-        entityRef: {$ref: '#/components/schemas/Uuid'}
+        userId: {$ref: '#/components/schemas/Uuid'}
         displayName: {$ref: '#/components/schemas/DisplayName'}
         avatarUrl: {type: [string, 'null'], format: uri}
         center: {$ref: '#/components/schemas/LatLng'}
-        title: {type: string, maxLength: 60}
-        colorPrimary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
-        hasMusic: {type: boolean}
-        hasVideo: {type: boolean}
-        connectedCount: {type: integer, minimum: 0}
-        distanceBand: {$ref: '#/components/schemas/DistanceBand'}
-        matchOf: {$ref: '#/components/schemas/MatchOf'}
-        similarity: {$ref: '#/components/schemas/Similarity'}
+        vibe: {$ref: '#/components/schemas/Vibe'}
+        family: {$ref: '#/components/schemas/Family'}
+        phrase: {type: [string, 'null'], maxLength: 60}
+        music: {oneOf: [{$ref: '#/components/schemas/MusicSummary'}, {type: 'null'}]}
+        openness: {$ref: '#/components/schemas/Openness'}
+        compatibility: {$ref: '#/components/schemas/Compatibility'}
+        ring: {$ref: '#/components/schemas/Ring'}
+    Companionship:
+      type: object
+      required: [same, similar]
+      description: |
+        Compañía (nivel 0): datos agregados, sin ids ni nombres. `same` = personas cercanas con mi misma vibra;
+        `similar` = misma familia y distinta vibra (disjuntos). Excluye a quienes están en modo fantasma, a los
+        bloqueados y al propio usuario.
+      properties:
+        same: {type: integer, minimum: 0}
+        similar: {type: integer, minimum: 0}
     NearbyPage:
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          required: [items, companionship]
+          properties:
+            items: {type: array, maxItems: 100, items: {$ref: '#/components/schemas/NearbyItem'}}
+            truncated: {type: boolean, description: '`true` si había más de 100 personas y se recortó (la app muestra `nearby.limit_notice`).'}
+            companionship: {$ref: '#/components/schemas/Companionship'}
+    MoodDetail:
+      type: object
+      required: [userId, displayName, listenersCount, mood]
+      properties:
+        userId: {$ref: '#/components/schemas/Uuid'}
+        displayName: {$ref: '#/components/schemas/DisplayName'}
+        avatarUrl: {type: [string, 'null'], format: uri}
+        ring: {oneOf: [{$ref: '#/components/schemas/Ring'}, {type: 'null'}]}
+        center: {oneOf: [{$ref: '#/components/schemas/LatLng'}, {type: 'null'}]}
+        compatibility: {$ref: '#/components/schemas/Compatibility'}
+        listenersCount: {type: integer, minimum: 0, description: Personas que sintonizan con este mood (solo el número).}
+        canTune:
+          type: boolean
+          description: '`false` si está fuera de radio (el botón Sintonizar se desactiva con explicación).'
+          x-decision: "Campo calculado no definido en el contrato (F20 RF-14); la app puede deducirlo de ring."
+        canExpressInterest:
+          type: boolean
+          description: '`true` si se cumple F35 §4 (ambos `open`, compatibles, en radio, sin bloqueo ni fantasma). Si es `false` y yo no estoy en `open`, la app ofrece activarlo.'
+          x-decision: "Campo calculado añadido por D-040 (F35 RF-01)."
+        mood: {$ref: '#/components/schemas/Mood'}
+    # ------------------------------------------------------------ Conexión
+    ConnectionCreate:
+      type: object
+      required: [ownerId]
+      description: Empieza a sintonizar (D-040). Sustituye a `{ownerRef, mode}`.
+      properties:
+        ownerId: {$ref: '#/components/schemas/Uuid'}
+        replaceExisting:
+          type: boolean
+          default: false
+          description: Si ya hay una sintonía activa, la cierra (`replaced`) y crea la nueva.
+          x-decision: "Campo añadido (F30 RF-03); el contrato no lo define."
+    Connection:
+      type: object
+      required: [id, ownerId, status, startedAt]
+      description: Sintonía (nivel 1). Sin modo, sin `anonymous` y sin snapshot (D-040).
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        ownerId: {$ref: '#/components/schemas/Uuid'}
+        ownerDisplayName: {type: string}
+        status: {type: string, enum: [active, ended]}
+        startedAt: {$ref: '#/components/schemas/Timestamp'}
+        endedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        endReason: {oneOf: [{$ref: '#/components/schemas/EndReason'}, {type: 'null'}]}
+        listenersCount: {type: integer, minimum: 0}
+        mood: {$ref: '#/components/schemas/Mood'}
+    # ------------------------------------------------------------ Interés, coincidencia y contactos (F35)
+    InterestCreate:
+      type: object
+      required: [targetUserId]
+      properties:
+        targetUserId: {$ref: '#/components/schemas/Uuid'}
+    InterestResult:
+      type: object
+      required: [id, status]
+      description: Respuesta de `POST /interests`. `pending` salvo que ya existiera un interés vigente de la otra persona hacia mí (`matched`).
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        status: {type: string, enum: [pending, matched]}
+        matchId: {oneOf: [{$ref: '#/components/schemas/Uuid'}, {type: 'null'}], description: Solo con `matched`.}
+        expiresAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}], description: 'Caducidad (24 h) cuando es `pending`.'}
+    Interest:
+      type: object
+      required: [id, targetUserId, displayName, status, createdAt, expiresAt]
+      description: Interés enviado por mí y vigente. Solo se devuelven los míos (doble ciego).
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        targetUserId: {$ref: '#/components/schemas/Uuid'}
+        displayName: {$ref: '#/components/schemas/DisplayName'}
+        avatarUrl: {type: [string, 'null'], format: uri}
+        status: {type: string, enum: [active]}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+        expiresAt: {$ref: '#/components/schemas/Timestamp', description: '`createdAt + 24 h`.'}
+    InterestPage:
       allOf:
         - $ref: '#/components/schemas/Pagination'
         - type: object
           required: [items]
           properties:
-            items: {type: array, maxItems: 100, items: {$ref: '#/components/schemas/NearbyItem'}}
-    MoodDetail:
+            items: {type: array, items: {$ref: '#/components/schemas/Interest'}}
+    ContactKind:
+      type: string
+      enum: [instagram, whatsapp, telegram, other]
+    Contact:
       type: object
-      required: [entityRef, displayName, connectedCount, mood]
+      required: [kind, value]
+      description: |
+        Contacto que el usuario decide compartir (F35 §6). Se guarda cifrado a nivel de campo y **la app no lo
+        verifica**. Validación por tipo: `instagram` 1-30 `[A-Za-z0-9._]`; `whatsapp` E.164; `telegram` 5-32
+        `[A-Za-z0-9_]`; `other` exige `label` (<= 20) y `value` (<= 60) sin enlaces.
       properties:
-        entityRef: {$ref: '#/components/schemas/Uuid'}
+        kind: {$ref: '#/components/schemas/ContactKind'}
+        value: {type: string, minLength: 1, maxLength: 60}
+        label: {type: [string, 'null'], maxLength: 20, description: Solo con `kind=other` (obligatoria allí).}
+      allOf:
+        - if: {properties: {kind: {const: instagram}}, required: [kind]}
+          then: {properties: {value: {pattern: '^[A-Za-z0-9._]{1,30}$'}, label: {type: 'null'}}}
+        - if: {properties: {kind: {const: whatsapp}}, required: [kind]}
+          then: {properties: {value: {pattern: '^\+[1-9][0-9]{6,14}$'}, label: {type: 'null'}}}
+        - if: {properties: {kind: {const: telegram}}, required: [kind]}
+          then: {properties: {value: {pattern: '^[A-Za-z0-9_]{5,32}$'}, label: {type: 'null'}}}
+        - if: {properties: {kind: {const: other}}, required: [kind]}
+          then:
+            required: [label]
+            properties:
+              label: {type: string, minLength: 1, maxLength: 20}
+              value: {maxLength: 60, pattern: '^(?!.*(https?://|www\.)).+$'}
+    ContactList:
+      type: object
+      required: [contacts]
+      properties:
+        contacts:
+          type: array
+          maxItems: 4
+          description: Como máximo uno por `kind`.
+          items: {$ref: '#/components/schemas/Contact'}
+    MatchChoiceInput:
+      type: object
+      required: [meet]
+      properties:
+        meet: {type: boolean, description: Quiero quedar en persona.}
+        shareContact:
+          oneOf: [{$ref: '#/components/schemas/ContactKind'}, {type: 'null'}]
+          description: Contacto que decido revelar; `null` = no compartir. Debe existir en `/me/contacts`.
+    MatchChoice:
+      type: object
+      required: [meet, updatedAt]
+      description: Mi elección (privada hasta que coincida con la del otro).
+      properties:
+        meet: {type: boolean}
+        shareContact: {oneOf: [{$ref: '#/components/schemas/ContactKind'}, {type: 'null'}]}
+        updatedAt: {$ref: '#/components/schemas/Timestamp'}
+        revealedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}], description: Cuándo se reveló algo por primera vez; a partir de ahí la elección queda bloqueada.}
+    MatchPerson:
+      type: object
+      required: [userId, displayName, vibe, family]
+      description: La otra persona; visible solo tras nacer la coincidencia (F35 §5.4).
+      properties:
+        userId: {$ref: '#/components/schemas/Uuid'}
         displayName: {$ref: '#/components/schemas/DisplayName'}
         avatarUrl: {type: [string, 'null'], format: uri}
-        distanceBand: {oneOf: [{$ref: '#/components/schemas/DistanceBand'}, {type: 'null'}]}
-        center: {oneOf: [{$ref: '#/components/schemas/LatLng'}, {type: 'null'}]}
-        connectedCount: {type: integer, minimum: 0}
-        canConnect:
-          type: boolean
-          description: '`false` si está fuera de radio o el mood está en match (solo cabe el modo `guest`).'
-          x-decision: "Campo calculado no definido en el contrato (F20 RF-14); la app puede deducirlo de distanceBand y matchOf."
-        mood: {$ref: '#/components/schemas/Mood'}
-    # ------------------------------------------------------------ Conexión
-    ConnectionCreate:
+        vibe: {$ref: '#/components/schemas/Vibe'}
+        family: {$ref: '#/components/schemas/Family'}
+        phrase: {type: [string, 'null'], maxLength: 60}
+    MatchReveal:
       type: object
-      required: [ownerRef, mode]
+      description: Lo ya revelado a ambas partes. Nunca incluye ubicación, celda ni distancia exacta.
       properties:
-        ownerRef: {$ref: '#/components/schemas/Uuid'}
-        mode: {$ref: '#/components/schemas/ConnectionMode'}
-        replaceExisting:
-          type: boolean
-          default: false
-          description: Si ya hay una conexión activa, la cierra (`replaced`) y crea la nueva.
-          x-decision: "Campo añadido (F30 RF-03); el contrato no lo define."
-    Connection:
+        meet: {type: boolean, description: Los dos habéis marcado quedar ("Los dos queréis conoceros").}
+        proximity: {type: [string, 'null'], enum: [near, far, null], description: 'Solo con `meet=true`: `near` si ambos tienen presencia de <= 30 min y están dentro del radio; si no, `far`.'}
+        contact: {oneOf: [{$ref: '#/components/schemas/Contact'}, {type: 'null'}], description: Contacto de la otra persona; solo cuando ambos elegisteis compartir contacto.}
+    Match:
       type: object
-      required: [id, ownerRef, mode, anonymous, status, startedAt]
+      required: [id, status, createdAt]
+      description: |
+        Coincidencia (`match`): dos personas se han interesado mutuamente (F35). `ended` y `expired` no llevan datos
+        personales (`other=null`). `expiresAt` solo aplica en `pending_choice` (48 h); `null` en `agreed`.
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
-        ownerRef: {$ref: '#/components/schemas/Uuid'}
-        ownerDisplayName: {type: string}
-        mode: {$ref: '#/components/schemas/ConnectionMode'}
-        anonymous: {type: boolean, description: Inmutable una vez creada la conexión.}
-        status: {type: string, enum: [active, ended]}
-        startedAt: {$ref: '#/components/schemas/Timestamp'}
-        endedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
-        endReason: {oneOf: [{$ref: '#/components/schemas/EndReason'}, {type: 'null'}]}
-        connectedCount: {type: integer, minimum: 0}
-        mood: {$ref: '#/components/schemas/Mood'}
-    OwnerConnectionEntry:
-      type: object
-      required: [connectionId, mode, anonymous]
-      properties:
-        connectionId: {$ref: '#/components/schemas/Uuid'}
-        displayName: {type: [string, 'null'], description: '`null` si es anónimo ("Anónimo").'}
-        avatarUrl: {type: [string, 'null'], format: uri}
-        mode: {$ref: '#/components/schemas/ConnectionMode'}
-        anonymous: {type: boolean}
-    OwnerCounters:
-      type: object
-      required: [total, matches, list]
-      properties:
-        total: {type: integer, minimum: 0}
-        matches: {type: integer, minimum: 0}
-        list:
-          type: array
-          items: {$ref: '#/components/schemas/OwnerConnectionEntry'}
+        status: {type: string, enum: [pending_choice, agreed, ended, expired]}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+        expiresAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        compatibility: {$ref: '#/components/schemas/Compatibility'}
+        other: {oneOf: [{$ref: '#/components/schemas/MatchPerson'}, {type: 'null'}]}
+        myChoice: {oneOf: [{$ref: '#/components/schemas/MatchChoice'}, {type: 'null'}]}
+        reveal: {oneOf: [{$ref: '#/components/schemas/MatchReveal'}, {type: 'null'}]}
+    MatchPage:
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          required: [items]
+          properties:
+            items: {type: array, items: {$ref: '#/components/schemas/Match'}}
     # ------------------------------------------------------------ Bloqueos / reportes / analítica
     Block:
       type: object
-      required: [entityRef, displayName, createdAt]
+      required: [userId, displayName, createdAt]
       properties:
-        entityRef: {$ref: '#/components/schemas/Uuid'}
+        userId: {$ref: '#/components/schemas/Uuid'}
         displayName: {type: string}
         avatarUrl: {type: [string, 'null'], format: uri}
         createdAt: {$ref: '#/components/schemas/Timestamp'}
@@ -1939,10 +2036,10 @@ components:
       description: Motivos de F40 §4 (los de "menor de edad" se priorizan).
     ReportInput:
       type: object
-      required: [targetType, targetRef, reason]
+      required: [targetType, targetId, reason]
       properties:
         targetType: {type: string, enum: [user, mood]}
-        targetRef: {$ref: '#/components/schemas/Uuid'}
+        targetId: {$ref: '#/components/schemas/Uuid', description: '`userId` de la persona (el mood es 1:1 con ella).'}
         reason: {$ref: '#/components/schemas/ReportReason'}
         text: {type: [string, 'null'], maxLength: 280}
     Report:
@@ -1957,8 +2054,8 @@ components:
         createdAt: {$ref: '#/components/schemas/Timestamp'}
     AnalyticsEventName:
       type: string
-      enum: [app_open, onboarding_step, mood_published, connection_started, connection_ended, propagation_latency, client_error]
-      description: Eventos mínimos de F51 RF-08.
+      enum: [app_open, onboarding_step, mood_published, connection_started, connection_ended, interest_sent, match_created, match_agreed, propagation_latency, client_error]
+      description: Eventos mínimos de F51 RF-08 más los de F35 §15. Nunca contenido de contactos ni identidades de la otra persona.
     AnalyticsEvent:
       type: object
       required: [name, occurredAt]
@@ -2005,11 +2102,11 @@ components:
             items: {type: array, items: {$ref: '#/components/schemas/AllowlistEntry'}}
     AdminReport:
       type: object
-      required: [id, targetType, targetRef, reason, reporterCount, status, snapshot, createdAt]
+      required: [id, targetType, targetId, reason, reporterCount, status, snapshot, createdAt]
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
         targetType: {type: string, enum: [user, mood]}
-        targetRef: {$ref: '#/components/schemas/Uuid'}
+        targetId: {$ref: '#/components/schemas/Uuid'}
         reason: {$ref: '#/components/schemas/ReportReason'}
         text: {type: [string, 'null'], maxLength: 280}
         reporterCount: {type: integer, minimum: 1}
@@ -2046,19 +2143,19 @@ components:
     # ------------------------------------------------------------ WebSocket (informativo)
     WsSubscribe:
       type: object
-      description: Cliente -> servidor. Abre una suscripción; el servidor decide el rol (dueño si `entityRef` es el propio, conectado si hay conexión activa, observador si no) y responde con `subscribed` o `error`. **WebSocket no es expresable en OpenAPI; este esquema es informativo.**
-      required: [type, entityRef]
+      description: Cliente -> servidor. Abre una suscripción; el servidor decide el rol (dueño si `userId` es el propio, oyente si hay sintonía activa, observador si no) y responde con `subscribed` o `error`. **WebSocket no es expresable en OpenAPI; este esquema es informativo.**
+      required: [type, userId]
       properties:
         type: {type: string, const: subscribe}
-        entityRef: {$ref: '#/components/schemas/Uuid'}
+        userId: {$ref: '#/components/schemas/Uuid'}
         lastVersion: {type: integer, minimum: 0, description: Última `version` conocida; si hay cambios se reenvía `mood.updated`.}
     WsUnsubscribe:
       type: object
       description: Cliente -> servidor. Cierra la suscripción (el observador la cierra al salir del detalle).
-      required: [type, entityRef]
+      required: [type, userId]
       properties:
         type: {type: string, const: unsubscribe}
-        entityRef: {$ref: '#/components/schemas/Uuid'}
+        userId: {$ref: '#/components/schemas/Uuid'}
     WsPing:
       type: object
       description: Cliente -> servidor. Cada 30 s; sin latido en 90 s el socket se da por caído.
@@ -2080,27 +2177,27 @@ components:
     WsSubscribed:
       type: object
       description: Servidor -> cliente. Confirma la suscripción con su rol y la versión actual; si `version > lastVersion` va seguido de un `mood.updated`.
-      required: [type, entityRef, role, version]
+      required: [type, userId, role, version]
       properties:
         type: {type: string, const: subscribed}
-        entityRef: {$ref: '#/components/schemas/Uuid'}
-        role: {type: string, enum: [owner, connected, observer]}
+        userId: {$ref: '#/components/schemas/Uuid'}
+        role: {type: string, enum: [owner, listener, observer]}
         version: {type: integer, minimum: 0}
     WsError:
       type: object
-      description: Servidor -> cliente. Suscripción rechazada o mensaje inválido. `code` es un `ErrorCode` (p. ej. `not_found` para una entidad bloqueada, oculta o desconocida; sin revelar el motivo).
+      description: Servidor -> cliente. Suscripción rechazada o mensaje inválido. `code` es un `ErrorCode` (p. ej. `not_found` para una persona bloqueada, oculta o desconocida; sin revelar el motivo).
       required: [type, code]
       properties:
         type: {type: string, const: error}
         code: {$ref: '#/components/schemas/ErrorCode'}
-        entityRef: {$ref: '#/components/schemas/Uuid'}
+        userId: {$ref: '#/components/schemas/Uuid'}
     WsMoodUpdated:
       type: object
-      description: Servidor -> cliente (dueño, conectado, observador; también en el canal del viewer en match, un solo nivel). El dueño lo recibe cuando cambia el estado de moderación de su mood o de sus imágenes. Incluye `owner` con el nombre y el avatar actuales (los cambios de perfil se propagan por aquí).
-      required: [type, entityRef, version, mood]
+      description: Servidor -> cliente (dueño, oyente, observador). El dueño lo recibe también cuando cambia el estado de moderación de su mood o se fuerza `openness=company` (fantasma). Incluye `owner` con el nombre y el avatar actuales (los cambios de perfil se propagan por aquí).
+      required: [type, userId, version, mood]
       properties:
         type: {type: string, const: mood.updated}
-        entityRef: {$ref: '#/components/schemas/Uuid'}
+        userId: {$ref: '#/components/schemas/Uuid'}
         version: {type: integer, minimum: 1}
         owner:
           type: object
@@ -2110,36 +2207,47 @@ components:
         mood: {$ref: '#/components/schemas/Mood'}
     WsMoodUnpublished:
       type: object
-      description: Servidor -> cliente (conectado, observador).
-      required: [type, entityRef]
+      description: Servidor -> cliente (oyente, observador).
+      required: [type, userId]
       properties:
         type: {type: string, const: mood.unpublished}
-        entityRef: {$ref: '#/components/schemas/Uuid'}
+        userId: {$ref: '#/components/schemas/Uuid'}
     WsConnectionEnded:
       type: object
-      description: Servidor -> cliente (conectado). El texto visible es siempre genérico, salvo `owner_unpublished`.
+      description: Servidor -> cliente (oyente). El texto visible es siempre genérico, salvo `owner_unpublished`.
       required: [type, reason]
       properties:
         type: {type: string, const: connection.ended}
         reason: {$ref: '#/components/schemas/EndReason'}
-    WsOwnerCounters:
-      type: object
-      description: Servidor -> cliente, solo al dueño.
-      required: [type, total, matches, list]
-      properties:
-        type: {type: string, const: owner.counters}
-        total: {type: integer, minimum: 0}
-        matches: {type: integer, minimum: 0}
-        list:
-          type: array
-          items: {$ref: '#/components/schemas/OwnerConnectionEntry'}
     WsMoodCounter:
       type: object
-      description: Servidor -> cliente (dueño, conectados y observadores). Máximo uno por segundo por canal. Quien no es dueño solo ve el contador, nunca la lista.
-      required: [type, total]
+      description: Servidor -> cliente (dueño, oyentes y observadores). Máximo uno por segundo por canal. Solo el número (`listenersCount`), nunca una lista.
+      required: [type, userId, listenersCount]
       properties:
         type: {type: string, const: mood.counter}
-        total: {type: integer, minimum: 0}
+        userId: {$ref: '#/components/schemas/Uuid'}
+        listenersCount: {type: integer, minimum: 0}
+    WsMatchCreated:
+      type: object
+      description: Servidor -> cliente, **solo a los dos participantes** (canal de usuario, sin `subscribe`). Nace la coincidencia.
+      required: [type, match]
+      properties:
+        type: {type: string, const: match.created}
+        match: {$ref: '#/components/schemas/Match'}
+    WsMatchUpdated:
+      type: object
+      description: Servidor -> cliente, solo a los participantes. Cambia el estado, la elección propia o lo revelado (nunca se emite la elección del otro hasta que coincidan).
+      required: [type, match]
+      properties:
+        type: {type: string, const: match.updated}
+        match: {$ref: '#/components/schemas/Match'}
+    WsMatchEnded:
+      type: object
+      description: Servidor -> cliente, solo a los participantes. La coincidencia terminó (cualquiera la terminó, bloqueo, despublicación, borrado de cuenta o caducidad); sin motivo.
+      required: [type, matchId]
+      properties:
+        type: {type: string, const: match.ended}
+        matchId: {$ref: '#/components/schemas/Uuid'}
     WsPong:
       type: object
       description: Servidor -> cliente, respuesta a `ping`.
@@ -2154,8 +2262,10 @@ components:
         - $ref: '#/components/schemas/WsMoodUpdated'
         - $ref: '#/components/schemas/WsMoodUnpublished'
         - $ref: '#/components/schemas/WsConnectionEnded'
-        - $ref: '#/components/schemas/WsOwnerCounters'
         - $ref: '#/components/schemas/WsMoodCounter'
+        - $ref: '#/components/schemas/WsMatchCreated'
+        - $ref: '#/components/schemas/WsMatchUpdated'
+        - $ref: '#/components/schemas/WsMatchEnded'
         - $ref: '#/components/schemas/WsPong'
       discriminator:
         propertyName: type
@@ -2165,6 +2275,8 @@ components:
           mood.updated: '#/components/schemas/WsMoodUpdated'
           mood.unpublished: '#/components/schemas/WsMoodUnpublished'
           connection.ended: '#/components/schemas/WsConnectionEnded'
-          owner.counters: '#/components/schemas/WsOwnerCounters'
           mood.counter: '#/components/schemas/WsMoodCounter'
+          match.created: '#/components/schemas/WsMatchCreated'
+          match.updated: '#/components/schemas/WsMatchUpdated'
+          match.ended: '#/components/schemas/WsMatchEnded'
           pong: '#/components/schemas/WsPong'

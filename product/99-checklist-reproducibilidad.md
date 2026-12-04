@@ -1,6 +1,6 @@
 # 99 — Checklist de reproducibilidad
 
-- **Estado:** v0.1 · **Última actualización:** 2026-12-03
+- **Estado:** v0.2 · **Última actualización:** 2026-12-04 (añadida la Ronda 3 tras **D-040**)
 - **Objetivo:** que un agente (o persona) sin contexto previo pueda generar la app **Mood** desde cero leyendo solo `product/`. Este documento indica el orden de lectura, qué está cerrado y qué falta.
 
 ## 1. Orden de lectura para generar la app
@@ -75,10 +75,37 @@ Cada cambio de alcance o regla debe: (1) registrarse en `02-decisiones.md`, (2) 
 ## Ronda 2 (2026-12-04): resultado y pendientes
 Dos agentes sin contexto (backend e iOS) reportaron ~80 puntos; los bloqueantes se cerraron en D-039. **Precedencia ampliada:** `02-decisiones.md` > `contrato-tecnico.md` y `openapi.yaml` > `diseno-ux.md` > `maquetas.md` > `catalogo-textos.md`, `privacidad-permisos.md` > PRD > `modelo-de-datos.md` y `stack-y-arquitectura.md` (orientativos).
 
-**Pendientes priorizados (siguiente ronda):**
+**Pendientes priorizados (siguiente ronda):** *(parte obsoleta tras D-040: ver «Ronda 3», apartado (a))*
 1. Backend: esquema SQL normativo (tablas faltantes y enums en inglés); efectos de cada sanción de moderación (ocultar, suspender, banear, avisar) y endpoints de levantar sanciones; proveedor de moderación y reglas de imágenes dudosas; precedencia de validaciones al conectar y veto de 24 h; trabajos programados con bloqueo entre instancias; límites y tolerancias.
 2. Cuentas: sesiones y refresco (familia, 6.ª sesión), correo transaccional y variables de entorno completas, borrado con reautenticación en servidor, aceptación de términos, ajustes (PATCH parcial).
 3. Contenido: validación de texto (enlaces, grafemas, Unicode), subida y proceso de imágenes, YouTube (motivos, caché, IFrame), metadatos de música.
 4. Cliente: ciclo del WebSocket (reconexión, segundo plano), push (registro, carga útil, toque), enlaces profundos e invitación, onboarding con progreso, colores y contraste, pantallas sin maqueta (bienvenida, ajustes, mis moods, reportar), accesibilidad por pantalla, entornos de compilación.
 5. Pequeños: control Similares duplicado, reportes por usuario o mood, presencia al cerrar sesión, `canConnect` con motivos.
 
+## Ronda 3 — tras D-040
+Nuevo concepto (compañía y compatibilidad por niveles, D-040): `00-vision.md`, F10, F30, F35, `diseno-ux.md`, `maquetas.md` y `catalogo-textos.md` ya están alineados; `contrato-tecnico.md`, `openapi.yaml`, F01, F20, F23, F40, F51, F60, `modelo-de-datos.md` y `privacidad-permisos.md` **aún no** (ver (b)). Precedencia sin cambios (ronda 2).
+
+### (a) Puntos de la ronda 2 obsoletos o vigentes
+**Obsoletos (retirados por D-040, no hay que resolverlos):** subida y proceso de imágenes y su moderación; YouTube (motivos, caché, IFrame, cuota, F07/F14); metadatos de vídeo; Match espejo y sus cadenas; lista de conectados, marcas Invitado/Match, anónimo y orden del dueño; expulsar y veto de 24 h (`connection_unavailable`); radio configurable; "Similares" y similitud ΔE2000+Jaccard; moods guardados y vista previa de guardados (F16); título y texto largo y su validación; `error.music_video_exclusive`; paginación de la lista del dueño; control "Similares" duplicado; pantalla "Mis moods". También "Hide My Email vs allowlist" y pesos de similitud dejan de bloquear.
+**Siguen vigentes:** esquema SQL normativo (con tablas nuevas, ver (b)); efectos de las sanciones de moderación y levantarlas (la moderación ahora solo cubre la **frase**, el nombre y los reportes); trabajos programados con bloqueo entre instancias; límites y tolerancias; sesiones y refresco, correo transaccional, borrado con reautenticación, aceptación de términos, ajustes (PATCH parcial); validación de texto (enlaces, grafemas) solo para la frase; ciclo del WebSocket (reconexión, 15 min, segundo plano); push (registro, carga útil, toque); enlaces profundos e invitación; onboarding con progreso; accesibilidad por pantalla; entornos de compilación; metadatos de música; presencia al cerrar sesión; reportes por usuario.
+**Reformulados:** "`canConnect` con motivos" pasa a `canTune` y `canExpressInterest` con motivos; "colores y contraste" pasa a la tabla fija de 12 vibras (F10 §4.1); "precedencia de errores de conexión" pasa a la de F30/F35.
+
+### (b) Puntos nuevos a verificar en una futura ronda
+1. **Compatibilidad:** definición exacta (`same` = misma vibra, `similar` = misma familia), cálculo en servidor, qué ve cada parte, y que la afinidad musical **no** interviene (D-035); contrato y OpenAPI sin las rutas de F35 §9.
+2. **Doble ciego:** respuesta idéntica (`pending`) exista o no interés recíproco; sin indicios temporales ni de errores (`404` en bloqueos); condición de carrera si los dos envían a la vez; mitigación del sondeo (10 intereses/24 h, 7 días de espera).
+3. **Compañía (nivel 0):** qué cuenta ("misma vibra o familia"), si incluye fantasma, umbral mínimo para no revelar a una persona concreta, y frecuencia de actualización.
+4. **Contactos cifrados:** cifrado a nivel de campo, clave y rotación, quién puede leer, borrado con la cuenta, registros sin valores, etiqueta de privacidad de Apple.
+5. **Trabajos de caducidad:** intereses (24 h) y coincidencias (48 h) cada ≤ 5 min, idempotencia, retirada al pasar a `company`, fantasma, bloqueo o despublicar.
+6. **Seguridad de encuentros:** `near`/`far` sin ubicación ni celda; revelado simultáneo y atómico; "Esto no va bien", bloqueo que deshace la coincidencia; reincidencia que excluye del flujo; edad 18+; revisión legal y política de Apple (calificación por edad).
+7. **Sintonizar:** contador agregado sin lista, fantasma que cuenta, una sola sintonía, `endReason` sin `expelled`.
+8. **Textos nuevos:** claves de `catalogo-textos.md` §15–§18 (marcadas "propuesto"), `interest.expired*`, nombres de las 4 familias, cadencia de los dos pushes, y que ningún texto sugiera rechazo.
+9. **Mapas y UX:** rejilla de vibras con VoiceOver, color + icono, contraste de las 12 vibras, ubicación de intereses y coincidencias en "Mi mood".
+10. **Documentos por alinear:** F01 (contactos, 18+), F20 (compañía, detalle), F23 (radio fijo), F40 (seguridad de encuentros, RF-05), F51 (pushes de coincidencia), F60 (trabajos), `modelo-de-datos.md`, `privacidad-permisos.md` (cámara solo para avatar).
+
+### (c) Lista priorizada
+1. **Bloqueantes:** contrato y OpenAPI de F35 §9 (rutas, errores, WebSocket `match.*`); modelo de datos de `Interest`, `Match`, `MatchChoice`, `Contact`; elegibilidad y doble ciego sin filtraciones; cifrado de contactos.
+2. **Seguridad y legal:** consejos de seguridad, reportar/bloquear desde la coincidencia, 18+, política de Apple, revisión legal.
+3. **Backend:** trabajos de caducidad, límites, compañía agregada, sintonizar sin lista.
+4. **Cliente:** editor de vibras, resumen de compañía, flujo de interés y coincidencia, Mis contactos, pushes.
+5. **Textos y accesibilidad:** confirmar claves "propuesto" y VoiceOver de la rejilla y el revelado.
+6. **Alineación de PRD restantes** (punto 10 de (b)) y actualizar las cifras de las secciones 3 y 6 de este checklist.
