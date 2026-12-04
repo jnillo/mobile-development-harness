@@ -33,7 +33,7 @@ Permitir que una persona adulta cree su cuenta, defina cómo se muestra, conecte
 
 ### Registro e inicio de sesión (F01)
 - **RF-01:** La pantalla de bienvenida ofrece "Continuar con Apple", "Continuar con Google" y "Continuar con correo".
-- **RF-02:** Con correo: campos correo y contraseña (mín. 10 caracteres, no en lista de contraseñas comunes); se envía un **correo de verificación** y no se puede continuar hasta verificarlo.
+- **RF-02:** Con correo: campos correo y contraseña (mín. 10 caracteres, no en lista de contraseñas comunes); se envía un **código de 6 dígitos** al correo (caduca a los 15 min, 5 intentos, reenvío cada 60 s) y no se puede continuar hasta introducirlo (D-033, `contrato-tecnico.md` §3).
 - **RF-03:** Recuperar contraseña por correo con un **código de 6 dígitos** que se introduce en la app: caduca a los 15 min, 5 intentos y reenvío cada 60 s (D-033, `contrato-tecnico.md` §3).
 - **RF-04:** Tras la primera autenticación (cualquier método), si no hay cuenta, se pasa a pedir fecha de nacimiento y aceptación de términos (F44). Si es < 18, se rechaza (D-023).
 - **RF-05:** Si una cuenta existente se intenta crear con otro método y el mismo correo verificado, se pide iniciar sesión por el método original y vincular (no se duplican cuentas).

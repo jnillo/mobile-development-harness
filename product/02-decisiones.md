@@ -201,3 +201,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Decisión (validada por el usuario):** correo de soporte y apelación `support@mood.app`; palabra de confirmación de borrado `BORRAR` (es) / `DELETE` (en); el veto de 24 h tras 3 expulsiones responde `403 connection_unavailable` (código nuevo, sin revelar el motivo); se aceptan como contrato los valores por defecto de los 26 `x-todo` del OpenAPI.
 - **Efecto:** `contrato-tecnico.md` §11–§13, `openapi.yaml` (marcas `x-todo` → `x-decision`; queda solo el `x-todo` de las URLs reales), `catalogo-textos.md` (contradicciones 9, 11 y 12 resueltas).
 - **Pendiente:** registrar el dominio `mood.app`, URLs reales de los entornos, 9 contradicciones restantes del catálogo.
+
+## D-037 · 2026-12-04 · Contradicciones del catálogo de textos resueltas
+- **Decisión:** se resuelven las contradicciones 1–8, 10 y 13 del catálogo siguiendo la precedencia (D > contrato > UX > PRD): F01 RF-02 usa código de 6 dígitos; F40 RF-14/RF-21 y la tabla de reporte pasan a `409 already_reported` y sin reporte desde el perfil (sin pantalla en v1); diseno-ux muestra Expulsar y ⋯ por conectado. Las 3, 4, 5, 7, 8 y 13 ya estaban alineadas.
+- **Pendiente:** contradicción 14 (nombre y logotipo definitivos de la app).

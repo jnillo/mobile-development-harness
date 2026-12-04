@@ -31,7 +31,7 @@ Otras superficies modales: editor, reportar, onboarding, solicitud de acceso a l
 | Detalle de mood (hoja inferior) | Orden: título, color/carátula de mood, texto, carrusel de imágenes (sin avance automático), vídeo **como miniatura con botón de reproducir** (el reproductor solo estando conectado), música (sin audio hasta conectar), contador de conectados, botón **Conectarme** con las opciones **Entrar como invitado** / **Hacer match**, ⋯ (Reportar, Bloquear) |
 | Conectado | Banner persistente "Conectado a [nombre]", botón Desconectar, mute de música, aviso de cambio de playlist |
 | Mi mood (editor) | Título, color, texto, imágenes, música, vídeo, previsualizar, publicar |
-| Dueño | Contador y lista de conectados con marca Invitado/Match |
+| Dueño | Contador y lista de conectados con marca Invitado/Match, y acciones Expulsar y ⋯ (Reportar, Bloquear) por conectado |
 | Reportar / Bloquear | Hoja de motivos |
 | Ajustes | Perfil, cuentas conectadas, fantasma, bloqueados, notificaciones, idioma, legal, borrar cuenta |
 

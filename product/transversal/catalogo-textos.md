@@ -546,17 +546,17 @@ Las etiquetas describen; las pistas (`hint`) dicen el resultado. Los estados nun
 | a11y.empty.nearby | No hay moods cerca ahora | There are no moods nearby right now | |
 
 ## Contradicciones y huecos detectados entre documentos
-1. **Verificación y recuperación de contraseña:** F01 RF-02/RF-03 hablan de "correo de verificación" y de un **enlace de un solo uso que caduca a las 60 minutos** (sic); `contrato-tecnico.md` §2/§3 fija un **código de 6 dígitos, 15 min, 5 intentos**. Se siguió el contrato (precedencia). F01 RF-03 debería actualizarse.
-2. **Tokens de Spotify:** `privacidad-permisos.md` §1 dice "Servidor cifrado" y F01 RF-19/§8 mencionan tokens remotos y `tokens cifrados`; D-033, F15 §12, F60 RF-19 y contrato §10 dicen **solo en el dispositivo**. Afecta al texto de privacidad y a `settings.spotify.disconnect.*`.
-3. **Cadencia de pushes:** F51 RF-03 (1 push cada 5 min, máx. 10/día; silencio ❓) frente a contrato §3 (primer push a los 60 s, luego agrupa en 10 min; silencio 23:00–08:00 fijo). Afecta a `push.connected.*`; no cambia el texto.
-4. **Etiqueta del botón de invitado:** F30 RF-01/F22 RF-14 "Entrar como invitado" frente a diseno-ux §3 "Conectar como invitado". Se usó la de los PRD.
-5. **Texto de mood despublicado:** F22 RF-17 "**Este** mood ya no está disponible" (detalle) frente a F30 RF-08 y contrato §7 "**El** mood ya no está disponible" (conexión). Se mantuvieron dos claves (`detail.unavailable`, `connect.owner_unpublished`).
-6. **Reportar dos veces:** F40 §4 "una sola vez" y contrato §11 `already_reported` (409) frente a F40 RF-21 "reportes repetidos... se ignoran" (sin error visible). Se mostró un mensaje para `already_reported`.
-7. **Enlaces en el texto del mood:** F10 §4/§14 (D-014) dicen "texto plano, no clicables" (sugiere permitir texto con URL); contrato §3 los **rechaza** con `validation_failed`. Se siguió el contrato (`error.validation.no_links`).
-8. **Valor de `endReason`:** F23 RF-12 y §5 usan `expulsado`; contrato §7 y F30 §9 usan `expelled` (no afecta al texto: siempre "La conexión terminó").
+1. **Verificación y recuperación de contraseña:** ✅ **Resuelto (D-037)**. F01 RF-02/RF-03 hablan de "correo de verificación" y de un **enlace de un solo uso que caduca a las 60 minutos** (sic); `contrato-tecnico.md` §2/§3 fija un **código de 6 dígitos, 15 min, 5 intentos**. Se siguió el contrato (precedencia). F01 RF-03 debería actualizarse.
+2. **Tokens de Spotify:** ✅ **Resuelto (D-037)**. `privacidad-permisos.md` §1 dice "Servidor cifrado" y F01 RF-19/§8 mencionan tokens remotos y `tokens cifrados`; D-033, F15 §12, F60 RF-19 y contrato §10 dicen **solo en el dispositivo**. Afecta al texto de privacidad y a `settings.spotify.disconnect.*`.
+3. **Cadencia de pushes:** ✅ **Resuelto (D-037)**. F51 RF-03 (1 push cada 5 min, máx. 10/día; silencio ❓) frente a contrato §3 (primer push a los 60 s, luego agrupa en 10 min; silencio 23:00–08:00 fijo). Afecta a `push.connected.*`; no cambia el texto.
+4. **Etiqueta del botón de invitado:** ✅ **Resuelto (D-037)**. F30 RF-01/F22 RF-14 "Entrar como invitado" frente a diseno-ux §3 "Conectar como invitado". Se usó la de los PRD.
+5. **Texto de mood despublicado:** ✅ **Resuelto (D-037)**. F22 RF-17 "**Este** mood ya no está disponible" (detalle) frente a F30 RF-08 y contrato §7 "**El** mood ya no está disponible" (conexión). Se mantuvieron dos claves (`detail.unavailable`, `connect.owner_unpublished`).
+6. **Reportar dos veces:** ✅ **Resuelto (D-037)**. F40 §4 "una sola vez" y contrato §11 `already_reported` (409) frente a F40 RF-21 "reportes repetidos... se ignoran" (sin error visible). Se mostró un mensaje para `already_reported`.
+7. **Enlaces en el texto del mood:** ✅ **Resuelto (D-037)**. F10 §4/§14 (D-014) dicen "texto plano, no clicables" (sugiere permitir texto con URL); contrato §3 los **rechaza** con `validation_failed`. Se siguió el contrato (`error.validation.no_links`).
+8. **Valor de `endReason`:** ✅ **Resuelto (D-037)**. F23 RF-12 y §5 usan `expulsado`; contrato §7 y F30 §9 usan `expelled` (no afecta al texto: siempre "La conexión terminó").
 9. **Veto de 24 h tras 3 expulsiones** (F23 RF-15): ✅ resuelto en D-036 con `403 connection_unavailable` y el texto `error.connection_unavailable`.
-10. **Superficies de "Reportar":** diseno-ux §3 solo lo coloca en el ⋯ del detalle; F40 RF-14 también en la lista de conectados y en el perfil (que no tiene pantalla propia en v1).
+10. **Superficies de "Reportar":** ✅ **Resuelto (D-037)**. diseno-ux §3 solo lo coloca en el ⋯ del detalle; F40 RF-14 también en la lista de conectados y en el perfil (que no tiene pantalla propia en v1).
 11. **Correo de soporte/apelación:** ✅ resuelto en D-036: `{supportEmail}` = `support@mood.app`.
 12. **Palabra de confirmación de borrado:** ✅ resuelto en D-036: `BORRAR` (es) / `DELETE` (en).
-13. **Referencias obsoletas menores:** `99-checklist-reproducibilidad.md` aún remite a "D-026 (beta de 10)" cuando D-030 fijó 5; no afecta a textos.
+13. **Referencias obsoletas menores:** ✅ **Resuelto (D-037)**. `99-checklist-reproducibilidad.md` aún remite a "D-026 (beta de 10)" cuando D-030 fijó 5; no afecta a textos.
 14. **Hueco de copy:** diseno-ux §9 deja ❓ el nombre y logotipo definitivos; el catálogo usa "Mood" (D-028, nombre de trabajo) en `auth.underage.*`, `beta.closed.*`, `plist.*`, `push.*`.
