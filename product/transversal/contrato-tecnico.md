@@ -101,11 +101,44 @@ Estados: `active` → `ended`. Modos `guest` y `match` conmutables (`PATCH`). Mo
 - YouTube: el servidor usa su clave de API; un `videos.list` por validación; si la cuota se agota → `503 video_quota`.
 
 ## 11. Catálogo de errores
-`validation_failed` 422 · `music_video_exclusive` 422 · `version_conflict` 409 · `beta_closed` 403 · `age_restricted` 403 · `terms_required` 403 · `account_suspended` 403 · `out_of_range` 403 · `ghost_cannot_match` 409 · `match_chain` 409 · `already_connected` 409 · `already_reported` 409 · `mood_hidden` 403 · `presence_implausible` 422 · `rate_limited` 429 · `unauthorized` 401 · `not_found` 404 · `video_quota` 503.
+`validation_failed` 422 · `music_video_exclusive` 422 · `version_conflict` 409 · `beta_closed` 403 · `age_restricted` 403 · `terms_required` 403 · `account_suspended` 403 · `out_of_range` 403 · `ghost_cannot_match` 409 · `match_chain` 409 · `already_connected` 409 · `already_reported` 409 · `mood_hidden` 403 · `presence_implausible` 422 · `rate_limited` 429 · `unauthorized` 401 · `not_found` 404 · `video_quota` 503 · `connection_unavailable` 403 (veto de 24 h tras 3 expulsiones del mismo dueño).
 
 ## 12. Configuración del proyecto
+- **Correo de soporte y apelación:** `support@mood.app` (variable `{supportEmail}` de los textos; el dominio debe registrarse antes de la beta).
 - **Bundle ID:** `com.jnillo.mood` (por defecto; también el `Referer` de YouTube `https://com.jnillo.mood`).
 - **Entornos y URLs:** `https://api-dev…`, `https://api-staging…`, `https://api…` (se fijan al contratar el PaaS).
 - **Capabilities:** Sign in with Apple, Push Notifications. Esquema URL de retorno de Spotify: `mood://spotify-callback`.
 - **Repositorio:** monorepo `ios/` y `backend/`; Go 1.23+, `chi`, `pgx`, `goose`, `coder/websocket`, PostgreSQL 16, almacenamiento compatible S3.
 - **Variables de entorno obligatorias:** `APP_ENV`, `DATABASE_URL`, `JWT_PRIVATE_KEY`, `YOUTUBE_API_KEY`, `MODERATION_API_KEY`, `APNS_KEY`, `HMAC_SECRET`. Con `APP_ENV=production` el generador de simulados **no arranca**.
+
+## 13. Decisiones adoptadas desde el OpenAPI (D-036)
+Los huecos que el contrato dejaba abiertos se resuelven con los valores por defecto elegidos en `backend/openapi.yaml` (marcados `x-decision`). Además: error `403 connection_unavailable` para el veto de 24 h; correo de soporte `support@mood.app`; palabra de borrado `BORRAR` (es) / `DELETE` (en).
+
+| Elemento | Decisión |
+|---|---|
+| `POST /auth/email/verify` | El contrato no define ruta de reenvío del código; se asume repetir register/forgot (respuesta neutra). |
+| `POST /auth/refresh` | El contrato no fija el límite de /auth/refresh; se aplica el de acceso por IP. |
+| `PATCH /me` | Superar los 3 cambios/30 días devuelve 422 validation_failed con fields.displayName=name_change_limit (el catálogo §11 no tiene código propio). El cambio de correo (F01 RF-12) no tiene ruta en el contrato §2. |
+| `DELETE /me` | El contrato no define reautenticación en el servidor para DELETE /me; la doble confirmación es solo de la app (F01 RF-28). |
+| `PUT /me/settings` | notifyConnections (F51 RF-04, Ajustes -> Notificaciones) no figura en la lista de ajustes del contrato §2; se añade como campo opcional. |
+| `POST /me/devices` | Campo no definido en el contrato; útil para APNs sandbox/production. |
+| `PUT /me/avatar` | El contrato no da límite específico para el avatar; se aplica el de publicar/editar. |
+| `PUT /me/mood` | Editar durante un match activo no tiene código propio en §11; se usa 409 already_connected. Sin mood previo, If-Match se omite. |
+| `DELETE /me/mood` | Despublicar en match: 409 already_connected (sin código propio en §11). |
+| `POST /me/saved-moods` | El contrato no da código propio para exceder 10 guardados; se usa 422 validation_failed. |
+| `POST /me/saved-moods/{id}/activate` | confirmEndMatch no está en el contrato; refleja F16 RF-04. Sin confirmar durante un match -> 409 already_connected. |
+| `POST /video/validate` | Los motivos concretos de rechazo en fields.url no están enumerados en el contrato. |
+| `GET /nearby` | Si el solicitante no tiene presencia vigente se devuelve 200 con items vacío (el contrato no define error). |
+| `POST /connections` | replaceExisting es un campo añadido (F30 RF-03: confirmar y cerrar la anterior, endReason=replaced); sin él, existir una conexión activa devuelve 409 already_connected. El veto de 24 h (F23 RF-15, a validar) responde 404 not_found por no existir código en §11. |
+| `POST /analytics/events` | El tamaño máximo del lote (100) no está en el contrato; valor por defecto elegido. |
+| `GET /admin/allowlist` | El catálogo §11 no tiene código para rol insuficiente; se responde 403 con code=unauthorized. |
+| `PUT /admin/allowlist` | El contrato no precisa si moderator puede escribir en la allowlist; se asume solo admin. Superar el tope de 5 usuarios activos -> 422 validation_failed. |
+| `DELETE /admin/allowlist` | El correo se pasa por query (?email=) porque DELETE sin cuerpo; el contrato no fija la forma. |
+| `schema SocialAuthRequest > properties > authorizationCode` | Contrato §9 dice 'si se guardó el refresh de Apple'; el campo de entrada no está definido. |
+| `schema SocialAuthRequest > properties > termsVersion` | El contrato fija POST /me/terms-acceptance; aquí se admite también en el alta para no crear cuenta sin aceptación (F40 RF-33). |
+| `schema Settings > properties > notifyConnections` | Campo añadido; no está en la lista de ajustes del contrato §2. |
+| `schema Me > properties > role` | El contrato nombra los roles admin y moderator pero no cómo se expone ni se guarda el rol (no está en los claims del JWT). |
+| `schema Me > properties > onboardingStep` | OnboardingProgress existe en el modelo pero no tiene ruta de escritura en §2; se expone solo como lectura derivada. |
+| `schema VideoInput` | El contrato no dice qué envía el cliente en PUT /me/mood para el vídeo; se elige solo youtubeId y el servidor revalida con la caché de videos.list. |
+| `schema MoodDetail > properties > canConnect` | Campo calculado no definido en el contrato (F20 RF-14); la app puede deducirlo de distanceBand y matchOf. |
+| `schema ConnectionCreate > properties > replaceExisting` | Campo añadido (F30 RF-03); el contrato no lo define. |

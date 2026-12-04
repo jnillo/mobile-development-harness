@@ -464,6 +464,7 @@ La app traduce por `code` (contrato §1, F51 RF-17); el `message` del servidor n
 | error.out_of_range | Estás demasiado lejos para conectarte a este mood. | You're too far away to connect to this mood. | 403 |
 | error.ghost_cannot_match | Con el modo fantasma activo solo puedes entrar como invitado. | With ghost mode on you can only join as a guest. | 409 |
 | error.match_chain | Aquí no se puede hacer match ahora mismo. Puedes entrar como invitado. | You can't match here right now. You can join as a guest. | 409; cubre mood ya en match y matches entrantes propios (F30 RF-28) |
+| error.connection_unavailable | No puedes conectarte a este mood ahora. | You can't connect to this mood right now. | 403; veto de 24 h (D-036); no revela el motivo |
 | error.already_connected | Ya estás conectado a otro mood. | You're already connected to another mood. | 409; el cliente muestra antes `detail.connect_switch.*` |
 | error.already_reported | Ya reportaste esto. Lo estamos revisando. | You've already reported this. We're looking into it. | 409; ver contradicciones (F40 RF-21 "se ignoran") |
 | error.mood_hidden | Tu mood está en revisión y no se puede editar. Puedes despublicarlo. | Your mood is under review and can't be edited. You can unpublish it. | 403 |
@@ -553,9 +554,9 @@ Las etiquetas describen; las pistas (`hint`) dicen el resultado. Los estados nun
 6. **Reportar dos veces:** F40 §4 "una sola vez" y contrato §11 `already_reported` (409) frente a F40 RF-21 "reportes repetidos... se ignoran" (sin error visible). Se mostró un mensaje para `already_reported`.
 7. **Enlaces en el texto del mood:** F10 §4/§14 (D-014) dicen "texto plano, no clicables" (sugiere permitir texto con URL); contrato §3 los **rechaza** con `validation_failed`. Se siguió el contrato (`error.validation.no_links`).
 8. **Valor de `endReason`:** F23 RF-12 y §5 usan `expulsado`; contrato §7 y F30 §9 usan `expelled` (no afecta al texto: siempre "La conexión terminó").
-9. **Veto de 24 h tras 3 expulsiones** (F23 RF-15, D-033): no existe un `code` en contrato §11 para el rechazo al reconectar al mismo dueño; no se redactó mensaje específico (se asume `not_found` o `out_of_range` genéricos).
+9. **Veto de 24 h tras 3 expulsiones** (F23 RF-15): ✅ resuelto en D-036 con `403 connection_unavailable` y el texto `error.connection_unavailable`.
 10. **Superficies de "Reportar":** diseno-ux §3 solo lo coloca en el ⋯ del detalle; F40 RF-14 también en la lista de conectados y en el perfil (que no tiene pantalla propia en v1).
-11. **Correo de soporte/apelación:** F40 RF-28 y diseno-ux §2b exigen "correo de apelación", pero la dirección está ❓ (F01 §14, privacidad-permisos §6); se usa la variable `{supportEmail}`.
-12. **Palabra de confirmación de borrado:** F01 RF-28 fija "BORRAR" (es); no hay equivalente definido en inglés (se propone `DELETE`).
+11. **Correo de soporte/apelación:** ✅ resuelto en D-036: `{supportEmail}` = `support@mood.app`.
+12. **Palabra de confirmación de borrado:** ✅ resuelto en D-036: `BORRAR` (es) / `DELETE` (en).
 13. **Referencias obsoletas menores:** `99-checklist-reproducibilidad.md` aún remite a "D-026 (beta de 10)" cuando D-030 fijó 5; no afecta a textos.
 14. **Hueco de copy:** diseno-ux §9 deja ❓ el nombre y logotipo definitivos; el catálogo usa "Mood" (D-028, nombre de trabajo) en `auth.underage.*`, `beta.closed.*`, `plist.*`, `push.*`.

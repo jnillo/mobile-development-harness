@@ -146,8 +146,8 @@ paths:
       summary: Verifica el correo con el código de 6 dígitos.
       description: |
         Código de 6 dígitos, caduca a los 15 min, 5 intentos, reenvío cada 60 s (el reenvío se pide repitiendo
-        `/auth/password/register`; x-todo). Devuelve la sesión.
-      x-todo: "El contrato no define ruta de reenvío del código; se asume repetir register/forgot (respuesta neutra)."
+        `/auth/password/register`; x-decision). Devuelve la sesión.
+      x-decision: "El contrato no define ruta de reenvío del código; se asume repetir register/forgot (respuesta neutra)."
       security: []
       x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
       requestBody:
@@ -238,7 +238,7 @@ paths:
         (`401 unauthorized`). Máx. 5 sesiones por usuario. Límite de acceso: 5/15 min por IP.
       security: []
       x-rate-limit: {limit: 5, window: 15m, scope: ip}
-      x-todo: "El contrato no fija el límite de /auth/refresh; se aplica el de acceso por IP."
+      x-decision: "El contrato no fija el límite de /auth/refresh; se aplica el de acceso por IP."
       requestBody:
         required: true
         content:
@@ -320,7 +320,7 @@ paths:
       description: |
         Nombre 2-30 caracteres sin saltos de línea, pasa por moderación (síncrona <= 5 s); rechazo -> `422 validation_failed`.
         Máximo 3 cambios cada 30 días. Se propaga a las conexiones activas. Límite general 120 req/min.
-      x-todo: "Superar los 3 cambios/30 días devuelve 422 validation_failed con fields.displayName=name_change_limit (el catálogo §11 no tiene código propio). El cambio de correo (F01 RF-12) no tiene ruta en el contrato §2."
+      x-decision: "Superar los 3 cambios/30 días devuelve 422 validation_failed con fields.displayName=name_change_limit (el catálogo §11 no tiene código propio). El cambio de correo (F01 RF-12) no tiene ruta en el contrato §2."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -351,7 +351,7 @@ paths:
         revoca el token de Apple; **conserva anonimizados** `Report` y `ModerationDecision` y un hash del identificador
         de una cuenta baneada. La doble confirmación (escribir "BORRAR" o reautenticar) es del cliente.
         Límite general 120 req/min.
-      x-todo: "El contrato no define reautenticación en el servidor para DELETE /me; la doble confirmación es solo de la app (F01 RF-28)."
+      x-decision: "El contrato no define reautenticación en el servidor para DELETE /me; la doble confirmación es solo de la app (F01 RF-28)."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       responses:
         '204': {description: Cuenta borrada.}
@@ -366,7 +366,7 @@ paths:
         Modo fantasma, radio de búsqueda (150/300/500 m), analítica, idioma y zona horaria IANA. El cambio de
         fantasma surte efecto en < 2 s y **no** cierra conexiones existentes. Cambiar el radio no cambia lo que otros
         ven de mí. Límite general 120 req/min.
-      x-todo: "notifyConnections (F51 RF-04, Ajustes -> Notificaciones) no figura en la lista de ajustes del contrato §2; se añade como campo opcional."
+      x-decision: "notifyConnections (F51 RF-04, Ajustes -> Notificaciones) no figura en la lista de ajustes del contrato §2; se añade como campo opcional."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -430,7 +430,7 @@ paths:
                   type: string
                   enum: [sandbox, production]
                   default: production
-                  x-todo: "Campo no definido en el contrato; útil para APNs sandbox/production."
+                  x-decision: "Campo no definido en el contrato; útil para APNs sandbox/production."
       responses:
         '204': {description: Token registrado.}
         '401': {$ref: '#/components/responses/Unauthorized'}
@@ -444,7 +444,7 @@ paths:
       description: |
         La imagen se sube con `POST /uploads` (`kind=avatar`) y se confirma con `/uploads/{imageId}/complete`. Salida
         512x512, EXIF eliminado, moderada de forma asíncrona (queda `pending` hasta aprobar). Límite 30/h (publicar/editar).
-      x-todo: "El contrato no da límite específico para el avatar; se aplica el de publicar/editar."
+      x-decision: "El contrato no da límite específico para el avatar; se aplica el de publicar/editar."
       x-rate-limit: {limit: 30, window: 1h, scope: user}
       requestBody:
         required: true
@@ -498,7 +498,7 @@ paths:
         Mientras hay un match activo no se puede editar (F30 RF-24). Si el mood está `hidden_by_reports` o el usuario
         está suspendido: `403 mood_hidden` / `403 account_suspended`. Propaga `mood.updated` por WebSocket.
         Límite 30/h por usuario.
-      x-todo: "Editar durante un match activo no tiene código propio en §11; se usa 409 already_connected. Sin mood previo, If-Match se omite."
+      x-decision: "Editar durante un match activo no tiene código propio en §11; se usa 409 already_connected. Sin mood previo, If-Match se omite."
       x-rate-limit: {limit: 30, window: 1h, scope: user}
       parameters:
         - $ref: '#/components/parameters/IfMatch'
@@ -529,7 +529,7 @@ paths:
         Cambia el estado a `unpublished` (**no borra imágenes**). Termina las conexiones recibidas con
         `endReason=owner_unpublished` (y los matches restauran el snapshot) y emite `mood.unpublished`.
         Durante un match propio no se puede despublicar (RF-24). Límite 30/h.
-      x-todo: "Despublicar en match: 409 already_connected (sin código propio en §11)."
+      x-decision: "Despublicar en match: 409 already_connected (sin código propio en §11)."
       x-rate-limit: {limit: 30, window: 1h, scope: user}
       responses:
         '204': {description: Mood despublicado.}
@@ -563,7 +563,7 @@ paths:
       description: |
         Mismas reglas de validación que `PUT /me/mood`. Límite de 10 guardados: el 11.º devuelve
         `422 validation_failed` con `fields.savedMoods=limit_reached`. Límite 30/h.
-      x-todo: "El contrato no da código propio para exceder 10 guardados; se usa 422 validation_failed."
+      x-decision: "El contrato no da código propio para exceder 10 guardados; se usa 422 validation_failed."
       x-rate-limit: {limit: 30, window: 1h, scope: user}
       requestBody:
         required: true
@@ -624,7 +624,7 @@ paths:
       description: |
         Pasa por moderación igual que publicar. Si hay un match activo se exige `confirmEndMatch=true` (el match
         termina antes de cambiar). Avisa si un enlace de vídeo o Spotify dejó de estar disponible. Límite 30/h.
-      x-todo: "confirmEndMatch no está en el contrato; refleja F16 RF-04. Sin confirmar durante un match -> 409 already_connected."
+      x-decision: "confirmEndMatch no está en el contrato; refleja F16 RF-04. Sin confirmar durante un match -> 409 already_connected."
       x-rate-limit: {limit: 30, window: 1h, scope: user}
       parameters:
         - $ref: '#/components/parameters/SavedMoodId'
@@ -709,7 +709,7 @@ paths:
         Admite `youtube.com/watch`, `youtu.be` y `shorts`. Un `videos.list` por validación (1 unidad de cuota): debe
         existir, ser público o no listado, incrustable, no `madeForKids` ni restringido por edad. Fallo ->
         `422 validation_failed` con `fields.url` (motivo). Cuota agotada -> `503 video_quota`. Límite general 120 req/min.
-      x-todo: "Los motivos concretos de rechazo en fields.url no están enumerados en el contrato."
+      x-decision: "Los motivos concretos de rechazo en fields.url no están enumerados en el contrato."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -819,7 +819,7 @@ paths:
         (`searchRadius`; lo que no se ve no se conecta). Orden `distance`: por `distanceBand` y, dentro del tramo,
         aleatorio estable por sesión (semilla = `sid`). Orden `similarity`: por parecido a mi mood activo
         (ΔE2000 60 % + Jaccard de título 40 %). Nunca devuelve celdas ni distancias exactas. Límite general 120 req/min.
-      x-todo: "Si el solicitante no tiene presencia vigente se devuelve 200 con items vacío (el contrato no define error)."
+      x-decision: "Si el solicitante no tiene presencia vigente se devuelve 200 con items vacío (el contrato no define error)."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
         - name: sort
@@ -879,7 +879,7 @@ paths:
         o si el solicitante tiene matches entrantes (`409 match_chain`); serializable. Al pasar a `match` se guarda un
         `MoodSnapshot` y mi mood pasa a reflejar el del origen. Mood del dueño oculto: `403 mood_hidden`.
         Límite general 120 req/min.
-      x-todo: "replaceExisting es un campo añadido (F30 RF-03: confirmar y cerrar la anterior, endReason=replaced); sin él, existir una conexión activa devuelve 409 already_connected. El veto de 24 h (F23 RF-15, a validar) responde 404 not_found por no existir código en §11."
+      x-decision: "replaceExisting es un campo añadido (F30 RF-03: confirmar y cerrar la anterior, endReason=replaced); sin él, existir una conexión activa devuelve 409 already_connected. El veto de 24 h (F23 RF-15) responde 403 connection_unavailable (D-036)."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -1084,7 +1084,7 @@ paths:
         Eventos mínimos con id pseudónimo `HMAC(userId, secreto)`; nunca celdas, coordenadas, textos ni imágenes ni
         contenido musical. Retención 90 días. Si el usuario tiene `analyticsOptOut`, el lote se descarta. Límite general
         120 req/min.
-      x-todo: "El tamaño máximo del lote (100) no está en el contrato; valor por defecto elegido."
+      x-decision: "El tamaño máximo del lote (100) no está en el contrato; valor por defecto elegido."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -1103,7 +1103,7 @@ paths:
       operationId: adminListAllowlist
       summary: Lista los correos aprobados de la beta.
       description: Solo roles `admin` y `moderator`. Límite general 120 req/min.
-      x-todo: "El catálogo §11 no tiene código para rol insuficiente; se responde 403 con code=unauthorized."
+      x-decision: "El catálogo §11 no tiene código para rol insuficiente; se responde 403 con code=unauthorized."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
         - $ref: '#/components/parameters/Cursor'
@@ -1124,7 +1124,7 @@ paths:
       description: |
         Upsert por correo. Límite de usuarios activos de la beta: 5 (D-030, configurable). Revocar (`status=revoked`)
         cierra sesiones y despublica el mood del usuario. Solo `admin`. Límite general 120 req/min.
-      x-todo: "El contrato no precisa si moderator puede escribir en la allowlist; se asume solo admin. Superar el tope de 5 usuarios activos -> 422 validation_failed."
+      x-decision: "El contrato no precisa si moderator puede escribir en la allowlist; se asume solo admin. Superar el tope de 5 usuarios activos -> 422 validation_failed."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -1146,7 +1146,7 @@ paths:
       operationId: adminDeleteAllowlist
       summary: Elimina un correo de la allowlist.
       description: Solo `admin`. Cierra sesiones del usuario y despublica su mood. Límite general 120 req/min.
-      x-todo: "El correo se pasa por query (?email=) porque DELETE sin cuerpo; el contrato no fija la forma."
+      x-decision: "El correo se pasa por query (?email=) porque DELETE sin cuerpo; el contrato no fija la forma."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
         - name: email
@@ -1434,11 +1434,12 @@ components:
         - unauthorized
         - not_found
         - video_quota
+        - connection_unavailable
       description: |
         Estado HTTP: validation_failed, music_video_exclusive, presence_implausible 422 · version_conflict,
         ghost_cannot_match, match_chain, already_connected, already_reported 409 · beta_closed, age_restricted,
         terms_required, account_suspended, out_of_range, mood_hidden 403 · rate_limited 429 · unauthorized 401 ·
-        not_found 404 · video_quota 503. La app traduce por `code` (F51 RF-17).
+        not_found 404 · video_quota 503 · connection_unavailable 403 (veto de 24 h). La app traduce por `code` (F51 RF-17).
     Error:
       type: object
       required: [code, message]
@@ -1459,7 +1460,7 @@ components:
         authorizationCode:
           type: string
           description: Solo Apple; permite guardar el refresh de Apple para revocarlo al borrar la cuenta.
-          x-todo: "Contrato §9 dice 'si se guardó el refresh de Apple'; el campo de entrada no está definido."
+          x-decision: "Contrato §9 dice 'si se guardó el refresh de Apple'; el campo de entrada no está definido."
         birthDate:
           type: string
           format: date
@@ -1468,10 +1469,10 @@ components:
           type: string
           maxLength: 32
           description: Versión de términos aceptada en el alta.
-          x-todo: "El contrato fija POST /me/terms-acceptance; aquí se admite también en el alta para no crear cuenta sin aceptación (F40 RF-33)."
+          x-decision: "El contrato fija POST /me/terms-acceptance; aquí se admite también en el alta para no crear cuenta sin aceptación (F40 RF-33)."
         displayName: {$ref: '#/components/schemas/DisplayName'}
       description: |
-        x-todo: si no existe cuenta y falta `birthDate`, se responde `422 validation_failed` con
+        Decisión (D-036): si no existe cuenta y falta `birthDate`, se responde `422 validation_failed` con
         `fields.birthDate=required` (el contrato no define otro mecanismo).
     PasswordRegisterRequest:
       type: object
@@ -1517,7 +1518,7 @@ components:
           type: boolean
           default: true
           description: Push "Conexiones a mi mood" (F51 RF-04).
-          x-todo: "Campo añadido; no está en la lista de ajustes del contrato §2."
+          x-decision: "Campo añadido; no está en la lista de ajustes del contrato §2."
     SpotifyLink:
       type: object
       required: [spotifyUserId, isPremium, status, linkedAt]
@@ -1555,11 +1556,11 @@ components:
           type: string
           enum: [user, moderator, admin]
           description: Rol interno.
-          x-todo: "El contrato nombra los roles admin y moderator pero no cómo se expone ni se guarda el rol (no está en los claims del JWT)."
+          x-decision: "El contrato nombra los roles admin y moderator pero no cómo se expone ni se guarda el rol (no está en los claims del JWT)."
         onboardingStep:
           type: [string, 'null']
           description: Paso pendiente del onboarding (se retoma al reabrir).
-          x-todo: "OnboardingProgress existe en el modelo pero no tiene ruta de escritura en §2; se expone solo como lectura derivada."
+          x-decision: "OnboardingProgress existe en el modelo pero no tiene ruta de escritura en §2; se expone solo como lectura derivada."
         settings: {$ref: '#/components/schemas/Settings'}
         spotify:
           oneOf: [{$ref: '#/components/schemas/SpotifyLink'}, {type: 'null'}]
@@ -1619,7 +1620,7 @@ components:
       type: object
       required: [youtubeId]
       description: Identificador devuelto por `/video/validate`; el servidor resuelve el resto de metadatos.
-      x-todo: "El contrato no dice qué envía el cliente en PUT /me/mood para el vídeo; se elige solo youtubeId y el servidor revalida con la caché de videos.list."
+      x-decision: "El contrato no dice qué envía el cliente en PUT /me/mood para el vídeo; se elige solo youtubeId y el servidor revalida con la caché de videos.list."
       properties:
         youtubeId: {type: string, pattern: '^[A-Za-z0-9_-]{11}$'}
     MatchOf:
@@ -1760,7 +1761,7 @@ components:
         canConnect:
           type: boolean
           description: '`false` si está fuera de radio o el mood está en match (solo cabe el modo `guest`).'
-          x-todo: "Campo calculado no definido en el contrato (F20 RF-14); la app puede deducirlo de distanceBand y matchOf."
+          x-decision: "Campo calculado no definido en el contrato (F20 RF-14); la app puede deducirlo de distanceBand y matchOf."
         mood: {$ref: '#/components/schemas/Mood'}
     # ------------------------------------------------------------ Conexión
     ConnectionCreate:
@@ -1773,7 +1774,7 @@ components:
           type: boolean
           default: false
           description: Si ya hay una conexión activa, la cierra (`replaced`) y crea la nueva.
-          x-todo: "Campo añadido (F30 RF-03); el contrato no lo define."
+          x-decision: "Campo añadido (F30 RF-03); el contrato no lo define."
     Connection:
       type: object
       required: [id, ownerRef, mode, anonymous, status, startedAt]

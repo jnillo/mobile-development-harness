@@ -196,3 +196,8 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Scopes confirmados:** `user-modify-playback-state`, `user-read-playback-state`, `user-read-currently-playing`, `app-remote-control`, `streaming`; `playlist-read-*` solo para listas propias.
 - **Pendiente:** probar pantalla bloqueada/segundo plano (A3, B2 en segundo plano), cuenta Free (C3), cuánto tarda en verse un cambio de pista, si `authorizeAndPlay` saca al usuario de la app visiblemente, y el artista vacío en algunas pistas.
 - **Documento:** `transversal/spike-spotify.md` §3b.
+
+## D-036 · 2026-12-04 · Decisiones abiertas del contrato y el OpenAPI
+- **Decisión (validada por el usuario):** correo de soporte y apelación `support@mood.app`; palabra de confirmación de borrado `BORRAR` (es) / `DELETE` (en); el veto de 24 h tras 3 expulsiones responde `403 connection_unavailable` (código nuevo, sin revelar el motivo); se aceptan como contrato los valores por defecto de los 26 `x-todo` del OpenAPI.
+- **Efecto:** `contrato-tecnico.md` §11–§13, `openapi.yaml` (marcas `x-todo` → `x-decision`; queda solo el `x-todo` de las URLs reales), `catalogo-textos.md` (contradicciones 9, 11 y 12 resueltas).
+- **Pendiente:** registrar el dominio `mood.app`, URLs reales de los entornos, 9 contradicciones restantes del catálogo.
