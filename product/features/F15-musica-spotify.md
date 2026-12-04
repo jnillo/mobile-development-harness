@@ -49,7 +49,7 @@ Ver `transversal/revision-legal-spotify.md`. Reglas que se aplican a esta featur
 
 ## 7. Requisitos funcionales
 **Conectar Spotify (F03)**
-- **RF-01:** El usuario puede conectar su cuenta de Spotify desde Ajustes o desde el editor al añadir música, mediante OAuth con los permisos mínimos necesarios (ver playlists propias, ver reproducción actual, controlar reproducción).
+- **RF-01:** El usuario puede conectar su cuenta de Spotify desde Ajustes o desde el editor al añadir música, mediante **dos flujos** (D-035, `contrato-tecnico.md` §15): PKCE por `ASWebAuthenticationSession` para la Web API y App Remote con `authorizeAndPlayURI` (cambia a la app de Spotify y vuelve) para iniciar y pausar.
 - **RF-02:** Se explica antes de la autorización para qué se usa Spotify y qué datos se leen.
 - **RF-03:** El usuario puede **desconectar** Spotify en cualquier momento; se borran los tokens y la música de su mood activo se elimina tras confirmación.
 - **RF-04:** Si el token caduca o el usuario revoca el acceso, la app lo detecta, avisa y pide reconectar sin perder el resto del mood.
@@ -57,14 +57,14 @@ Ver `transversal/revision-legal-spotify.md`. Reglas que se aplican a esta featur
 **Elegir playlist**
 - **RF-05:** En el editor (F10), el elemento Música permite elegir **Playlist** o **Ahora suena**.
 - **RF-06:** "Playlist" muestra la lista de **mis playlists** (propias y colaborativas), con carátula y nombre, buscable por nombre.
-- **RF-07:** Al elegir una playlist, se guarda en el mood una **referencia** (identificador, nombre, carátula) y una instantánea de su contenido visible (títulos y artistas de las primeras canciones) para mostrarla a quien no pueda oírla ❓ sujeto a la verificación de condiciones de Spotify (sección 5).
-- **RF-08:** Si la playlist es modificada después por su propietario, la instantánea se refresca al abrir la app o al editar el mood ❓ (frecuencia).
+- **RF-07 (D-031/D-033):** Al elegir una playlist, se guarda en el mood solo una **referencia** (URI, nombre, carátula); **no se guardan canciones**. Los metadatos son una caché temporal (≤ 5 días tras desconectar Spotify).
+- **RF-08:** Si la playlist cambia después, el oyente ve el contenido actual por Spotify; el servidor no refresca ni guarda su contenido (D-031).
 - **RF-09:** Si el usuario no tiene playlists, se muestra un estado vacío con instrucciones.
 
 **Ahora suena**
 - **RF-10:** "Ahora suena" activa la lectura de la reproducción actual del usuario y publica su contexto (playlist/álbum) o la canción.
-- **RF-11:** Se actualiza cuando cambia el contexto o la canción, mientras la app está en primer plano, con un límite de **una actualización cada 10 s**.
-- **RF-12:** Si el usuario no está escuchando nada, el mood muestra "Sin música ahora" y se mantiene el último estado durante ❓ un tiempo antes de ocultar el elemento.
+- **RF-11:** Se actualiza cuando cambia el contexto o la canción, mientras la app está en primer plano, con un límite de **una actualización cada 10 s**, mediante `PUT /me/mood/music` (6/min, sin `If-Match`; renovación cada ≤ 5 min).
+- **RF-12:** Si el usuario no está escuchando nada, el mood muestra "Sin música ahora" y se mantiene el último estado **10 minutos** (sin renovación el servidor retira `nowPlaying`).
 - **RF-13:** El usuario puede **pausar** el compartir "ahora suena" en cualquier momento, sin perder el resto del mood.
 - **RF-14:** Si el contexto es una playlist **ajena o editorial**, no se puede compartir su contenido; se comparte solo la canción actual (regla 1).
 

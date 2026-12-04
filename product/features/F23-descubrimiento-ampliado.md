@@ -18,7 +18,7 @@ Dar al usuario más control sobre qué ve (radio y similitud) y sobre quién est
 ## 4. Requisitos funcionales
 ### F23 · Radio configurable
 - **RF-01:** Ajustes → "Radio de búsqueda": 150, 300 o 500 m (predeterminado 500). El cambio filtra mapa y lista; no cambia lo que otros ven de mí.
-- **RF-02:** Se aplica por tramos de celda; "150 m" equivale a las celdas del primer tramo de distancia.
+- **RF-02:** Se aplica por anillos H3 (resolución 10): 150 m = `gridDistance ≤ 1`, 300 m = `≤ 2`, 500 m = `≤ 4` (`contrato-tecnico.md` §4).
 - **RF-03:** La preferencia se guarda en la cuenta y se aplica de inmediato sin reiniciar la app.
 - **RF-04:** **Lo que no se ve no se conecta:** con un radio reducido solo se puede iniciar conexión con quien aparece en mapa/lista (D-021, D-033); una **conexión ya iniciada se mantiene** aunque el radio se reduzca o la persona se aleje.
 

@@ -10,7 +10,7 @@
 | Nombre visible, avatar | Mostrarme a otros | Servidor + almacenamiento | Hasta borrar |
 | Fecha de nacimiento → `isAdult`, año | Edad 18+ | Servidor | Hasta borrar |
 | Mood (título, color, texto, imágenes, enlaces) | Producto | Servidor + almacenamiento | Mientras esté publicado o hasta borrar |
-| Celda de ubicación (~150 m) | Descubrimiento | Servidor (Presence) | 1 hora; < 24 h en logs |
+| Celda de ubicación (H3 res. 10, ~120 m) | Descubrimiento | Servidor (Presence) | 1 hora; < 24 h en logs |
 | Tokens de Spotify | Música | **Solo en el dispositivo (Keychain)**; el servidor guarda `spotifyUserId`, `isPremium` y estado (D-033) | Hasta desconectar o borrar |
 | Reportes y decisiones | Seguridad | Servidor | Tiempo legal mínimo, anonimizados |
 | Aceptación de términos | Cumplimiento | Servidor | Hasta borrar |
@@ -25,7 +25,7 @@
 | Fototeca (PHPicker, **sin permiso**) / cámara (con permiso) | Al añadir imagen o avatar | "Para elegir imágenes para tu mood o tu avatar." | No se pueden añadir imágenes |
 | Red local / otros | No se solicitan | | |
 
-Se pide ubicación aproximada o precisa indistintamente; el cálculo de celda funciona con ambas (RF-13 de F40).
+Se exige ubicación **precisa** (≤ 100 m); con precisión reducida se pide precisión temporal (RF-13 de F40, D-039).
 
 ## 3. Controles del usuario
 Modo fantasma (F40), bloqueo (F42), despublicar mood, desconectar Spotify, borrar cuenta inmediato (F05), exportar datos ❓ (RGPD; por definir si se ofrece en v1 o por solicitud al soporte).

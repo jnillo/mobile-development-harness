@@ -31,7 +31,7 @@
 └───────────────────────────────┘
 ```
 - **Marcador:** círculo del color principal; iniciales o avatar; icono de nota si hay música (`nearby.music_indicator`); marca "En match con…" (`nearby.match_of`).
-- **Interacción:** tocar marcador → hoja de detalle (pantalla 3, detent medio); tocar grupo → acerca el mapa; el mapa **no se refresca solo** (D-021): [↻] actualiza, [◎] recentra.
+- **Interacción:** tocar marcador → hoja de detalle (pantalla 3, detent medio); tocar grupo (personas con el mismo `center`) → acerca el mapa, sin zoom más fino que una celda; el mapa **no se refresca solo** (D-021): [↻] actualiza, [◎] recentra.
 - **Estados:** cargando (`nearby.loading`); vacío (`nearby.empty.*` con Publicar mi mood / Invitar / Reintentar); sin ubicación (`nearby.no_location.*` con Abrir Ajustes); precisión baja (`nearby.low_accuracy`); sin red (`nearby.offline_notice`, con lo último cargado).
 - **Accesibilidad:** la lista (pantalla 2) es la alternativa al mapa; cada marcador se anuncia con nombre, título y tramo.
 
@@ -100,7 +100,7 @@
 │  [Hacer match]  [ Desconectar ]│  Desconectar siempre visible
 └───────────────────────────────┘
 ```
-- **Sin barra de pestañas.** Respuesta háptica ligera al conectar y desconectar; el color transiciona en ≤ 400 ms y respeta "Reducir movimiento".
+- **Sin barra de pestañas mientras está abierta, pero minimizable** (`connect.minimize`): queda una mini-barra `connect.minibar` sobre la barra de pestañas para volver (D-039). Respuesta háptica ligera al conectar y desconectar; el color transiciona en ≤ 400 ms y respeta "Reducir movimiento".
 - **Modo Match:** la marca cambia a `connect.mode.match`; el botón pasa a **Pasar a invitado**; el mood mostrado es el espejo en vivo del dueño. **Anónimo** (fantasma): `connect.anonymous_notice` y solo Invitado.
 - **Estados:** `reconnecting` (`connect.reconnecting`, último estado visible; falla a los 60 s con `connect.reconnect_failed.*`; la conexión se conserva 15 min); cambio de playlist (`connect.music_changed`); sin Spotify/Premium/dispositivo (`connect.music.*`: "Ves la música, no la oyes"); mood despublicado (`connect.owner_unpublished`) o conexión terminada/expulsado (`connect.ended`, genérico).
 

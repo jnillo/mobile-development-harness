@@ -168,6 +168,8 @@ Los textos `NSxxxUsageDescription` van en `InfoPlist.xcstrings` (es/en). **No se
 | key | es | en | notes |
 |---|---|---|---|
 | connect.banner | Conectado a {name} | Connected to {name} | banner superior; nunca sobre el reproductor de YouTube (diseno-ux §2) |
+| connect.minimize | Minimizar | Minimize | botón en Mood conectado (D-039) |
+| connect.minibar | Conectado a {name} · Volver | Connected to {name} · Return | mini-barra sobre la barra de pestañas (D-039) |
 | connect.disconnect | Desconectar | Disconnect | F31 RF-06; siempre visible |
 | connect.mute_music | Silenciar música | Mute music | diseno-ux §2 |
 | connect.unmute_music | Activar música | Unmute music | F30 RF-12 |

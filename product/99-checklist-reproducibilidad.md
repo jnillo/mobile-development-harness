@@ -67,7 +67,18 @@ Los valores por defecto están fijados en `transversal/contrato-tecnico.md` (D-0
 - ✅ "Estilo" en F10 y F15: solo aparece para indicar que no existe en v1 (D-015); no hay contradicción.
 - ✅ "5 usuarios" en R10 y F15: describe el límite de Spotify, no el de la beta; ahora remiten a D-030 (beta de 5, tope verificado).
 
-**Entregados tras la ronda 1:** `backend/openapi.yaml` (50 operaciones, 75 esquemas, 26 `x-todo`) y `transversal/catalogo-textos.md` (466 claves es/en). **Pendientes:** maquetas de baja fidelidad, diseño de tarjeta/mapa/lista del dueño, configuración definitiva del proyecto (URLs, client IDs), resolver los `x-todo` del OpenAPI y las 12 contradicciones listadas al final del catálogo. D-020 reservada para el spike de Spotify.
+**Entregados tras la ronda 1:** `backend/openapi.yaml` (50 operaciones, 75 esquemas, 26 `x-todo`) y `transversal/catalogo-textos.md` (468 claves es/en). **Pendientes:** maquetas de baja fidelidad, diseño de tarjeta/mapa/lista del dueño, configuración definitiva del proyecto (URLs, client IDs), resolver los `x-todo` del OpenAPI y las 12 contradicciones listadas al final del catálogo. D-020 reservada para el spike de Spotify.
 
 ## 7. Mantenimiento
 Cada cambio de alcance o regla debe: (1) registrarse en `02-decisiones.md`, (2) actualizarse en el PRD afectado y en `modelo-de-datos.md` si toca datos, (3) reflejarse en este checklist si cambia la cobertura.
+
+## Ronda 2 (2026-12-04): resultado y pendientes
+Dos agentes sin contexto (backend e iOS) reportaron ~80 puntos; los bloqueantes se cerraron en D-039. **Precedencia ampliada:** `02-decisiones.md` > `contrato-tecnico.md` y `openapi.yaml` > `diseno-ux.md` > `maquetas.md` > `catalogo-textos.md`, `privacidad-permisos.md` > PRD > `modelo-de-datos.md` y `stack-y-arquitectura.md` (orientativos).
+
+**Pendientes priorizados (siguiente ronda):**
+1. Backend: esquema SQL normativo (tablas faltantes y enums en inglés); efectos de cada sanción de moderación (ocultar, suspender, banear, avisar) y endpoints de levantar sanciones; proveedor de moderación y reglas de imágenes dudosas; precedencia de validaciones al conectar y veto de 24 h; trabajos programados con bloqueo entre instancias; límites y tolerancias.
+2. Cuentas: sesiones y refresco (familia, 6.ª sesión), correo transaccional y variables de entorno completas, borrado con reautenticación en servidor, aceptación de términos, ajustes (PATCH parcial).
+3. Contenido: validación de texto (enlaces, grafemas, Unicode), subida y proceso de imágenes, YouTube (motivos, caché, IFrame), metadatos de música.
+4. Cliente: ciclo del WebSocket (reconexión, segundo plano), push (registro, carga útil, toque), enlaces profundos e invitación, onboarding con progreso, colores y contraste, pantallas sin maqueta (bienvenida, ajustes, mis moods, reportar), accesibilidad por pantalla, entornos de compilación.
+5. Pequeños: control Similares duplicado, reportes por usuario o mood, presencia al cerrar sesión, `canConnect` con motivos.
+

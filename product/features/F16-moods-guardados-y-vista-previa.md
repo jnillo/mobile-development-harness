@@ -40,7 +40,7 @@ Permitir guardar moods propios para reutilizarlos con un toque (identificados po
 `Mood.status` incluye `guardado`; `Mood.lastUsedAt`; el mood activo apunta a su origen (`sourceMoodId?`). Límite de 10 guardados por `Entity`.
 
 ## 7. Casos límite
-Guardar con el mismo título que otro → se permite (se distingue por contenido); título duplicado muestra un aviso. Sin red → guardar local y sincronizar luego. Cuenta borrada → se eliminan los guardados.
+Guardar con el mismo título que otro → se permite (se distingue por contenido); título duplicado muestra un aviso. Sin red → no se puede guardar (el borrador del editor sí se conserva en local, F10). Cuenta borrada → se eliminan los guardados.
 
 ## 8. Criterios de aceptación
 - [ ] Dado un mood en edición, cuando lo guardo, entonces aparece en "Mis moods" con su título.

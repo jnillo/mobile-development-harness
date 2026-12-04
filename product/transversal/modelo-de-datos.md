@@ -66,4 +66,5 @@ User 1—1 Entity 1—N Mood (1 activo) 1—N MoodImage · Mood 0..1 MoodMusic �
 > **Convención (D-033):** en el contrato JSON los enums van en inglés `snake_case` y los campos en `camelCase`; ver `transversal/contrato-tecnico.md` (rutas, errores, WebSocket y valores).
 
 ## 4. Esquema de eventos en tiempo real
+> **Superado por `contrato-tecnico.md` §6 y `backend/openapi.yaml`** (`entityRef`, enums en inglés, `owner.counters {total, matches, list}`). Esta sección es solo orientativa (D-039).
 `mood.updated {moodId, version, mood}` · `mood.unpublished {moodId}` · `connection.ended {reason}` · `owner.counters {connected, list[{name?, mode, anonymous}]}`.

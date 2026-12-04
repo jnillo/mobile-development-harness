@@ -16,7 +16,7 @@ info:
     - Paginación por cursor opaco: `?cursor=&limit=` (por defecto 50, máx. 100); respuesta `{ items, nextCursor }`.
     - Control optimista del mood: `If-Match: <version>`; si no coincide, `409 version_conflict`.
     - `entityRef`: identificador opaco estable por entidad (distinto del `entityId` interno) usado en detalle, conexión, reporte y bloqueo.
-    - Nunca se envían ni devuelven coordenadas: la app calcula la celda H3 (resolución 9) y solo envía `cell`.
+    - Nunca se envían ni devuelven coordenadas: la app calcula la celda H3 (resolución 10) y solo envía `cell`. La API devuelve el centro difuminado de la celda de otras personas (`center`), nunca su posición exacta.
 
     ## Límites de uso (`x-rate-limit` en cada operación)
     General 120 req/min por usuario · acceso 5/15 min por correo y por IP · presencia 4/min (mín. 15 s entre
@@ -491,8 +491,7 @@ paths:
       operationId: putMeMood
       summary: Publica o reemplaza mi mood activo.
       description: |
-        Reemplaza el mood completo. Si ya existe mood activo, **exige `If-Match: <version>`**; versión distinta ->
-        `409 version_conflict`. Música y vídeo a la vez -> `422 music_video_exclusive`. Texto sin enlaces (se rechazan
+        Reemplaza el mood completo. Si ya existe mood activo, **exige `If-Match: "<version>"`**; sin cabecera -> `422 validation_failed` con `fields.ifMatch=required`; versión distinta -> `409 version_conflict`. Un mood `unpublished` cuenta como inexistente (no exige If-Match). **La primera publicación responde `201`**; las siguientes `200`. `version` es monótona por entidad y **nunca se reinicia** (tampoco al despublicar y volver a publicar). Música y vídeo a la vez -> `422 music_video_exclusive`. Texto sin enlaces (se rechazan
         con `validation_failed`); título y texto en NFC, longitud por grafemas. Moderación de texto síncrona (<= 5 s);
         imágenes asíncronas (el mood se publica y la imagen queda `pending`, no visible, hasta aprobar en <= 10 s).
         Mientras hay un match activo no se puede editar (F30 RF-24). Si el mood está `hidden_by_reports` o el usuario
@@ -508,8 +507,15 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/MoodInput'}
       responses:
+        '201':
+          description: Primera publicación (o tras despublicar).
+          headers:
+            ETag: {$ref: '#/components/headers/ETag'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Mood'}
         '200':
-          description: Mood publicado o reemplazado.
+          description: Mood reemplazado.
           headers:
             ETag: {$ref: '#/components/headers/ETag'}
           content:
@@ -536,6 +542,44 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/mood/music:
+    put:
+      tags: [Mood activo]
+      operationId: putMeMoodMusic
+      summary: Actualiza solo la música de mi mood (incluido "ahora suena").
+      description: |
+        Cambia o renueva `music` sin reemplazar el resto del mood y **sin `If-Match`**. Requiere `SpotifyLink`
+        (`422 validation_failed` si no hay). Sube `version` y emite `mood.updated`. Límite propio de 6/min, que no
+        cuenta en el 30/h de publicar o editar. El cliente la usa también como **renovación**: cada <= 5 min en
+        primer plano mientras comparte "ahora suena" y al menos cada 24 h para una playlist. Sin renovación en 10 min,
+        un trabajo del servidor retira `nowPlaying` y emite `mood.updated` ("Sin música ahora"). `music: null` quita la música.
+      x-rate-limit: {limit: 6, window: 1m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [music]
+              properties:
+                music:
+                  oneOf:
+                    - {$ref: '#/components/schemas/MusicInput'}
+                    - {type: 'null'}
+      responses:
+        '200':
+          description: Mood con la música actualizada.
+          headers:
+            ETag: {$ref: '#/components/headers/ETag'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Mood'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
   # ------------------------------------------------------------------ Guardados
   /me/saved-moods:
@@ -782,7 +826,7 @@ paths:
       operationId: putPresence
       summary: Actualiza mi celda (presencia efímera).
       description: |
-        La app envía la celda H3 (resolución 9, hexadecimal) al abrir, al volver a primer plano y al cambiar de celda.
+        La app envía la celda H3 (resolución 10, hexadecimal) al abrir, al volver a primer plano y al cambiar de celda.
         Mínimo 15 s entre actualizaciones (si no, `429 rate_limited`). Velocidad máxima 55 m/s entre centros de celda
         restando una celda de holgura; si no es plausible -> `422 presence_implausible` y se conserva la última celda
         válida (la primera presencia, o tras caducar, no se valida). Caduca a 1 h. Nunca se guardan coordenadas.
@@ -994,6 +1038,61 @@ paths:
         '204': {description: Conectado expulsado.}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/mood/connections/{id}/block:
+    post:
+      tags: [Conexión]
+      operationId: blockConnection
+      summary: Bloquea a un conectado desde la lista del dueño.
+      description: |
+        El servidor resuelve a la persona a partir de `connectionId` **sin revelar su identidad** al dueño (también
+        si es anónima). Equivale a `PUT /me/blocks/{entityRef}`: cierra las conexiones en ambos sentidos
+        (`endReason=blocked`, restaurando matches). Límite general 120 req/min.
+      x-rate-limit: {limit: 120, window: 1m, scope: user}
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Uuid'}
+      responses:
+        '204': {description: Persona bloqueada.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/mood/connections/{id}/report:
+    post:
+      tags: [Conexión]
+      operationId: reportConnection
+      summary: Reporta a un conectado desde la lista del dueño.
+      description: |
+        Igual que `POST /reports` (`targetType=user`) pero identificando a la persona por `connectionId`; el servidor
+        la resuelve sin revelar su identidad. Un reporte por (reportante, persona). Límite 10/h.
+      x-rate-limit: {limit: 10, window: 1h, scope: user}
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Uuid'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: {type: string}
+                text: {type: [string, 'null'], maxLength: 280}
+      responses:
+        '201':
+          description: Reporte registrado.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Report'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
   # ------------------------------------------------------------------ Bloqueos
   /me/blocks:
@@ -1380,7 +1479,7 @@ components:
     Cell:
       type: string
       pattern: '^[0-9a-f]{15}$'
-      description: Índice H3 en hexadecimal, resolución 9 (~174 m de arista). El servidor valida formato y resolución.
+      description: Índice H3 en hexadecimal, resolución 10 (~66 m de arista, centros vecinos a ~115 m). El servidor valida formato y resolución.
     Locale:
       type: string
       enum: [es, en]
@@ -1435,11 +1534,12 @@ components:
         - not_found
         - video_quota
         - connection_unavailable
+        - account_exists
       description: |
         Estado HTTP: validation_failed, music_video_exclusive, presence_implausible 422 · version_conflict,
         ghost_cannot_match, match_chain, already_connected, already_reported 409 · beta_closed, age_restricted,
         terms_required, account_suspended, out_of_range, mood_hidden 403 · rate_limited 429 · unauthorized 401 ·
-        not_found 404 · video_quota 503 · connection_unavailable 403 (veto de 24 h). La app traduce por `code` (F51 RF-17).
+        not_found 404 · video_quota 503 · connection_unavailable 403 (veto de 24 h) · account_exists 409 (el correo ya existe con otro método). La app traduce por `code` (F51 RF-17).
     Error:
       type: object
       required: [code, message]
@@ -1726,14 +1826,22 @@ components:
       properties:
         updatedAt: {$ref: '#/components/schemas/Timestamp'}
         expiresAt: {$ref: '#/components/schemas/Timestamp', description: '`updatedAt + 1 h`.'}
+    LatLng:
+      type: object
+      required: [lat, lng]
+      description: Centro de una celda H3 (resolución 10) redondeado a 5 decimales. Nunca es la posición real de la persona.
+      properties:
+        lat: {type: number, minimum: -90, maximum: 90}
+        lng: {type: number, minimum: -180, maximum: 180}
     NearbyItem:
       type: object
-      required: [entityRef, displayName, title, hasMusic, hasVideo, connectedCount, distanceBand]
-      description: Nunca incluye celda ni distancia exacta.
+      required: [entityRef, displayName, center, title, hasMusic, hasVideo, connectedCount, distanceBand]
+      description: Incluye el centro de la celda (`center`), nunca la posición exacta ni la distancia exacta. La app agrupa a quienes comparten `center`.
       properties:
         entityRef: {$ref: '#/components/schemas/Uuid'}
         displayName: {$ref: '#/components/schemas/DisplayName'}
         avatarUrl: {type: [string, 'null'], format: uri}
+        center: {$ref: '#/components/schemas/LatLng'}
         title: {type: string, maxLength: 60}
         colorPrimary: {oneOf: [{$ref: '#/components/schemas/Color'}, {type: 'null'}]}
         hasMusic: {type: boolean}
@@ -1757,6 +1865,7 @@ components:
         displayName: {$ref: '#/components/schemas/DisplayName'}
         avatarUrl: {type: [string, 'null'], format: uri}
         distanceBand: {oneOf: [{$ref: '#/components/schemas/DistanceBand'}, {type: 'null'}]}
+        center: {oneOf: [{$ref: '#/components/schemas/LatLng'}, {type: 'null'}]}
         connectedCount: {type: integer, minimum: 0}
         canConnect:
           type: boolean
@@ -1937,7 +2046,7 @@ components:
     # ------------------------------------------------------------ WebSocket (informativo)
     WsSubscribe:
       type: object
-      description: Cliente -> servidor. Abre una suscripción (dueño, conectado u observador según relación). **WebSocket no es expresable en OpenAPI; este esquema es informativo.**
+      description: Cliente -> servidor. Abre una suscripción; el servidor decide el rol (dueño si `entityRef` es el propio, conectado si hay conexión activa, observador si no) y responde con `subscribed` o `error`. **WebSocket no es expresable en OpenAPI; este esquema es informativo.**
       required: [type, entityRef]
       properties:
         type: {type: string, const: subscribe}
@@ -1968,14 +2077,36 @@ components:
           subscribe: '#/components/schemas/WsSubscribe'
           unsubscribe: '#/components/schemas/WsUnsubscribe'
           ping: '#/components/schemas/WsPing'
+    WsSubscribed:
+      type: object
+      description: Servidor -> cliente. Confirma la suscripción con su rol y la versión actual; si `version > lastVersion` va seguido de un `mood.updated`.
+      required: [type, entityRef, role, version]
+      properties:
+        type: {type: string, const: subscribed}
+        entityRef: {$ref: '#/components/schemas/Uuid'}
+        role: {type: string, enum: [owner, connected, observer]}
+        version: {type: integer, minimum: 0}
+    WsError:
+      type: object
+      description: Servidor -> cliente. Suscripción rechazada o mensaje inválido. `code` es un `ErrorCode` (p. ej. `not_found` para una entidad bloqueada, oculta o desconocida; sin revelar el motivo).
+      required: [type, code]
+      properties:
+        type: {type: string, const: error}
+        code: {$ref: '#/components/schemas/ErrorCode'}
+        entityRef: {$ref: '#/components/schemas/Uuid'}
     WsMoodUpdated:
       type: object
-      description: Servidor -> cliente (conectado, observador; también en el canal del viewer en match, un solo nivel).
+      description: Servidor -> cliente (dueño, conectado, observador; también en el canal del viewer en match, un solo nivel). El dueño lo recibe cuando cambia el estado de moderación de su mood o de sus imágenes. Incluye `owner` con el nombre y el avatar actuales (los cambios de perfil se propagan por aquí).
       required: [type, entityRef, version, mood]
       properties:
         type: {type: string, const: mood.updated}
         entityRef: {$ref: '#/components/schemas/Uuid'}
         version: {type: integer, minimum: 1}
+        owner:
+          type: object
+          properties:
+            displayName: {$ref: '#/components/schemas/DisplayName'}
+            avatarUrl: {type: [string, 'null'], format: uri}
         mood: {$ref: '#/components/schemas/Mood'}
     WsMoodUnpublished:
       type: object
@@ -2004,7 +2135,7 @@ components:
           items: {$ref: '#/components/schemas/OwnerConnectionEntry'}
     WsMoodCounter:
       type: object
-      description: Servidor -> cliente (dueño y conectados). Un conectado solo ve el contador, nunca la lista.
+      description: Servidor -> cliente (dueño, conectados y observadores). Máximo uno por segundo por canal. Quien no es dueño solo ve el contador, nunca la lista.
       required: [type, total]
       properties:
         type: {type: string, const: mood.counter}
@@ -2018,6 +2149,8 @@ components:
     WsServerMessage:
       description: Unión de mensajes servidor -> cliente, discriminada por `type`.
       oneOf:
+        - $ref: '#/components/schemas/WsSubscribed'
+        - $ref: '#/components/schemas/WsError'
         - $ref: '#/components/schemas/WsMoodUpdated'
         - $ref: '#/components/schemas/WsMoodUnpublished'
         - $ref: '#/components/schemas/WsConnectionEnded'
@@ -2027,6 +2160,8 @@ components:
       discriminator:
         propertyName: type
         mapping:
+          subscribed: '#/components/schemas/WsSubscribed'
+          error: '#/components/schemas/WsError'
           mood.updated: '#/components/schemas/WsMoodUpdated'
           mood.unpublished: '#/components/schemas/WsMoodUnpublished'
           connection.ended: '#/components/schemas/WsConnectionEnded'

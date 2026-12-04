@@ -29,7 +29,7 @@ Que un usuario vea **qué moods hay a su alrededor** (en un mapa y en una lista)
 
 ## 5. Reglas (D-021)
 1. **Radio fijo de 500 m** en v1 (F23 lo hace configurable más adelante).
-2. **Ubicación en celdas aproximadas:** el mundo se divide en celdas de unos **150 m**; cada persona se muestra en el **centro de su celda**, nunca en su punto exacto. La distancia se muestra por **tramos** ("menos de 150 m", "300–500 m"), nunca en metros exactos.
+2. **Ubicación en celdas aproximadas:** el mundo se divide en celdas H3 de unos **120 m** (resolución 10, D-039); cada persona se muestra en el **centro de su celda** (la API lo devuelve como `center`), nunca en su punto exacto. La distancia se muestra por **tramos** ("menos de 150 m", "300–500 m"), nunca en metros exactos.
 3. **Tarjeta de cada persona** (mapa y lista): color principal del mood y avatar, título del mood, nombre y tramo de distancia, indicador de música y número de conectados.
 4. **Lista ordenada por cercanía** (tramo de distancia y, dentro del tramo, **orden aleatorio estable por sesión** (anti-triangulación, F40 RF-11)). Se actualiza al abrir y con "tirar para actualizar"; no hay actualización en vivo.
 5. **Quién aparece:** solo usuarios con un mood **publicado**, visibles (no en modo fantasma), no bloqueados por mí ni que me hayan bloqueado, y con ubicación **reciente**, de menos de **1 hora** (ver 7).
@@ -38,8 +38,8 @@ Que un usuario vea **qué moods hay a su alrededor** (en un mapa y en una lista)
 **F20 — Mapa**
 - **RF-01:** La pestaña principal muestra un mapa centrado en mi posición aproximada con un círculo de 500 m.
 - **RF-02:** Cada persona cercana se representa con un **marcador** con su avatar y teñido con el color principal de su mood.
-- **RF-03:** Al tocar un marcador se abre una **tarjeta resumen** (título, nombre, distancia aproximada, música, conectados) con acceso al detalle (F22).
-- **RF-04:** Si varias personas comparten celda, se **agrupan** en un marcador con número; al tocarlo se despliega la lista de esa celda.
+- **RF-03:** Al tocar un marcador se abre directamente el **detalle** como hoja inferior (F22, detent medio); la tarjeta con título, nombre, tramo, música y conectados es la de la lista.
+- **RF-04:** Si varias personas comparten celda, se **agrupan** en un marcador con número; al tocarlo se acerca el mapa; no hay zoom más fino que una celda (límite de cámara de MapKit).
 - **RF-05:** Mi propio marcador se muestra con mi mood y un distintivo; si estoy en modo fantasma, se indica que **no soy visible**.
 - **RF-06:** El mapa no permite acercarse más allá del nivel que revele posiciones más finas que la celda.
 - **RF-07:** Se muestra un máximo de **100 personas** (las más cercanas) para controlar coste y legibilidad.

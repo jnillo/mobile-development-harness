@@ -52,7 +52,7 @@ Permitir que un usuario cree y publique su **mood** combinando libremente elemen
 - Despublicar → confirmación → sin mood activo.
 - Sin permiso de fototeca/cámara → mensaje explicativo con acceso a Ajustes del sistema.
 - Moderación rechaza una imagen/texto → aviso, elemento marcado, el resto del mood se puede publicar.
-- Sin conexión → el borrador se conserva en local y se avisa de que no se puede publicar hasta recuperar red.
+- Sin conexión → el borrador se conserva en local (**un borrador por cuenta**, JSON + imágenes en Application Support; sobrevive al reinicio; se borra al publicar, cerrar sesión o borrar la cuenta) y se avisa de que no se puede publicar hasta recuperar red; **nunca se publica solo**.
 
 **Pantallas:** (1) Editor de mood, (2) Selector de color, (3) Selector de imágenes y orden, (4) Previsualización. Música y vídeo tienen sus propias pantallas (PRD F15 y F14).
 

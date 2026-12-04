@@ -13,7 +13,7 @@ Una app iOS para descubrir y compartir el **estado de ánimo (mood)** de las per
 |---|---|
 | **Entidad** | Quien tiene un mood. Modelo genérico; en v1 solo **personas**. Los negocios (cafeterías, pubs, gimnasios...) llegan en v2 (D-004). |
 | **Mood** | Estado de ánimo de una entidad: **título obligatorio** (≤ 60 caracteres, es el "resumen del mood") más elementos opcionales combinables: **colores** (principal y secundario), **texto** (≤ 280), **imágenes** (≤ 4), **música** (playlist o "ahora suena" de Spotify) y **vídeo** (enlace de YouTube), con música y vídeo **mutuamente excluyentes** (D-031). |
-| **Proximidad** | Radio fijo de **500 m** alrededor del usuario, calculado con celdas de ~150 m en el dispositivo (D-021, D-022). |
+| **Proximidad** | Radio fijo de **500 m** alrededor del usuario, calculado con celdas H3 de ~120 m (resolución 10) en el dispositivo (D-021, D-022). |
 | **Conectarse** | Sincronizarse en directo con el mood de otra persona de dos formas (D-017): **Invitado** (veo su mood superpuesto, el mío no cambia) o **Match** (mi mood adopta el suyo, como una *jam*, y se restaura al desconectar). Una conexión a la vez. |
 | **Modo fantasma** | Veo y me conecto sin aparecer en el mapa; el dueño me cuenta como "Anónimo" (D-023). |
 | **Mood similar** | Mood parecido al mío por colores, título y texto (F24, Should). |

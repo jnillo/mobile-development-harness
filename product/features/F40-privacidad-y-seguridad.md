@@ -23,7 +23,7 @@ Garantizar que descubrir y conectarse a personas cercanas sea seguro: el usuario
 | Tema | Regla |
 |---|---|
 | **Modo fantasma** | Interruptor en Ajustes y en la pantalla principal. Activo: no aparezco en mapa ni lista de nadie. **Sigo viendo a los demás y puedo conectarme**. Al conectarme, el dueño me cuenta en el contador y en su lista figuro como **"Anónimo"** (sin nombre ni avatar). Mantiene las conexiones existentes (D-007). Mi mood publicado se conserva pero no es visible. |
-| **Ubicación** | Solo celdas de ~150 m calculadas en el dispositivo (D-022); el servidor nunca recibe latitud/longitud exacta ni la guarda. Distancia mostrada en tramos. Sin ubicación en segundo plano. |
+| **Ubicación** | Solo celdas H3 de ~120 m calculadas en el dispositivo (D-022, D-039); el servidor nunca recibe latitud/longitud exacta ni la guarda. Distancia mostrada en tramos. Sin ubicación en segundo plano. |
 | **Bloqueo** | **Invisibilidad mutua**: ni él me ve ni yo a él en mapa, lista o detalle; las conexiones activas entre ambos se cierran; ninguno puede conectarse al otro. El bloqueado no recibe aviso. Reversible desde Ajustes. |
 | **Reporte** | Desde el detalle de mood y la lista de conectados (el perfil no tiene pantalla propia en v1). Motivos: contenido sexual, acoso/odio, violencia, spam, menor de edad, suplantación, otro (texto opcional ≤ 280). Un usuario puede reportar el mismo objetivo una sola vez. |
 | **Umbral** | **3 reportes de usuarios distintos** ocultan preventivamente el mood o perfil hasta revisión humana. 1–2 reportes solo entran en cola de revisión. Reportes de "menor de edad" van siempre a cola prioritaria. |
@@ -45,16 +45,16 @@ Garantizar que descubrir y conectarse a personas cercanas sea seguro: el usuario
 ### Ubicación difuminada (F41)
 - **RF-08:** La app calcula el identificador de celda en el dispositivo y solo lo envía al servidor; nunca envía ni guarda coordenadas exactas (D-022).
 - **RF-09:** La distancia a otro usuario se muestra en tramos (p. ej. "< 150 m", "150–300 m", "300–500 m"), nunca un valor exacto, para evitar trilateración.
-- **RF-10:** La API no devuelve celdas de otros usuarios, solo el tramo de distancia y un identificador opaco por usuario cercano.
+- **RF-10:** La API no devuelve el índice de celda de otros usuarios ni coordenadas exactas: solo el tramo de distancia, el **centro difuminado de su celda** (`center`) y un identificador opaco por usuario cercano (D-039).
 - **RF-11:** Los resultados se ordenan por tramo; dentro de un mismo tramo el orden es aleatorio y estable por sesión (para no filtrar posición con el orden).
 - **RF-12:** Los registros de actividad (logs) no contienen identificadores de celda asociados a un usuario más allá de 24 horas, salvo reportes abiertos.
-- **RF-13:** Solo se pide ubicación "al usar la app" (When In Use); la ubicación aproximada (reduced accuracy) es suficiente y debe funcionar (iOS 14+).
+- **RF-13:** Solo se pide ubicación "al usar la app" (When In Use). Se exige **ubicación precisa** (≤ 100 m): con precisión reducida la app pide precisión temporal y, si el usuario la rechaza, muestra la pantalla de ubicación necesaria (D-039).
 
 ### Reportar y bloquear (F42)
 - **RF-14:** Hay acción "Reportar" en el detalle de un mood y en la lista de conectados; abre una hoja con motivo y texto opcional.
 - **RF-15:** El reporte guarda: reportante, objetivo (usuario o mood, con **instantánea** del contenido en ese momento), motivo, texto, fecha.
 - **RF-16:** Tras reportar, la app ofrece **bloquear** al usuario en el mismo flujo.
-- **RF-17:** Bloquear desde mood, lista o perfil; confirmación breve. Efectos según sección 4.
+- **RF-17:** Bloquear desde el detalle de un mood o desde la lista de conectados (`POST /me/mood/connections/{id}/block`, sin revelar identidad); confirmación breve. Efectos según sección 4.
 - **RF-18:** Ajustes → "Usuarios bloqueados" lista a los bloqueados con opción de desbloquear.
 - **RF-19:** El bloqueo es mutuo en descubrimiento: el servidor excluye a ambos en consultas. No se revela al bloqueado que fue bloqueado.
 - **RF-20:** Al alcanzar 3 reportes distintos sobre el mismo objetivo, este se oculta preventivamente y se avisa al propietario ("Tu mood está en revisión").

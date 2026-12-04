@@ -24,7 +24,7 @@ App iOS nativa (SwiftUI) + backend propio en Go con PostgreSQL, WebSocket para t
 ## 3. Componentes
 ```
 iPhone (SwiftUI)
- ├─ Location (celda ~150 m calculada en el dispositivo)
+ ├─ Location (celda H3 res. 10, ~120 m, calculada en el dispositivo)
  ├─ Network: REST /v1  +  WebSocket /v1/ws
  ├─ Music: MusicProvider (SpotifyProvider)  ──►  Spotify (OAuth PKCE, Web API / App Remote)
  └─ Video: reproductor incrustado de YouTube (enlace)
@@ -38,10 +38,11 @@ Backend (Go, sin estado)
 ```
 
 ## 4. Contratos clave
+> **Superado por `contrato-tecnico.md` y `backend/openapi.yaml`:** los nombres y formas de mensajes de esta sección son orientativos; manda el contrato (D-039).
 - **REST** versionado `/v1`; JSON; errores `{code, message}`; paginación por cursor; tiempos en UTC ISO-8601.
 - **WebSocket** `/v1/ws`: autenticado con el token de acceso; mensajes `{type, moodId, version, payload}`. Tipos: `mood.updated`, `mood.unpublished`, `connection.ended`, `owner.counters`, `ping/pong`. La versión por mood permite reanudar sin duplicados.
 - **Descubrimiento:** `POST /v1/presence {cell}` y `GET /v1/nearby` → lista con tramo de distancia, sin coordenadas.
-- **Celdas:** rejilla de ~150 m con identificador calculado en el dispositivo; el algoritmo exacto (índice de rejilla o H3) se fija al diseñar el backend ❓ (F20 sección 15).
+- **Celdas:** H3 resolución 10 (~120 m) calculadas en el dispositivo (D-039; `contrato-tecnico.md` §4).
 - **MusicProvider (app):** `connect()`, `disconnect()`, `nowPlaying()`, `playlist(id)`, `play(context)`, `pause()`, `capabilities`; implementación Spotify; futura Apple Music (F15 sección 8).
 
 ## 5. Seguridad
@@ -66,6 +67,6 @@ TLS en todo; tokens en Keychain; secretos como variables de entorno del PaaS; ra
 ## 9. Preguntas abiertas
 - ❓ Redis o `LISTEN/NOTIFY` para difusión.
 - ❓ Proveedor de PaaS concreto y almacenamiento de objetos.
-- ❓ Algoritmo de celdas (rejilla propia vs H3).
+- ✅ Algoritmo de celdas: H3 res. 10 (D-039).
 - ❓ Proveedor de moderación automática.
 - ❓ Estructura exacta del repositorio (monorepo app + backend recomendado).

@@ -33,7 +33,7 @@ Proveer el servidor propio que sostiene la app: cuentas y sesiones, publicación
 - **RF-02:** **Autenticación propia**: verificación de identidad de Apple y Google (validación de tokens de identidad) y correo + contraseña con hash robusto; emite token de acceso corto y refresh token rotativo, revocables por dispositivo.
 - **RF-03:** Base de datos relacional con índice por **celda** para consultas de cercanía; ninguna columna guarda latitud/longitud exactas (D-022).
 - **RF-04:** **Presencia** efímera: el cliente envía su identificador de celda; se guarda con caducidad de 1 hora (D-022); al caducar o cerrar sesión, deja de aparecer.
-- **RF-05:** **Consulta de cercanos:** dada la celda del usuario, devuelve hasta 100 personas de las celdas dentro de los 500 m, ordenadas por tramo de distancia (orden aleatorio estable dentro del tramo), excluyendo fantasmas, bloqueados mutuos, sin mood publicado, suspendidos y la propia persona (F20, F40).
+- **RF-05:** **Consulta de cercanos:** dada la celda del usuario, devuelve hasta 100 personas (con el centro de su celda) de las celdas dentro de los 500 m (`gridDistance ≤ 4`, H3 res. 10), ordenadas por tramo de distancia (orden aleatorio estable dentro del tramo), excluyendo fantasmas, bloqueados mutuos, sin mood publicado, suspendidos y la propia persona (F20, F40).
 - **RF-06:** **Validación anti-trampas:** rechaza cambios de celda imposibles por velocidad entre actualizaciones (D-022) y limita la frecuencia de actualizaciones (p. ej. 1 por 15 s).
 - **RF-07:** **Conexiones:** crear, terminar y consultar; garantizar una sola conexión activa por usuario, la regla de los 500 m al iniciar, la prohibición de cadenas de match y las exclusiones de bloqueo (F30–F34, F40).
 - **RF-08:** **Tiempo real:** al editar un mood o cambiar la música "ahora suena", el servidor publica el cambio en el canal del mood y llega a todos los conectados en < 2 s (p95). Los eventos incluyen: cambio de mood, mood despublicado, conexión terminada, contadores del dueño (conectados, lista, marca Invitado/Match).
@@ -69,8 +69,8 @@ Proveer el servidor propio que sostiene la app: cuentas y sesiones, publicación
 **Pruebas:** generar simulados en staging → abrir app con ubicación simulada → ver mapa poblado → conectar a un simulado.
 
 ## 7. Reglas y casos límite
-- Dos ediciones simultáneas del mismo mood: gana la última por versión; el cliente ve el estado final.
-- Un cliente sin red al editar: guarda borrador local (F10) y publica al volver.
+- Dos ediciones simultáneas del mismo mood: la segunda recibe `409 version_conflict` (`If-Match`); el cliente recarga y reintenta.
+- Un cliente sin red al editar: conserva el borrador local (F10) y **no publica solo**; el usuario publica al volver la red.
 - Si el canal en tiempo real cae, el cliente sigue mostrando el último estado y reintenta; a los 90 s sin latido se desconecta (RF-10).
 - Una celda con más de 100 personas devuelve las 100 más cercanas por tramo; el resto no aparece.
 - Revocar la beta a un usuario con conexión activa termina esa conexión y la de los conectados a él.
