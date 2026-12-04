@@ -3,7 +3,7 @@
 - **IDs:** F20 mapa de personas cercanas · F21 lista de cercanos · F22 detalle de un mood · **F20-C compañía (nivel 0)**
 - **Estado:** Borrador · actualizado por **D-040**
 - **Prioridad v1:** Must (todas)
-- **Última actualización:** 2026-12-04
+- **Última actualización:** 2026-12-04 (D-041: compañía en `/nearby`, orden por compatibilidad, detalle sin contador)
 - **Versión anterior:** la versión con título, imágenes, vídeo, Invitado/Match y similitud por color está en el commit `e6eed63` (`product/backlog-v2.md`).
 
 ## 1. Objetivo
@@ -32,11 +32,11 @@ Que un usuario **sienta compañía** (cuánta gente cercana está en un mood par
 | **D-040** | Nivel 0 **Compañía** como recompensa central; tarjeta y detalle sin imágenes ni texto largo; compatibilidad por vibra/familia. |
 
 ## 5. Reglas (D-021, D-039, D-040)
-0. **Nivel 0 · Compañía.** Encima del mapa y de la lista hay un **resumen agregado**: "**N personas cerca sienten algo parecido; M exactamente igual**". M = personas cercanas con mi misma `vibe`; N = personas cercanas de mi misma `family` (incluye a las M). Reglas: solo cuenta a quien aparecería en el mapa (mood publicado, presencia vigente, sin bloqueo, **sin modo fantasma**) y **excluye al propio usuario**; no se muestran cuentas ni nombres de personas concretas; requiere que yo tenga mood publicado (si no, se invita a publicar uno). Sin nadie: mensaje de estado vacío ("Ahora mismo no hay nadie cerca con un mood parecido; tu mood sigue visible para quien llegue"). **Decidido:** sin umbral mínimo (no se muestran nombres ni posiciones; con 1 persona el texto usa singular: "Alguien cerca siente algo parecido"). **API:** viene en `GET /v1/nearby` como `companionship {same, similar}` con `similar` = misma familia y distinta vibra (excluyente); la interfaz calcula N = `same` + `similar` y M = `same`.
+0. **Nivel 0 · Compañía.** Encima del mapa y de la lista hay un **resumen agregado**: "**N personas cerca sienten algo parecido; M exactamente igual**" (con N = 1: "**Alguien cerca siente algo parecido**", singular). M = personas cercanas con mi misma `vibe`; N = personas cercanas de mi misma `family` (incluye a las M). Reglas: solo cuenta a quien aparecería en el mapa (mood publicado, presencia vigente, sin bloqueo, **sin modo fantasma**) y **excluye al propio usuario**; no se muestran cuentas ni nombres de personas concretas; requiere que yo tenga mood publicado (si no, se invita a publicar uno). Sin nadie: mensaje de estado vacío ("Ahora mismo no hay nadie cerca con un mood parecido; tu mood sigue visible para quien llegue"). **Decidido:** sin umbral mínimo (no se muestran nombres ni posiciones). **API:** viene en `GET /v1/nearby` como `companionship {same, similar}` con `similar` = misma familia y distinta vibra (excluyente); la interfaz calcula N = `same` + `similar` y M = `same`. **"Mi mood"** muestra la compañía reutilizando la misma respuesta de `GET /v1/nearby` (no hay endpoint propio).
 1. **Radio fijo de 500 m** en v1 (no hay radio configurable, D-040).
-2. **Ubicación en celdas aproximadas:** el mundo se divide en celdas H3 de unos **120 m** (resolución 10, D-039); cada persona se muestra en el **centro de su celda** (la API lo devuelve como `center`), nunca en su punto exacto. La distancia se muestra por **tramos** ("menos de 150 m", "300–500 m"), nunca en metros exactos.
-3. **Tarjeta de cada persona** (mapa y lista): **vibra (color + icono)**, avatar y nombre, **frase** (truncada), indicador de música, **apertura** (icono "abierto a conocer" si `open`), **compatibilidad** con mi mood ("Mismo mood" / "Mood parecido"; nada si no es compatible o no tengo mood) y tramo de distancia. Sin imágenes, texto largo, vídeo ni contador de quien sintoniza.
-4. **Lista ordenada por cercanía** (tramo de distancia y, dentro del tramo, **orden aleatorio estable por sesión** (anti-triangulación, F40 RF-11)). Se actualiza al abrir y con "tirar para actualizar"; no hay actualización en vivo.
+2. **Ubicación en celdas aproximadas:** el mundo se divide en celdas H3 de resolución 10 (~66 m de arista, centros a ~115 m, D-039); cada persona se muestra en el **centro de su celda** (la API lo devuelve como `center`), nunca en su punto exacto. La distancia se muestra por **tramos** ("menos de 150 m", "300–500 m"), nunca en metros exactos.
+3. **Tarjeta de cada persona** (mapa y lista): **vibra (color + icono)**, avatar y nombre, **frase** (truncada), indicador de música, **apertura** (icono "abierto a conocer" si `open`), **compatibilidad** con mi mood ("Mismo mood" / "Mood parecido"; nada si no es compatible o no tengo mood) y tramo de distancia. Sin imágenes, texto largo, vídeo ni contador de quien sintoniza (ese número solo lo ve el dueño, F30).
+4. **Lista ordenada por compatibilidad y luego por tramo de distancia:** primero "Mismo mood", después "Mood parecido", después el resto; dentro de cada grupo, por tramo de distancia y, dentro del tramo, **orden aleatorio estable por sesión** (anti-triangulación, F40 RF-11). Se actualiza al abrir y con "tirar para actualizar"; no hay actualización en vivo.
 5. **Quién aparece:** solo usuarios con un mood **publicado**, visibles (no en modo fantasma), no bloqueados por mí ni que me hayan bloqueado, y con **presencia vigente** (caduca a 1 h sin latido; el cliente reenvía la celda cada 30 min en primer plano, D-039; ver 7).
 
 ## 6. Requisitos funcionales
@@ -44,20 +44,20 @@ Que un usuario **sienta compañía** (cuánta gente cercana está en un mood par
 - **RF-01:** La pestaña principal muestra un mapa centrado en mi posición aproximada con un círculo de 500 m.
 - **RF-02:** Cada persona cercana se representa con un **marcador** con su avatar, teñido con el color de su vibra e incluyendo su **icono** (el color no es la única señal).
 - **RF-03:** Al tocar un marcador se abre directamente el **detalle** como hoja inferior (F22, detent medio); la tarjeta (regla 3) es la de la lista.
-- **RF-04:** Si varias personas comparten celda, se **agrupan** en un marcador con número; al tocarlo se acerca el mapa; no hay zoom más fino que una celda (límite de cámara de MapKit).
-- **RF-05:** Mi propio marcador se muestra con mi mood y un distintivo; si estoy en modo fantasma, se indica que **no soy visible**.
-- **RF-06:** El mapa no permite acercarse más allá del nivel que revele posiciones más finas que la celda.
+- **RF-04:** Si varias personas comparten celda (mismo `center`), se **agrupan** en un marcador con número; al tocarlo se acerca el mapa (sin pasar del zoom mínimo, RF-06).
+- **RF-05:** Mi propio marcador se muestra con mi mood y un distintivo, en el **centro de mi celda** ("Mi posición aproximada"), nunca en mi punto exacto; si estoy en modo fantasma, se indica que **no soy visible**.
+- **RF-06:** El mapa limita el zoom: la **distancia mínima de cámara es 250 m** (`MKMapView.CameraZoomRange(minCenterCoordinateDistance: 250)`), que deja visible como mínimo unas 2 celdas de ancho (centros a ~115 m) y evita sugerir posiciones más finas que la celda; el zoom máximo muestra el círculo de 500 m completo.
 - **RF-07:** Se muestra un máximo de **100 personas** (las más cercanas) para controlar coste y legibilidad.
 
 **F21 — Lista**
 - **RF-08:** Existe un modo lista (alternable con el mapa) que muestra las mismas personas con la tarjeta de la regla 3.
-- **RF-09:** Orden por cercanía (regla 4); "tirar para actualizar" refresca mapa y lista.
+- **RF-09:** Orden por compatibilidad y luego por tramo de distancia (regla 4); "tirar para actualizar" refresca mapa y lista.
 - **RF-10:** Estado vacío: "No hay moods cerca ahora" con acciones: publicar mi mood, invitar a alguien, reintentar. El resumen de compañía muestra su propio estado vacío (regla 0).
 - **RF-10b (compañía):** El resumen de compañía (regla 0) se muestra sobre el mapa y la lista, se recalcula al abrir y con "tirar para actualizar", y es accesible por VoiceOver ("12 personas cerca sienten algo parecido; 3 exactamente igual").
 - **RF-11:** La lista es accesible por VoiceOver y ofrece el mismo contenido que el mapa.
 
 **F22 — Detalle**
-- **RF-12:** El detalle muestra: nombre y avatar, **vibra (color + icono)** con el fondo teñido, **frase** completa, música (carátula, nombre, canción; sin audio), **apertura** y **compatibilidad** ("Mismo mood" / "Mood parecido"). **No** muestra imágenes, texto largo, vídeo, lista ni contador de quien sintoniza.
+- **RF-12:** El detalle muestra: nombre y avatar, **vibra (color + icono)** con el fondo teñido, **frase** completa, música (carátula y nombre de la playlist o de la canción compartida; **sin "canción" suelta cuando la música es una playlist**, porque no se leen las pistas de playlists ajenas; sin audio), **apertura** y **compatibilidad** ("Mismo mood" / "Mood parecido"). **No** muestra imágenes, texto largo, vídeo, lista ni **contador** de quien sintoniza (solo lo ve el dueño, F30). Si ya envié un interés a esa persona, muestra **mi interés vigente** ("Interés enviado", `myInterest {id, expiresAt}`, con opción de retirarlo, sin cuenta atrás, F35 RF-03); si no puedo enviarlo por una causa **mía o de la relación**, indica el **motivo de no elegibilidad** ("Activa «Abierto a conocer»", "Termina una coincidencia para abrir otra", "Tienes una espera con esta persona", "Ya tenéis una coincidencia"). **Nunca** indica que la otra persona no está abierta o es incompatible por su apertura (F35 RF-13): en ese caso el botón simplemente no aparece.
 - **RF-13:** **Ver el detalle no requiere sintonizar:** se ve todo lo anterior; la **música no suena** hasta sintonizar (D-022).
 - **RF-14:** Botón **Sintonizar** (F30): se desactiva con explicación si estoy fuera del radio. Si la persona está abierta (`open`), yo también, somos compatibles y se cumple F35 §4, aparece además **Me apetece conocerte** (F35 RF-01); si yo no estoy en `open` se ofrece activarlo (F10).
 - **RF-16:** Un menú **···** permite **reportar** el mood (la frase) o **bloquear** al usuario (F40).
@@ -70,7 +70,7 @@ Que un usuario **sienta compañía** (cuánta gente cercana está en un mood par
 
 ## 7. Reglas de negocio y casos límite
 - **Caducidad por presencia:** una persona solo aparece (y solo cuenta en la compañía) si su presencia se actualizó en la última **hora** (D-022, D-039); pasado ese tiempo desaparece aunque su mood siga publicado. Reabrir la app la hace visible de nuevo.
-- **Cómo se evalúa "estar dentro del radio":** el servidor guarda solo la **celda** de cada usuario (no la posición exacta) y compara celdas con una tolerancia de una celda; el radio efectivo es 500 m ± tamaño de celda ❓.
+- **Cómo se evalúa "estar dentro del radio":** el servidor guarda solo la **celda** de cada usuario (no la posición exacta) y compara celdas: **está dentro del radio si `gridDistance ≤ 4`** (anillos H3 res. 10 de 150/300/500 m); el radio efectivo es 500 m ± medio tamaño de celda, y esa tolerancia es la regla de producto.
 - Usuarios sin mood publicado no aparecen.
 - Un usuario no se ve a sí mismo en la lista ni cuenta en su propia compañía (sí en el mapa, RF-05).
 - **Posición falsa (GPS simulado):** el servidor **rechaza cambios de celda imposibles** según la velocidad (p. ej. cientos de kilómetros en pocos minutos) y mantiene la última celda válida (D-022). No se recoge información adicional del dispositivo.
@@ -91,13 +91,13 @@ Que un usuario **sienta compañía** (cuánta gente cercana está en un mood par
 Entidad `Presence` (efímera, por usuario):
 - `entityId`, `cellId` (celda aproximada), `updatedAt`, `visible` (según modo fantasma)
 - No se almacena latitud/longitud exactas ni historial.
-Consulta de cercanos: usuarios con `Presence` vigente, `visible = true`, mood publicado, a ≤ 500 m (anillos ≤ 4), ordenados por tramo de distancia; resultado limitado a 100. **Compañía:** agregado (`nearCount`, `sameCount`) calculado en servidor sobre los mismos criterios, excluyendo al solicitante; no devuelve identificadores.
+Consulta de cercanos: usuarios con `Presence` vigente, `visible = true`, mood publicado, a ≤ 500 m (anillos ≤ 4), ordenados por tramo de distancia; resultado limitado a 100. **Compañía:** agregado `companionship {same, similar}` calculado en servidor sobre los mismos criterios, excluyendo al solicitante; no devuelve identificadores.
 
 ## 10. Privacidad y seguridad
 - **Nunca** se expone la posición exacta de nadie ni el historial de posiciones.
 - **La celda se calcula en el dispositivo:** el servidor recibe solo el identificador de la celda, nunca latitud ni longitud exactas (D-022).
 - Para impedir **triangulación** (mover el dispositivo para deducir posiciones), los tramos de distancia son gruesos y se limita la frecuencia de consultas.
-- - La compañía devuelve solo cifras: nunca ids, nombres ni posiciones.
+- La compañía devuelve solo cifras: nunca ids, nombres ni posiciones.
 - Cumplimiento de privacidad: finalidad clara de la ubicación, política de privacidad y declaración en App Store (R1, R8).
 - Los bloqueos y el modo fantasma se aplican en el servidor, no solo en el cliente.
 
@@ -119,12 +119,14 @@ Consulta de cercanos: usuarios con `Presence` vigente, `visible = true`, mood pu
 - [ ] Dada cualquier petición al servidor, entonces no contiene latitud ni longitud exactas.
 - [ ] Dado cualquier marcador, entonces su posición es el centro de una celda, no la posición exacta, y la distancia se muestra por tramos.
 - [ ] Dadas tres personas en la misma celda, entonces el mapa las agrupa en un marcador con el número 3.
-- [ ] Dado el modo lista, entonces las personas aparecen ordenadas por tramo de distancia.
+- [ ] Dado el modo lista, entonces las personas aparecen ordenadas por compatibilidad ("Mismo mood", "Mood parecido", resto) y, dentro, por tramo de distancia.
 - [ ] Dado que hago "tirar para actualizar", entonces se recargan mapa y lista.
 - [ ] Dado que abro el detalle de un mood sin sintonizar, entonces veo vibra (color e icono), frase, apertura, compatibilidad y la información de la música sin que esta suene, y ninguna imagen, texto largo ni vídeo.
 - [ ] Dado un mood a más de 500 m, entonces el botón Sintonizar está desactivado con una explicación.
 - [ ] Dada una persona abierta y compatible, entonces el detalle muestra además "Me apetece conocerte"; si no es compatible, no aparece.
-- [ ] Dadas 5 personas cercanas de mi familia, 2 con mi misma vibra, entonces la compañía dice "5 personas … parecido; 2 exactamente igual", sin nombres.
+- [ ] Dadas 5 personas cercanas de mi familia, 2 con mi misma vibra, entonces la compañía dice "5 personas cerca sienten algo parecido; 2 exactamente igual", sin nombres; con 1 persona dice "Alguien cerca siente algo parecido".
+- [ ] Dado que ya envié un interés a una persona, su detalle muestra "Interés enviado" con opción de retirarlo y, si no puedo enviarlo, el motivo.
+- [ ] Dado el mapa, no se puede acercar la cámara por debajo de 250 m y "Mi posición aproximada" es el centro de mi celda.
 - [ ] Dada una persona en modo fantasma o yo mismo, entonces no contamos en la compañía.
 - [ ] Dado que no hay nadie cerca de mi familia, entonces la compañía muestra su mensaje de estado vacío.
 - [ ] Dada cualquier vibra, entonces su marcador y tarjeta llevan icono además de color.
@@ -153,7 +155,7 @@ F01–F02, F10 (vibras y apertura), F15 (música), F30 (sintonizar), F35 (inter�
 - ✅ Anti-trampas: límite de velocidad entre celdas.
 
 **Abiertas:**
-- ✅ Umbral mínimo de la compañía: ninguno (singular con 1 persona). Endpoint: dentro de `GET /v1/nearby` (`companionship`).
-- ❓ Si N cuenta también a la misma vibra (aquí sí, N ⊇ M) o solo a la familia distinta; confirmar con diseño.
+- ✅ Umbral mínimo de la compañía: **ninguno** (singular con 1 persona). Endpoint: dentro de `GET /v1/nearby` (`companionship`); "Mi mood" lo reutiliza.
+- ✅ N incluye a la misma vibra (N = `same` + `similar`, N ⊇ M).
 - Notificar al dueño de que alguien abrió su detalle: no existe (solo contador de sintonía, F30).
 - ❓ **Densidad en la beta:** con 5 usuarios, el mapa estará casi vacío. Hará falta un modo de prueba o datos simulados en la beta (ver F62).

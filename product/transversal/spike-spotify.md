@@ -1,6 +1,7 @@
 # Spike de Spotify (D-020) — informe y protocolo
 
-- **Estado:** parte documental **completada** (2026-12-03); parte con **dispositivo físico pendiente**.
+- **Estado:** parte documental **completada** (2026-12-03); parte con iPhone **parcial** (4-dic-2026, §3b; resuelve D-035). **Última actualización:** 2026-12-04 (D-041). **Pruebas pendientes:** ver §3c.
+- **Nota D-040:** el mood ya no incluye imágenes ni vídeo (F14 aplazada, D-040), así que las menciones al mood con imágenes y vídeo de YouTube (§2.1 y similares) son **históricas**; el riesgo III.5/III.6 queda reducido a no sincronizar la música con medios visuales (la vibra es color + icono). Las tablas de §3 y §4 son históricas: manda §3b y D-035.
 - Responde a las 6 preguntas de `features/F15-musica-spotify.md` §11. Fuentes: documentación oficial de Spotify leída el 2026-12-03 (URLs al final).
 
 ## 1. Hallazgos verificados en la documentación
@@ -33,18 +34,18 @@
 - **Prohibiciones relevantes:** streaming solo para Premium; no comercial (ni ventas, comercio ni anuncios); **no sincronizar grabaciones con medios visuales** (III.6); **no integrar con contenido de otro servicio** (III.5); no analizar el contenido para perfiles o métricas (III.13); no entrenar modelos con él; no mezclar audio; facilitar desconectar la cuenta.
 
 ## 2. Riesgos de producto nuevos
-1. **III.6 (sincronizar audio con medios visuales)** y **III.5 (mezclar con otro servicio)**: el mood combina música de Spotify con imágenes, colores y **vídeo de YouTube**. Si el vídeo o las imágenes se muestran *a la vez* que suena la playlist, podría interpretarse como sincronización con medio visual. Requiere **revisión legal** (R3) y, como mitigación, **no reproducir el vídeo de YouTube mientras suena la música** (o silenciarlo) y no sincronizar.
+1. *(Histórico: imágenes y vídeo retirados por D-040; hoy basta no sincronizar música con medios visuales.)* **III.6 (sincronizar audio con medios visuales)** y **III.5 (mezclar con otro servicio)**: el mood combina música de Spotify con imágenes, colores y **vídeo de YouTube**. Si el vídeo o las imágenes se muestran *a la vez* que suena la playlist, podría interpretarse como sincronización con medio visual. Requiere **revisión legal** (R3) y, como mitigación, **no reproducir el vídeo de YouTube mientras suena la música** (o silenciarlo) y no sincronizar.
 2. **Almacenamiento de metadatos (F15 §10, `MoodMusic`):** guardar título, artista y carátula en nuestro servidor debe limitarse a lo estrictamente necesario, temporal y borrable; mejor **no persistir** y pedirlos en el momento (más latencia).
-3. **Analítica sobre música (F61 y F24):** III.13 prohíbe analizar contenido de Spotify; no usar música para similitud ni métricas (refuerza D-029: similitud solo por color y título).
+3. **Analítica sobre música (F61; F24 retirada por D-040):** III.13 prohíbe analizar contenido de Spotify; no usar música para similitud ni métricas (refuerza D-029: similitud solo por color y título).
 4. **Beta:** tope duro de **5 usuarios** y propietario con Premium.
 
-## 3. Preguntas del spike — estado
+## 3. Preguntas del spike — estado (HISTÓRICO: tabla del 3-dic; actualizada por §3b y D-035)
 | # | Pregunta | Estado | Respuesta |
 |---|---|---|---|
 | 1 | ¿Web API inicia una playlist y cómo se activa un dispositivo? | Parcial | Sí, `context_uri` con playlists/álbumes, solo Premium y con dispositivo; **sin dispositivo activo falla (404); no despierta Spotify** (§3b) |
 | 2 | ¿App Remote inicia una playlist concreta? | **Resuelta** | Sí, también ajenas, álbumes y pistas (§3b) |
-| 3 | ¿Suena con pantalla bloqueada o en segundo plano? | Sin documentar | **Probar en iPhone**; Spotify recomienda desconectar App Remote al quedar inactivo |
-| 4 | ¿Fiabilidad y frecuencia de leer "ahora suena"? | Parcial | Web API `currently-playing` disponible; frecuencia no documentada; App Remote por suscripción. **Medir** |
+| 3 | ¿Suena con pantalla bloqueada o en segundo plano? | **Pendiente (A3)** | Desconexión y reconexión probadas (B2); la pantalla bloqueada **no se ha probado** (§3c) |
+| 4 | ¿Fiabilidad y frecuencia de leer "ahora suena"? | Resuelta en parte (C1, B3) | `currently-playing` cada 2 y ~10 s sin 429; App Remote por suscripción (5-6 eventos por cambio). **Latencia de cambio de pista sin medir** (§3c) |
 | 5 | ¿Scopes? | Resuelta | `user-modify-playback-state`, `user-read-playback-state`, `user-read-currently-playing`, `playlist-read-private`, `playlist-read-collaborative` (todos en modo desarrollo; confirmar al probar) |
 | 6 | ¿Guardar metadatos en el backend? | Resuelta con reservas | Solo lo estrictamente necesario, temporal y borrable; ver §2.2 |
 
@@ -64,6 +65,15 @@
 | A3 bloqueo de pantalla; C3 cuenta Free | **No probados** | Pendientes. |
 
 **Conclusión:** App Remote es el mecanismo principal (arranca aunque Spotify esté cerrado, reproduce cualquier playlist/álbum/pista y emite el estado). La Web API queda como complemento ligero (lectura de "ahora suena" y reproducción cuando ya hay un dispositivo activo). Ver D-035.
+
+## 3c. Pruebas pendientes (a 2026-12-04)
+| Prueba | Qué falta | Por qué importa |
+|---|---|---|
+| **A3** pantalla bloqueada | Con música sonando, bloquear y cambiar de app: ¿sigue? ¿se cambia de playlist sin abrir Spotify? | Define F32 en segundo plano y si el mood sigue sonando |
+| **B2** segundo plano real | Mantener la conexión de App Remote al pasar a segundo plano (solo probado desconectar/reconectar al volver) | Ciclo de vida de la máquina de reproducción |
+| **C3** cuenta Free | Confirmar que no inicia reproducción bajo demanda (usuarios Free: solo aleatoria) | Mensaje y estado "no se puede oír" (D-009) |
+| **Latencia de cambio de pista** | Medir el retraso hasta ver el cambio en `currently-playing` y en la suscripción de App Remote; artista vacío en una pista | Fiabilidad del "ahora suena" (`PUT /me/mood/music`, D-039) |
+Requieren iPhone físico con Spotify; la cuenta Free necesita un segundo usuario permitido en la app (de los 5, D-030). Resultados a anotar aquí y en D-035.
 
 ## 4. Consecuencias y decisión (resuelta: beta de 5, D-030)
 **Beta:** con una app en modo desarrollo solo caben **5 usuarios** (incluyendo al propietario si usa la app). Opciones:

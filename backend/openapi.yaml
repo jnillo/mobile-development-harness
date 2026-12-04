@@ -4,11 +4,15 @@ info:
   version: 1.0.0-draft.1
   summary: API REST v1 de la app iOS "Mood" (beta cerrada).
   description: |
-    Traducción fiel de `product/transversal/contrato-tecnico.md` (D-033, D-039, **D-040**), `modelo-de-datos.md`,
+    Traducción fiel de `product/transversal/contrato-tecnico.md` (D-033, D-039, D-040 y **D-041**), `modelo-de-datos.md`,
     `02-decisiones.md` y los PRD F01, F10, F15, F20, F30, F35, F40, F51 y F60. **D-040 (nuevo concepto)** sustituye el
     mood de título/color/texto/imágenes/vídeo por vibra + frase + música + apertura, el conectar Invitado/Match por
     sintonizar, y añade interés, coincidencia y contactos (F35). Lo retirado está en `product/backlog-v2.md`.
-    **Precedencia:** `02-decisiones.md` manda; después el contrato técnico; después los PRD.
+    **D-041 (ronda 3)** añade: doble ciego estricto (`POST /interests` siempre `pending`), coincidencias retrasadas 1–10 min,
+    archivo de `agreed` a los 7 días, `listenersCount` solo para el dueño, `POST /me/mood/listeners/cut`, reincidencia
+    F35 (`f35ExcludedUntil`), moderación con `hiddenByReports`, registro con `pending_registrations`, vinculación de
+    proveedores y retenciones.
+    **Precedencia:** `02-decisiones.md` manda; después el contrato técnico y este OpenAPI; después los PRD.
 
     ## Convenciones
     - Base `/v1`, JSON UTF-8, campos `camelCase`, enums en inglés `snake_case`.
@@ -22,28 +26,31 @@ info:
 
     ## Límites de uso (`x-rate-limit` en cada operación)
     General 120 req/min por usuario · acceso 5/15 min por correo y por IP · presencia 4/min (mín. 15 s entre
-    actualizaciones) · música 6/min · reportes 10/h · subidas de avatar 20/h · publicar/editar mood 30/h ·
-    **intereses nuevos 10/24 h** · contactos 10/h · solicitudes de acceso 3/h por IP.
+    actualizaciones) · **`GET /nearby` 6/min** · música 6/min · reportes 10/h · subidas de avatar 20/h · publicar/editar mood 30/h ·
+    **intereses nuevos 10/24 h** (cuentan las filas creadas, incluidas las retiradas) · contactos 10/h · cortar sintonías 10/h · solicitudes de acceso 3/h por IP.
     Al excederlos: `429 rate_limited` con cabecera `Retry-After`.
 
     ## Tiempo real (WebSocket `/v1/ws`)
     **OpenAPI no puede expresar WebSocket.** Esta sección y los esquemas `Ws*` de `components/schemas` son la
     fuente normativa (contrato técnico §6); los esquemas son informativos y no se enlazan desde ninguna operación.
     - Handshake: `GET /v1/ws` con `Authorization: Bearer`. Si el JWT caduca con el socket abierto, el servidor
-      cierra con código **4002** y el cliente renueva y reconecta. Un segundo dispositivo desplaza al primero con **4001**.
+      cierra con código **4002** y el cliente renueva y reconecta. Un segundo dispositivo cierra **solo el socket** del
+      primero con **4001** (la sintonía continúa). Tras un cierre 4001 el cliente **no se reconecta solo**; ante otras
+      caídas reintenta con espera 1, 2, 4, 8, 15, 30 s (después 30 s).
     - Mensajes JSON con discriminador `type`. Cliente → servidor: `WsSubscribe`, `WsUnsubscribe`, `WsPing`.
       Servidor → cliente: `WsSubscribed`, `WsError`, `WsMoodUpdated`, `WsMoodUnpublished`, `WsConnectionEnded`,
       `WsMoodCounter`, `WsMatchCreated`, `WsMatchUpdated`, `WsMatchEnded`, `WsPong`.
     - Roles de suscripción (por `userId`): *dueño* (`mood.updated`, `mood.counter`), *oyente* (quien sintoniza:
-      `mood.updated`, `mood.unpublished`, `connection.ended`, `mood.counter`), *observador* (detalle abierto sin
-      sintonía; `mood.updated`, `mood.unpublished` y `mood.counter`; suscripción transitoria que se cierra al salir
-      del detalle). El dueño solo recibe el número `listenersCount` (D-040), nunca una lista (`owner.counters` se retira).
+      `mood.updated`, `mood.unpublished`, `connection.ended`), *observador* (detalle abierto sin
+      sintonía; `mood.updated` y `mood.unpublished`; suscripción transitoria que se cierra al salir
+      del detalle). **`mood.counter` (el número `listenersCount`) solo lo recibe el dueño** (D-041); nunca una lista
+      (`owner.counters` se retira). Al despublicar, `mood.unpublished` se emite **antes** que `connection.ended`.
     - Canal de usuario: todo socket autenticado recibe `match.created`, `match.updated` y `match.ended` **solo si es
       participante** de esa coincidencia, sin necesidad de `subscribe`. Del interés (doble ciego) no se emite ningún
       mensaje a la otra persona.
     - Latido: `ping` cada 30 s; sin latido en 90 s el **socket** se considera caído. La sintonía (`Connection`) sobrevive 15 min
-      sin socket; al reabrir dentro del plazo se restaura con `lastVersion`; pasado el plazo termina con `lost`.
-      `listenersCount` no cuenta a quien lleva > 90 s sin socket.
+      sin socket (`Connection.lastSocketAt`); al reabrir dentro del plazo se restaura con `lastVersion`; pasado el plazo
+      termina con `lost`. `listenersCount` (solo del dueño) no cuenta a quien lleva > 90 s sin socket.
     - Reconexión: el cliente envía `subscribe` con `lastVersion`; si hay cambios recibe `mood.updated` con el estado
       actual, sin duplicados ni pérdidas (versión de estado por mood). Propagación objetivo p95 < 2 s.
   license:
@@ -90,8 +97,13 @@ paths:
       description: |
         Valida el `identityToken` de Apple. Si no existe cuenta, es un **alta** y `birthDate` es obligatoria
         (solo se envía en el alta; el servidor valida >= 18 y guarda `isAdult` y `birthYear`; si es menor responde
-        `403 age_restricted` y no persiste nada, ni el correo). Comprueba la allowlist de beta (`403 beta_closed`).
-        Límite: 5 intentos/15 min por correo y por IP.
+        `403 age_restricted` y no persiste nada, ni el correo). Comprueba la allowlist de beta (`403 beta_closed`; aquí
+        sí puede responderse porque la identidad ya está probada por Apple) y el tope de 5 cuentas registradas
+        activas. Con "Hide My Email" un intento fallido guarda un `AccessRequest` con el `sub` de Apple; cuando el
+        administrador lo aprueba, el siguiente acceso con ese `sub` entra y se asocia a la cuenta (sin endpoint de
+        lectura de `AccessRequest` en v1: herramienta interna). Si ya existe una cuenta con el mismo correo y otro
+        método -> `409 account_exists` con `fields.provider` (método con el que existe; para vincular, ya con sesión,
+        `POST /me/auth-providers`). Límite: 5 intentos/15 min por correo y por IP.
       security: []
       x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
       requestBody:
@@ -104,6 +116,7 @@ paths:
         '201': {$ref: '#/components/responses/AuthSessionCreated'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/ForbiddenAccess'}
+        '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
   /auth/google:
@@ -111,7 +124,7 @@ paths:
       tags: [Acceso]
       operationId: authGoogle
       summary: Acceso o alta con Google.
-      description: Igual que `/auth/apple` con el `idToken` de Google. Límite 5 intentos/15 min por correo y por IP.
+      description: Igual que `/auth/apple` con el `idToken` de Google (incluido `409 account_exists` con `fields.provider`). Límite 5 intentos/15 min por correo y por IP.
       security: []
       x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
       requestBody:
@@ -124,6 +137,7 @@ paths:
         '201': {$ref: '#/components/responses/AuthSessionCreated'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/ForbiddenAccess'}
+        '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
   /auth/password/register:
@@ -132,9 +146,15 @@ paths:
       operationId: authPasswordRegister
       summary: Alta con correo y contraseña.
       description: |
-        Valida allowlist, edad (>= 18, `403 age_restricted`) y contraseña (mín. 10 caracteres, fuera de la lista de
-        comunes; argon2id). Envía un **código de 6 dígitos** al correo y responde `202` neutro: no se puede continuar
-        hasta verificarlo con `/auth/email/verify`. Límite 5/15 min por correo y por IP.
+        `birthDate` y `termsVersion` son **obligatorios**. Valida edad (>= 18; si es menor `403 age_restricted` y no
+        se escribe nada), `termsVersion == TERMS_VERSION` (si no, `422` con `fields.termsVersion=outdated`) y
+        contraseña (mín. 10 caracteres, fuera de la lista de comunes; argon2id). **No crea el `User`**: guarda una fila
+        en `pending_registrations` (`email`, `passwordHash`, `birthYear`, `isAdult`, `termsVersion`, `termsAcceptedAt`,
+        `locale`, `timeZone`, código y caducidad; no se guarda la fecha completa) y envía un **código de 6 dígitos**.
+        Responde **siempre `202` neutro**, también si el correo no está en la allowlist, ya tiene cuenta o se
+        alcanzó el tope de 5 (en esos casos no se guarda fila ni se envía correo): `beta_closed` no revela la lista a
+        quien no ha probado ser dueño del correo. Repetirlo con el mismo correo sustituye la fila y reenvía el código
+        (cada 60 s). No se puede continuar hasta verificarlo con `/auth/email/verify`. Límite 5/15 min por correo y por IP.
       security: []
       x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
       requestBody:
@@ -154,7 +174,9 @@ paths:
       summary: Verifica el correo con el código de 6 dígitos.
       description: |
         Código de 6 dígitos, caduca a los 15 min, 5 intentos, reenvío cada 60 s (el reenvío se pide repitiendo
-        `/auth/password/register`; x-decision). Devuelve la sesión.
+        `/auth/password/register`; x-decision). Comprueba el código contra `pending_registrations`, **crea el `User`**
+        (`emailVerified=true`, `isAdult`, `birthYear`, versión de términos aceptada), borra la fila y devuelve la
+        sesión (`isNewUser=true`). Sin fila vigente o código erróneo -> `401 unauthorized`.
       x-decision: "El contrato no define ruta de reenvío del código; se asume repetir register/forgot (respuesta neutra)."
       security: []
       x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
@@ -164,7 +186,7 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/CodeVerifyRequest'}
       responses:
-        '200': {$ref: '#/components/responses/AuthSession'}
+        '201': {$ref: '#/components/responses/AuthSessionCreated'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
@@ -174,9 +196,11 @@ paths:
       operationId: authPasswordLogin
       summary: Acceso con correo y contraseña.
       description: |
-        Mensaje genérico `401 unauthorized` para no revelar si el correo existe. Cuentas suspendidas o baneadas:
-        `403 account_suspended`. Se comprueba la allowlist en cada inicio de sesión (`403 beta_closed`).
-        Límite 5 intentos/15 min por correo y por IP.
+        Mensaje genérico `401 unauthorized` para no revelar si el correo existe; un correo con registro **sin
+        verificar** (solo existe en `pending_registrations`) también responde `401`. Cuentas suspendidas o baneadas:
+        `403 account_suspended` (con `fields.suspendedUntil` si es temporal). Se comprueba la allowlist en cada inicio
+        de sesión, pero `403 beta_closed` solo se devuelve cuando la credencial es correcta (cuenta revocada). Al
+        crear la sexta sesión se revoca la más antigua. Límite 5 intentos/15 min por correo y por IP.
       security: []
       x-rate-limit: {limit: 5, window: 15m, scope: email_and_ip}
       requestBody:
@@ -267,8 +291,9 @@ paths:
       operationId: authLogout
       summary: Cierra la sesión actual.
       description: |
-        Revoca el refresh token, elimina el token APNs de la sesión, **borra la presencia** y cierra la sintonía
-        activa; el mood se conserva y se republica al iniciar sesión (F01 RF-27). Límite general 120 req/min.
+        Revoca el refresh token, elimina el token APNs de la sesión, **borra la presencia**, cierra la sintonía
+        activa y **retira los intereses pendientes enviados** (sin presencia no hay interés vigente); las
+        coincidencias se conservan. El mood se conserva y se republica al iniciar sesión (F01 RF-27). Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: false
@@ -328,7 +353,7 @@ paths:
       description: |
         Nombre 2-30 caracteres sin saltos de línea, pasa por moderación (síncrona <= 5 s); rechazo -> `422 validation_failed`.
         Máximo 3 cambios cada 30 días. Se propaga por `mood.updated` a quienes sintonizan. Límite general 120 req/min.
-      x-decision: "Superar los 3 cambios/30 días devuelve 422 validation_failed con fields.displayName=name_change_limit (el catálogo §11 no tiene código propio). El cambio de correo (F01 RF-12) no tiene ruta en el contrato §2."
+      x-decision: "Superar los 3 cambios/30 días devuelve 422 validation_failed con fields.displayName=name_change_limit (el catálogo §11 no tiene código propio). El cambio de correo (F01 RF-12) queda RETIRADO de v1 (D-041): no hay ruta ni campo."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -374,8 +399,10 @@ paths:
       description: |
         Modo fantasma, analítica, idioma, zona horaria IANA y `notifyMatches`. El radio es fijo (500 m): `searchRadius`
         se retira (D-040). El cambio de fantasma surte efecto en < 2 s y **no** cierra sintonías ni coincidencias
-        existentes; activarlo fuerza `openness=company` en mi mood y retira mis intereses pendientes (el fantasma
-        impide estar `open`). Límite general 120 req/min.
+        existentes; activarlo hace a la persona **invisible al instante** (también para quien ya la tenía en sesión:
+        `GET /moods/{userId}` -> `404`), fuerza `openness=company` en mi mood **sin emitir `mood.updated`** (la
+        `version` sube), retira mis intereses pendientes y deja de devolver `proximity` en mis coincidencias
+        vigentes (el fantasma impide estar `open`). Límite general 120 req/min.
       x-decision: "notifyMatches sustituye a notifyConnections (retirado en D-040: ya no hay aviso de «alguien se conectó»); no figura en la lista de ajustes del contrato §2."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
@@ -446,6 +473,34 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
         '429': {$ref: '#/components/responses/RateLimited'}
+  /me/auth-providers:
+    post:
+      tags: [Yo]
+      operationId: postMeAuthProvider
+      summary: Vincula Apple o Google a mi cuenta existente.
+      description: |
+        Para el caso `409 account_exists` (D-041): con sesión iniciada por el método original, se envía el token del
+        nuevo proveedor. Se valida el token (y `nonce`) y que su **correo verificado coincida con el de la cuenta**
+        (si no, `422 validation_failed` con `fields.token=email_mismatch`). Añade el proveedor a `authProviders` y
+        devuelve `Me`. Idempotente si ya estaba vinculado; si el `sub` pertenece a otra cuenta -> `409 account_exists`.
+        Límite 5/15 min por usuario.
+      x-decision: "Ruta añadida en D-041 para vincular proveedores tras 409 account_exists; límite de acceso."
+      x-rate-limit: {limit: 5, window: 15m, scope: user}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AuthProviderLink'}
+      responses:
+        '200':
+          description: Proveedor vinculado.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
   /me/avatar:
     put:
       tags: [Perfil]
@@ -482,9 +537,10 @@ paths:
       operationId: getMeMood
       summary: Devuelve mi mood activo.
       description: |
-        `404 not_found` si no tengo mood publicado. Si está oculto por reportes devuelve `status=hidden_by_reports`.
-        Incluye cabecera `ETag` con la versión y `listenersCount` (cuántas personas sintonizan conmigo ahora; nunca
-        quiénes, D-040). Límite general 120 req/min.
+        `404 not_found` si no tengo mood publicado (`unpublished`). Si está oculto por reportes devuelve
+        `hiddenByReports=true` (booleano aparte de `status`). Incluye cabecera `ETag` con la versión y
+        **`listenersCount`** (cuántas personas sintonizan conmigo ahora; nunca quiénes): **solo el dueño lo recibe**
+        (D-041; `MyMood`). Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       responses:
         '200':
@@ -493,7 +549,7 @@ paths:
             ETag: {$ref: '#/components/headers/ETag'}
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Mood'}
+              schema: {$ref: '#/components/schemas/MyMood'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimited'}
@@ -503,16 +559,17 @@ paths:
       summary: Publica o reemplaza mi mood activo.
       description: |
         Reemplaza el mood completo (D-040): `vibe` obligatoria (una de 12), `phrase` opcional (<= 60 grafemas, NFC,
-        sin saltos de línea ni enlaces), `openness` (`company` por defecto | `open`) y `music` opcional. `family` se
+        sin saltos de línea ni enlaces: regex de `other` más patrón `dominio.tld`), `openness` (`company` por defecto | `open`) y `music` opcional. `family` se
         deriva de la vibra y no se envía. Si ya existe mood activo, **exige `If-Match: "<version>"`**; sin cabecera ->
         `422 validation_failed` con `fields.ifMatch=required`; versión distinta -> `409 version_conflict`. Un mood
         `unpublished` cuenta como inexistente (no exige If-Match). **La primera publicación responde `201`**; las
         siguientes `200`. `version` es monótona por usuario y **nunca se reinicia** (tampoco al despublicar y volver a
         publicar). La frase pasa por moderación síncrona (<= 5 s); si se rechaza -> `422 validation_failed` con
         `fields.phrase=rejected` y la app puede publicar sin ella. Una frase con enlaces -> `422 validation_failed`.
-        Con el modo fantasma activo, `openness=open` -> `409 ghost_cannot_match` (D-040). Pasar de `open` a `company`
-        retira los intereses enviados aún pendientes y **no** toca las coincidencias existentes (F10 RF-08). Si el
-        mood está `hidden_by_reports` o el usuario está suspendido: `403 mood_hidden` / `403 account_suspended`.
+        Con el modo fantasma activo, `openness=open` -> `409 ghost_cannot_match` (D-040); con la exclusión F35 vigente
+        (`Me.f35ExcludedUntil`), `openness=open` -> `403 interest_not_allowed` con `fields.openness=excluded`. Pasar de
+        `open` a `company` retira los intereses enviados aún pendientes y **no** toca las coincidencias existentes (F10
+        RF-08). Si el mood tiene `hiddenByReports=true` o el usuario está suspendido: `403 mood_hidden` / `403 account_suspended`.
         Propaga `mood.updated` por WebSocket (cambiar la vibra no desconecta a nadie). Límite 30/h por usuario.
       x-decision: "D-040 sustituye el mood de título/color/texto/imágenes/vídeo por el de estado (F10). Sin mood previo, If-Match se omite. Fantasma + open reutiliza el código ghost_cannot_match (redefinido; antes era Match en fantasma)."
       x-rate-limit: {limit: 30, window: 1h, scope: user}
@@ -549,14 +606,32 @@ paths:
       operationId: deleteMeMood
       summary: Despublica mi mood.
       description: |
-        Cambia el estado a `unpublished`. Termina las sintonías recibidas con `endReason=owner_unpublished`, retira
-        mis intereses pendientes, **termina mis coincidencias activas** (F35 RF-10; un contacto ya revelado no se
-        recupera) y emite `mood.unpublished`. Límite 30/h.
+        Cambia el estado a `unpublished`. Emite `mood.unpublished` y **después** termina las sintonías recibidas con
+        `endReason=owner_unpublished` (`connection.ended`), retira mis intereses pendientes y **termina mis
+        coincidencias activas** (F35 RF-10; un contacto ya revelado no se recupera). Un mood con `hiddenByReports=true`
+        sigue oculto al volver a publicar hasta que haya decisión de moderación. Límite 30/h.
       x-rate-limit: {limit: 30, window: 1h, scope: user}
       responses:
         '204': {description: Mood despublicado.}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/mood/listeners/cut:
+    post:
+      tags: [Mood activo]
+      operationId: cutMyListeners
+      summary: Corta todas las sintonías que recibo ("Cortar sintonías").
+      description: |
+        Solo el dueño. Termina **todas** las sintonías recibidas con `endReason=revoked` (cada oyente recibe
+        `connection.ended {revoked}`; `mood.counter` pasa a 0). No bloquea ni identifica a nadie y el dueño no ve
+        quiénes eran. Sin sintonías responde `204` igualmente. Quien deja de ser visible (fantasma) no admite
+        sintonías nuevas (`404`). Límite 10/h.
+      x-decision: "Ruta añadida en D-041 (acoso por sintonía); límite 10/h por defecto."
+      x-rate-limit: {limit: 10, window: 1h, scope: user}
+      responses:
+        '204': {description: Sintonías recibidas terminadas.}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/ForbiddenAccount'}
         '429': {$ref: '#/components/responses/RateLimited'}
   /me/mood/music:
     put:
@@ -568,7 +643,8 @@ paths:
         (`422 validation_failed` si no hay). Sube `version` y emite `mood.updated`. Límite propio de 6/min, que no
         cuenta en el 30/h de publicar o editar. El cliente la usa también como **renovación**: cada <= 5 min en
         primer plano mientras comparte "ahora suena" y al menos cada 24 h para una playlist. Sin renovación en 10 min,
-        un trabajo del servidor retira `nowPlaying` y emite `mood.updated` ("Sin música ahora"). `music: null` quita la música.
+        un trabajo del servidor retira `nowPlaying` y emite `mood.updated` ("Sin música ahora"); sin renovación en 24 h
+        otro trabajo retira la playlist y emite `mood.updated`. `music: null` quita la música.
       x-rate-limit: {limit: 6, window: 1m, scope: user}
       requestBody:
         required: true
@@ -694,7 +770,7 @@ paths:
       summary: Actualiza mi celda (presencia efímera).
       description: |
         La app envía la celda H3 (resolución 10, hexadecimal) al abrir, al volver a primer plano y al cambiar de celda.
-        Mínimo 15 s entre actualizaciones (si no, `429 rate_limited`). Velocidad máxima 55 m/s entre centros de celda
+        **Mínimo 15 s entre actualizaciones** (única regla; si no, `429 rate_limited` con `Retry-After`). Velocidad máxima 55 m/s entre centros de celda
         restando una celda de holgura; si no es plausible -> `422 presence_implausible` y se conserva la última celda
         válida (la primera presencia, o tras caducar, no se valida). Caduca a 1 h. Nunca se guardan coordenadas.
         Límite 4/min.
@@ -729,7 +805,7 @@ paths:
         (retirados en D-040, backlog). Cada persona lleva `userId`, vibra, familia, frase, música resumida, apertura,
         `compatibility` respecto a mi mood (`same` = misma vibra; `similar` = distinta vibra, misma familia; `null` si
         no es compatible o no tengo mood), `ring` (tramo de distancia) y `center` (centro difuminado de su celda; la
-        app agrupa por `center`). Excluye fantasmas, bloqueados mutuos, sin mood publicado, `hidden_by_reports`,
+        app agrupa por `center`). **No devuelve `listenersCount`** (solo el dueño lo ve, D-041). Excluye fantasmas, bloqueados mutuos, sin mood publicado, `hiddenByReports`,
         suspendidos/baneados, simulados en producción, la propia persona, sin presencia vigente y fuera de radio.
         Orden por `ring` y, dentro del tramo, aleatorio estable por sesión (semilla = `sid`); tope de 100 (`truncated`).
         `companionship` es el resumen de **nivel 0 (compañía)**: `same` = personas cercanas con mi misma vibra;
@@ -737,9 +813,11 @@ paths:
         app suma ambos para "N personas sienten algo parecido"). Se calcula sobre **todas** las personas visibles
         dentro de los 500 m (no solo las 100 devueltas), con las mismas exclusiones, y **no cuenta al propio usuario
         ni a quienes están en modo fantasma**. Sin mood publicado: `{same: 0, similar: 0}`. Nunca devuelve celdas ni
-        distancias exactas. Límite general 120 req/min.
-      x-decision: "Si el solicitante no tiene presencia vigente se devuelve 200 con items vacío y companionship a 0. El umbral mínimo para mostrar cifras muy bajas de compañía (F20 regla 0) está ❓ pendiente."
-      x-rate-limit: {limit: 120, window: 1m, scope: user}
+        distancias exactas. **Sin umbral mínimo** para las cifras de compañía (decidido en F20: se muestra el número
+        real). Cada persona devuelta se registra en `nearby_seen(sid, userId)` con TTL de 1 h, que habilita
+        `GET /moods/{userId}`. **Límite propio de 6/min** por usuario (`429 rate_limited`).
+      x-decision: "Si el solicitante no tiene presencia vigente se devuelve 200 con items vacío y companionship a 0. Compañía sin umbral (F20, D-041). Límite 6/min (D-041)."
+      x-rate-limit: {limit: 6, window: 1m, scope: user}
       parameters:
         - $ref: '#/components/parameters/Cursor'
         - name: limit
@@ -762,10 +840,12 @@ paths:
       operationId: getMoodDetail
       summary: Detalle completo del mood de otra persona.
       description: |
-        Solo si la persona apareció en `/nearby` durante la sesión o existe sintonía; si no, `404 not_found`
-        (también si hay bloqueo, mood despublicado u oculto). Incluye la música como metadatos (sin audio),
-        `compatibility`, `listenersCount` y las banderas `canTune` y `canExpressInterest`. Una persona que pasó a
-        fantasma tras aparecer sigue visible solo para quien ya la tiene en su sesión. Límite general 120 req/min.
+        Solo si la persona figura en `nearby_seen` vigente (TTL 1 h) de mi sesión o existe sintonía activa; si no,
+        `404 not_found` (también si hay bloqueo, mood despublicado u oculto, suspendida/baneada o **en modo fantasma:
+        la invisibilidad es inmediata también para quien ya la tenía en sesión**). Incluye la música como metadatos
+        (sin audio; una playlist no lleva canciones), `compatibility`, las banderas `canTune` y `canExpressInterest`,
+        **`myInterest {id, expiresAt}`** (mi interés vigente hacia esa persona) y, si no puedo mostrar interés,
+        `interestIneligibleReason`. **No incluye `listenersCount`** (D-041). Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
         - $ref: '#/components/parameters/UserId'
@@ -791,8 +871,11 @@ paths:
         solicitante y no sea él mismo ni haya bloqueo en ningún sentido (`404 not_found`). Una sola sintonía activa
         por usuario (`409 already_connected` salvo `replaceExisting=true`, que cierra la anterior con
         `endReason=replaced`). Mi mood **no cambia** al sintonizar. Un usuario en modo fantasma puede sintonizar y
-        cuenta en el contador del dueño. Mood del dueño oculto: `403 mood_hidden`. El dueño solo recibe el
-        contador `listenersCount` (`mood.counter`), nunca una lista ni una notificación. Límite general 120 req/min.
+        cuenta en el contador del dueño. Mood del dueño oculto: `403 mood_hidden`. **Dueño en modo fantasma (invisible):
+        `404 not_found`** (no admite sintonías nuevas; las existentes se mantienen). El dueño solo recibe el
+        contador `listenersCount` (`mood.counter`, solo para él), nunca una lista ni una notificación; puede cortar
+        todas con `POST /me/mood/listeners/cut`. Una sintonía termina sola a las 2 h con el oyente fuera del radio
+        (`endReason=out_of_range`). Límite general 120 req/min.
       x-decision: "replaceExisting es un campo añadido (F30 RF-03). Se retiran los modos guest/match, anonymous, el snapshot de mood y el veto de 24 h (D-040)."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
@@ -818,7 +901,7 @@ paths:
       operationId: getCurrentConnection
       summary: Devuelve mi sintonía activa (con el estado actual del mood).
       description: |
-        Usada para restaurar al reabrir la app (la sintonía sobrevive 15 min sin socket). `404 not_found` si no hay
+        Usada para restaurar al reabrir la app (la sintonía sobrevive 15 min sin socket: `lastSocketAt`). `404 not_found` si no hay
         sintonía activa. Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       responses:
@@ -849,16 +932,20 @@ paths:
       summary: Envía "me apetece conocerte" (doble ciego).
       description: |
         Elegibilidad (F35 §4, todas): ambas personas con mood publicado y `openness=open`, 18+, sin sanción, sin
-        modo fantasma, sin bloqueo, dentro del radio (`gridDistance <= 4`, `403 out_of_range`) y **compatibles**
-        (`same` o `similar`; si no, `422 not_compatible`). Si el solicitante no es elegible (no está en `open`, en
-        fantasma, sin mood, sancionado, o la otra persona no está abierta) -> `403 interest_not_allowed`. Bloqueo en
-        cualquier sentido o persona inexistente/no visible -> `404 not_found` (para no revelarlo). La otra persona
-        **no recibe nada**. Respuesta `pending`, salvo que ella ya tuviera un interés vigente hacia mí: entonces nace
-        la coincidencia (`matched` + `matchId`) y ambos reciben `match.created` y la notificación push. El interés
-        caduca a las 24 h en silencio (sin rechazo ni "visto"). Límites: **10 intereses nuevos cada 24 h** por
-        usuario (`429 interest_limit`); `409 already_interested` si ya hay un interés vigente hacia esa persona o
-        no han pasado **7 días** desde que caducó el anterior.
-      x-decision: "Fuera de radio reutiliza 403 out_of_range. El reenvío tras retirar el interés (no solo tras caducar) queda ❓ pendiente: se propone aplicar los mismos 7 días desde la retirada."
+        modo fantasma, sin bloqueo, sin exclusión F35, dentro del radio (`gridDistance <= 4`, `403 out_of_range`) y
+        **compatibles** (`same` o `similar`; si no, `422 not_compatible`). Si el **solicitante** no es elegible (no
+        está en `open`, en fantasma, sin mood, sancionado o excluido por reincidencia) -> `403 interest_not_allowed`.
+        Si la **otra persona** no está abierta (`openness=company`), está en fantasma, hay bloqueo en cualquier sentido
+        o no existe/no es visible -> `404 not_found` (nunca se revela su `openness`). Si ya hay una coincidencia
+        activa con esa persona -> `409 already_interested`. **Doble ciego estricto (D-041): la respuesta es siempre
+        `201 pending`** (nunca `matched`) y la otra persona **no recibe nada**. Si ella ya tenía un interés vigente
+        hacia mí, ambos intereses reciben `matchDueAt` aleatorio de 1 a 10 min y **un trabajo (cada <= 1 min)** crea la
+        coincidencia, **revalida todo F35 §4** (si falla, el interés caduca en silencio) y envía `match.created` y el
+        push a **ambos a la vez**. El interés caduca a las 24 h en silencio (sin rechazo ni "visto"). Límites: **10
+        intereses nuevos cada 24 h** por usuario, contando las filas creadas aunque se retiren (`429 interest_limit`);
+        `409 already_interested` si ya hay un interés vigente hacia esa persona, si no han pasado **7 días desde su
+        caducidad o su retirada**, o durante el **cooldown de 30 días** tras una coincidencia terminada o caducada.
+      x-decision: "Fuera de radio reutiliza 403 out_of_range. Reenvío a los 7 días desde la caducidad o la retirada (D-041 §7). Límite de 3 coincidencias del otro lado: se reintenta mientras ambos intereses sigan vigentes (D-040); ❓ confirmar frente a D-041 §1."
       x-rate-limit: {limit: 10, window: 24h, scope: user}
       requestBody:
         required: true
@@ -867,7 +954,7 @@ paths:
             schema: {$ref: '#/components/schemas/InterestCreate'}
       responses:
         '201':
-          description: Interés registrado (`pending`) o coincidencia creada (`matched`).
+          description: Interés registrado (siempre `pending`; D-041).
           content:
             application/json:
               schema: {$ref: '#/components/schemas/InterestResult'}
@@ -884,7 +971,8 @@ paths:
       summary: Retira un interés enviado.
       description: |
         Solo mis intereses vigentes; la otra persona no recibe nada. Si no existe, no es mío o ya no está vigente ->
-        `404 not_found`. Límite general 120 req/min.
+        `404 not_found`. La fila se retiene 8 días y cuenta para el límite de 10/24 h; el reenvío a esa persona
+        se permite a los 7 días desde la retirada. Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
         - name: id
@@ -923,8 +1011,8 @@ paths:
       operationId: listMyMatches
       summary: Mis coincidencias activas.
       description: |
-        Coincidencias en `pending_choice` o `agreed`, con tiempo restante (`expiresAt`). No incluye `ended` ni
-        `expired` (desaparecen en silencio). El contacto de la otra parte solo aparece en `reveal` cuando está
+        Coincidencias en `pending_choice` (48 h) o `agreed` (`expiresAt` = acuerdo + 7 días, no nulo), con tiempo
+        restante. No incluye `ended` ni `expired` (desaparecen en silencio). El contacto de la otra parte solo aparece en `reveal` cuando está
         revelado. Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
@@ -946,11 +1034,12 @@ paths:
       operationId: getMyMatch
       summary: Detalle de una coincidencia.
       description: |
-        Solo para los dos participantes (otro usuario: `404 not_found`). Una coincidencia terminada por la otra
-        persona o por mí responde `200` con `status=ended` y **sin datos personales** (`other=null`), para que la app
-        muestre "Esta coincidencia ya no está disponible", sin motivo; una `expired` responde `404 not_found`.
-        Límite general 120 req/min.
-      x-decision: "Cuánto tiempo conserva el servidor el estado ended legible por id queda ❓ pendiente (F35 no lo fija)."
+        Solo para los dos participantes (otro usuario: `404 not_found`). Una coincidencia terminada (por cualquiera,
+        bloqueo, sanción o archivo de 7 días) responde `200` con `status=ended` y **sin datos personales**
+        (`other=null`, `reveal=null`) durante **7 días** desde que terminó, para que la app muestre "Esta coincidencia
+        ya no está disponible", sin motivo; pasados los 7 días, y siempre para una `expired`, responde `404 not_found`.
+        `compatibility` es la fijada al crear la coincidencia y no cambia. Límite general 120 req/min.
+      x-decision: "`ended` legible por id 7 días (D-041 §7); el par queda en cooldown 30 días."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       responses:
         '200':
@@ -972,9 +1061,11 @@ paths:
         `fields.shareContact=contact_required`). Mi elección es privada: no se revela la del otro hasta que
         coincidan. Cuando **ambos** hayan elegido compartir contacto se revelan **a la vez** los dos contactos; cuando
         **ambos** hayan marcado quedar, `reveal.meet=true` con `proximity` (`near` si ambos tienen presencia de <= 30
-        min y están dentro del radio; si no, `far`), **nunca** ubicación, celda ni distancia exacta. Al alcanzarse el
-        acuerdo la coincidencia pasa a `agreed`, se emite `match.updated` a ambos y una notificación push sin
-        nombres. Cada modo se bloquea al revelarse (`myChoice.meetRevealedAt` / `contactRevealedAt`): cambiar un modo ya revelado responde
+        min y están dentro del radio; si no, `far`), **nunca** ubicación, celda ni distancia exacta. **`proximity` se
+        calcula en cada lectura y solo durante 2 h desde el acuerdo de quedar (`meetRevealedAt + 2 h`); después, o si
+        alguno de los dos está en fantasma, es `null`.** Al primer revelado la coincidencia pasa a `agreed`
+        (`expiresAt` = acuerdo + 7 días; a los 7 días un trabajo la pasa a `ended` y libera el cupo de 3), se emite
+        `match.updated` a ambos y una notificación push sin nombres (en ese primer revelado). Cada modo se bloquea al revelarse (`myChoice.meetRevealedAt` / `contactRevealedAt`): cambiar un modo ya revelado responde
         (`422 validation_failed` con `fields.choice=locked`). Coincidencia no vigente: `404 not_found`. No requiere
         `If-Match`. Límite general 120 req/min.
       x-decision: "Bloqueo por modo (D-040): el modo ya revelado no cambia; el otro sigue editable."
@@ -1163,10 +1254,12 @@ paths:
       operationId: createReport
       summary: Reporta a un usuario o un mood.
       description: |
-        Guarda una instantánea del contenido. Un reporte por (reportante, objetivo): repetido -> `409 already_reported`.
-        No se puede reportar a uno mismo (`422 validation_failed`). Con 3 reportantes distintos sobre el mismo
-        objetivo el contenido se oculta (`hidden_by_reports`). `targetId` es el `userId`. Límite 10/h. Desde una
-        coincidencia se usa `POST /me/matches/{id}/report`.
+        Guarda una instantánea del contenido. **Un reporte por (`reporterId`, `targetType`, `targetId`)**: repetido ->
+        `409 already_reported`. No se puede reportar a uno mismo (`422 validation_failed`). Con 3 reportantes
+        distintos sobre la misma persona (los reportes `user` y `mood` de una misma persona se agrupan y un
+        reportante cuenta una vez) el mood se oculta (`hiddenByReports=true`). `Report.counted` se mantiene aunque el
+        reportante borre su cuenta. `targetId` es el `userId`. Límite 10/h. Desde una coincidencia se usa
+        `POST /me/matches/{id}/report`. La app **reporta primero y bloquea después**.
       x-rate-limit: {limit: 10, window: 1h, scope: user}
       requestBody:
         required: true
@@ -1232,9 +1325,11 @@ paths:
       operationId: adminPutAllowlist
       summary: Añade o actualiza un correo de la allowlist.
       description: |
-        Upsert por correo. Límite de usuarios activos de la beta: 5 (D-030, configurable). Revocar (`status=revoked`)
-        cierra sesiones y despublica el mood del usuario. Solo `admin`. Límite general 120 req/min.
-      x-decision: "El contrato no precisa si moderator puede escribir en la allowlist; se asume solo admin. Superar el tope de 5 usuarios activos -> 422 validation_failed."
+        Upsert por correo. El **tope de 5 (D-030, configurable) cuenta cuentas registradas activas**, no filas de la
+        lista: la lista puede tener más correos y el alta nº 6 no se permite (acceso social `403 beta_closed`; `register`
+        `202` neutro sin código). Revocar (`status=revoked`) cierra sesiones, despublica el mood y termina
+        sintonías, intereses y coincidencias del usuario. Solo `admin`. Límite general 120 req/min.
+      x-decision: "Solo admin escribe en la allowlist. El tope de 5 ya no devuelve 422 aquí (D-041). Sin endpoint de lectura de AccessRequest en v1 (herramienta interna; ❓ solo si resulta insuficiente)."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -1275,7 +1370,8 @@ paths:
       operationId: adminListReports
       summary: Cola de reportes para moderación.
       description: |
-        Roles `admin` y `moderator`. Los reportes de "menor de edad" se priorizan; objetivo de revisión 24 h.
+        Roles `admin` y `moderator`. **Una fila por objetivo (persona)** que agrupa todos sus reportes abiertos
+        (`reportIds`, motivos, `reporterCount`). Los de "menor de edad" se priorizan; objetivo de revisión 24 h.
         Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
@@ -1302,7 +1398,14 @@ paths:
       operationId: adminDecideReport
       summary: Registra una decisión de moderación sobre un reporte.
       description: |
-        `keep` (reinicia el contador), `remove_content`, `warn`, `suspend` (por defecto 7 días) o `ban`. Queda
+        Se aplica a **todos los reportes abiertos del mismo objetivo** (el `{id}` es el del `AdminReport`) y los pasa a
+        `resolved`. Efectos: `keep` reinicia el contador (`counted=false`) y repone `hiddenByReports`; `remove_content`
+        borra la frase del mood (sube `version`, `mood.updated`) y repone `hiddenByReports`; `warn` solo notifica al
+        afectado (correo y aviso en la app; no es push) y repone `hiddenByReports`; `suspend` fija
+        `User.status=suspended` y `suspendedUntil` (por defecto 7 días), revoca sesiones y un trabajo repone la cuenta;
+        `ban` es permanente. Toda decisión distinta de `keep` es un **reporte aceptado** (reincidencia F35: 3
+        reportantes distintos en 30 días sobre `ModerationDecision.createdAt` -> `f35ExcludedUntil` a 30 días). Toda
+        sanción (`suspend`, `ban`, exclusión) termina en silencio los intereses y coincidencias de la persona. Queda
         registrada para auditoría (quién, cuándo, motivo). Roles `admin` y `moderator`. Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       parameters:
@@ -1334,8 +1437,9 @@ paths:
       summary: Apertura del WebSocket (upgrade).
       description: |
         **OpenAPI no puede expresar WebSocket**; esta operación solo documenta el handshake. Los mensajes se
-        describen en la descripción general y en los esquemas `Ws*`. Cierre 4001: desplazado por otro dispositivo;
-        4002: JWT caducado (renovar y reconectar). Una instancia en beta; difusión por `LISTEN/NOTIFY`.
+        describen en la descripción general y en los esquemas `Ws*`. Cierre 4001: otro dispositivo abrió socket (solo
+        cierra este socket; la sintonía continúa y el cliente **no se reconecta solo**); 4002: JWT caducado o
+        sesión revocada (renovar y reconectar con espera 1, 2, 4, 8, 15, 30 s). Una instancia en beta; difusión por `LISTEN/NOTIFY`.
         Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       responses:
@@ -1389,7 +1493,7 @@ components:
       schema: {$ref: '#/components/schemas/Uuid'}
   responses:
     NeutralAccepted:
-      description: 'Respuesta neutra: no revela si el correo existe o está en la allowlist.'
+      description: 'Respuesta neutra: no revela si el correo existe ni si está en la allowlist (`beta_closed` solo se devuelve cuando la identidad ya está probada).'
       content:
         application/json:
           schema:
@@ -1412,12 +1516,12 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
     ForbiddenAccess:
-      description: Acceso denegado (`beta_closed`, `age_restricted`, `account_suspended`).
+      description: Acceso denegado (`beta_closed` solo con identidad probada, `age_restricted`, `account_suspended` con `fields.suspendedUntil` si es temporal).
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
     ForbiddenAccount:
-      description: Cuenta sin permiso (`account_suspended`, `terms_required`, `mood_hidden`).
+      description: Cuenta sin permiso (`account_suspended`, `terms_required`, `mood_hidden`, `interest_not_allowed` con `fields.openness=excluded`).
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
@@ -1427,7 +1531,7 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
     ForbiddenInterest:
-      description: Interés denegado (`interest_not_allowed`, `out_of_range`, `account_suspended`, `terms_required`, `age_restricted`).
+      description: Interés denegado (`interest_not_allowed` solo por el solicitante —sin mood `open`, fantasma, sancionado o excluido—, `out_of_range`, `match_limit`, `account_suspended`, `terms_required`, `age_restricted`).
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
@@ -1442,7 +1546,7 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
     Conflict:
-      description: Conflicto (`version_conflict`, `ghost_cannot_match`, `already_connected`, `already_reported`, `already_interested`).
+      description: Conflicto (`version_conflict`, `ghost_cannot_match`, `already_connected`, `already_reported`, `already_interested`, `account_exists` con `fields.provider`).
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
@@ -1526,10 +1630,13 @@ components:
       enum: [es, en]
     EndReason:
       type: string
-      enum: [user, owner_unpublished, owner_deleted, blocked, lost, revoked, banned, replaced]
+      enum: [user, owner_unpublished, owner_deleted, blocked, lost, revoked, banned, replaced, out_of_range]
       description: |
         Motivo de fin de una sintonía (D-040: desaparece `expelled`). El texto visible al usuario es siempre el
         genérico "La conexión terminó"; solo `owner_unpublished` muestra "El mood ya no está disponible".
+        `revoked` = el dueño usó "Cortar sintonías" (o se revocó la beta); `replaced` = el propio oyente inició otra
+        sintonía con `replaceExisting` (no por abrir otro dispositivo); `banned` cubre también la suspensión;
+        `out_of_range` (D-041) = el oyente estuvo 2 h seguidas fuera del radio del mood.
     Pagination:
       type: object
       required: [nextCursor]
@@ -1566,6 +1673,11 @@ components:
         (fantasma activo impide `openness=open`), already_connected, already_reported, already_interested,
         account_exists 409 · beta_closed, age_restricted, terms_required, account_suspended, out_of_range,
         mood_hidden, interest_not_allowed, match_limit 403 · rate_limited, interest_limit 429 · unauthorized 401 · not_found 404.
+        `beta_closed` solo con identidad probada (Apple/Google o credencial correcta); `register` responde `202` neutro.
+        `account_exists` lleva `fields.provider`. `interest_not_allowed` solo describe al **solicitante**; la otra
+        persona no abierta, en fantasma o bloqueada responde `not_found`. `account_suspended` puede llevar
+        `fields.suspendedUntil`. `already_interested` cubre interés vigente, reenvío < 7 días, cooldown de pareja de
+        30 días y coincidencia activa con esa persona.
         Retirados en D-040: `music_video_exclusive`, `video_quota`, `match_chain`, `connection_unavailable`
         (veto de 24 h). La app traduce por `code` (F51 RF-17).
     Error:
@@ -1577,7 +1689,7 @@ components:
         fields:
           type: object
           additionalProperties: {type: string}
-          description: Campo -> motivo (solo en errores de validación).
+          description: Campo -> motivo (errores de validación; además `provider` en `account_exists` y `suspendedUntil` en `account_suspended`).
     # ------------------------------------------------------------ Acceso / cuenta
     SocialAuthRequest:
       type: object
@@ -1599,18 +1711,33 @@ components:
           description: Versión de términos aceptada en el alta.
           x-decision: "El contrato fija POST /me/terms-acceptance; aquí se admite también en el alta para no crear cuenta sin aceptación (F40 RF-33)."
         displayName: {$ref: '#/components/schemas/DisplayName'}
+        locale: {allOf: [{$ref: '#/components/schemas/Locale'}], description: 'Solo en el alta; por defecto `es`.'}
+        timeZone: {type: string, maxLength: 64, description: 'Solo en el alta; zona IANA, por defecto `Europe/Madrid`.'}
       description: |
         Decisión (D-036): si no existe cuenta y falta `birthDate`, se responde `422 validation_failed` con
-        `fields.birthDate=required` (el contrato no define otro mecanismo).
+        `fields.birthDate=required` (el contrato no define otro mecanismo). En el alta `termsVersion` es obligatorio
+        y debe ser igual a `TERMS_VERSION` (si no, `422` con `fields.termsVersion=outdated`).
     PasswordRegisterRequest:
       type: object
-      required: [email, password, birthDate]
+      required: [email, password, birthDate, termsVersion]
+      description: Se guarda en `pending_registrations` (no en `User`) hasta verificar el código; no se conserva la fecha completa.
       properties:
         email: {$ref: '#/components/schemas/Email'}
         password: {$ref: '#/components/schemas/Password'}
-        birthDate: {type: string, format: date}
-        termsVersion: {type: string, maxLength: 32}
+        birthDate: {type: string, format: date, description: Solo en el alta; se valida >= 18.}
+        termsVersion: {type: string, maxLength: 32, description: Debe ser igual a `TERMS_VERSION`.}
         displayName: {$ref: '#/components/schemas/DisplayName'}
+        locale: {allOf: [{$ref: '#/components/schemas/Locale'}], description: 'Por defecto `es`.'}
+        timeZone: {type: string, maxLength: 64, description: 'Zona IANA; por defecto `Europe/Madrid`.'}
+    AuthProviderLink:
+      type: object
+      required: [provider, token]
+      description: Vincula Apple o Google a la cuenta con sesión (D-041). El correo verificado del token debe coincidir con el de la cuenta.
+      properties:
+        provider: {type: string, enum: [apple, google]}
+        token: {type: string, description: '`identityToken` de Apple o `idToken` de Google.'}
+        nonce: {type: string, maxLength: 128}
+        authorizationCode: {type: string, description: Solo Apple.}
     PasswordLoginRequest:
       type: object
       required: [email, password]
@@ -1638,8 +1765,9 @@ components:
       required: [ghostMode, analyticsOptOut, locale, timeZone]
       description: |
         Ajustes. El radio de búsqueda es fijo (500 m) y `searchRadius` se retira (D-040, backlog). Activar el modo
-        fantasma fuerza `openness=company` en mi mood publicado (emite `mood.updated`) y retira mis intereses
-        pendientes; las sintonías y coincidencias existentes se conservan.
+        fantasma hace invisible a la persona al instante (también para quien ya la tenía en sesión), fuerza
+        `openness=company` en mi mood publicado **sin emitir `mood.updated`** y retira mis intereses pendientes; las
+        sintonías y coincidencias existentes se conservan (sin `proximity` mientras dure).
       properties:
         ghostMode: {type: boolean, default: false}
         analyticsOptOut: {type: boolean, default: false}
@@ -1669,6 +1797,7 @@ components:
     Me:
       type: object
       required: [id, emailVerified, authProviders, displayName, isAdult, status, role, settings, createdAt]
+      description: 'Mi cuenta. **No incluye `onboardingStep`** (D-041, el paso de onboarding es local en el dispositivo, sin escritura en el servidor).'
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
         email: {type: [string, 'null'], format: email, description: Puede ser el relé de Apple o `null`.}
@@ -1687,10 +1816,14 @@ components:
           enum: [user, moderator, admin]
           description: Rol interno.
           x-decision: "El contrato nombra los roles admin y moderator pero no cómo se expone ni se guarda el rol (no está en los claims del JWT)."
-        onboardingStep:
-          type: [string, 'null']
-          description: Paso pendiente del onboarding (se retoma al reabrir).
-          x-decision: "OnboardingProgress existe en el modelo pero no tiene ruta de escritura en §2; se expone solo como lectura derivada."
+        f35ExcludedUntil:
+          oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]
+          description: |
+            Reincidencia F35 (D-041): si es futura, la persona no puede enviar interés (`403 interest_not_allowed`), su
+            `openness` queda en `company` y sus intereses y coincidencias terminaron en silencio. Se repone sola a los 30 días.
+        suspendedUntil:
+          oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]
+          description: Fin de la suspensión temporal (`status=suspended`); `null` si no aplica. En acceso se informa también en `fields.suspendedUntil` del `403 account_suspended`.
         settings: {$ref: '#/components/schemas/Settings'}
         spotify:
           oneOf: [{$ref: '#/components/schemas/SpotifyLink'}, {type: 'null'}]
@@ -1708,18 +1841,29 @@ components:
           description: URL firmada de lectura (1 h). `null` mientras esté `pending` para quien no es el dueño.
         thumbnailUrl: {type: [string, 'null'], format: uri, description: Miniatura de 400 px.}
         moderationStatus: {type: string, enum: [pending, approved, rejected]}
+    SpotifyUri:
+      type: string
+      pattern: '^spotify:(playlist|track):[A-Za-z0-9]{22}$'
+      maxLength: 64
+      description: URI **completo** de Spotify (`spotify:playlist:<id>` o `spotify:track:<id>`); nunca solo el id. Es lo que persiste.
     Music:
       type: object
-      required: [provider, kind, externalId, title]
+      required: [provider, kind, uri, externalId, title]
       description: |
-        Solo referencias y metadatos como caché temporal (`expiresAt = updatedAt + 24 h`, la renueva el cliente;
-        sin renovación se muestra "Sin música ahora" a los 10 min). Sin audio. "Ahora suena" no se actualiza más de
-        1 vez/10 s.
+        Solo referencias y metadatos como caché temporal (`expiresAt = updatedAt + 24 h`, la renueva el cliente; sin
+        renovación a las 24 h un trabajo retira la música y emite `mood.updated`; "ahora suena" sin renovación se
+        muestra "Sin música ahora" a los 10 min). Sin audio. "Ahora suena" no se actualiza más de 1 vez/10 s. Esta
+        definición manda sobre `trackUri`/`type` de F15. Una `playlist` solo lleva el nombre de la lista y la carátula
+        (sin canciones).
       properties:
         provider: {type: string, const: spotify}
         kind: {type: string, enum: [playlist, now_playing]}
-        externalId: {type: string, maxLength: 128}
-        contextUri: {type: [string, 'null'], maxLength: 256}
+        uri: {$ref: '#/components/schemas/SpotifyUri'}
+        externalId: {type: string, pattern: '^[A-Za-z0-9]{22}$', description: Id de 22 caracteres contenido en `uri`; el servidor valida que coincida.}
+        contextUri:
+          type: [string, 'null']
+          maxLength: 64
+          description: 'En `now_playing`, playlist o álbum del que suena la canción (`spotify:playlist:…` / `spotify:album:…`); `null` en `playlist` (el contexto es la propia `uri`).'
         title: {type: string, maxLength: 200}
         artist: {type: [string, 'null'], maxLength: 200}
         coverUrl: {type: [string, 'null'], format: uri}
@@ -1727,13 +1871,14 @@ components:
         expiresAt: {$ref: '#/components/schemas/Timestamp'}
     MusicInput:
       type: object
-      required: [provider, kind, externalId, title]
-      description: Contenido musical publicado en el mood (solo playlists propias o colaborativas; validación en cliente). Implica consentimiento explícito de compartirlo.
+      required: [provider, kind, uri, externalId, title]
+      description: Contenido musical publicado en el mood (solo playlists propias o colaborativas; validación en cliente). `uri` es el URI completo `spotify:…` y es obligatorio. Implica consentimiento explícito de compartirlo.
       properties:
         provider: {type: string, const: spotify}
         kind: {type: string, enum: [playlist, now_playing]}
-        externalId: {type: string, maxLength: 128}
-        contextUri: {type: [string, 'null'], maxLength: 256}
+        uri: {$ref: '#/components/schemas/SpotifyUri'}
+        externalId: {type: string, pattern: '^[A-Za-z0-9]{22}$'}
+        contextUri: {type: [string, 'null'], maxLength: 64}
         title: {type: string, maxLength: 200}
         artist: {type: [string, 'null'], maxLength: 200}
         coverUrl: {type: [string, 'null'], format: uri}
@@ -1754,8 +1899,11 @@ components:
         phrase:
           type: [string, 'null']
           maxLength: 60
-          pattern: '^[^\r\n]*$'
-          description: <= 60 grafemas (NFC), una sola línea, sin enlaces (`validation_failed`); solo espacios = vacía. Moderación síncrona <= 5 s.
+          pattern: '^(?!.*(https?://|www\.|[A-Za-z0-9-]+\.[A-Za-z]{2,}))[^\r\n]*$'
+          description: |
+            <= 60 grafemas (NFC), una sola línea; solo espacios = vacía. **Sin enlaces** (`validation_failed`): la misma
+            regex que el contacto `other` (`https?://`, `www.`) **más** el patrón `dominio.tld` (`[A-Za-z0-9-]+\.[A-Za-z]{2,}`),
+            sin distinguir mayúsculas. Moderación síncrona <= 5 s mediante el adaptador `TextModerator` (stub local en dev/staging).
     MoodInput:
       allOf:
         - $ref: '#/components/schemas/MoodContent'
@@ -1768,17 +1916,25 @@ components:
       allOf:
         - $ref: '#/components/schemas/MoodContent'
         - type: object
-          required: [id, status, family, openness, version, listenersCount, createdAt, updatedAt]
+          required: [id, status, hiddenByReports, family, openness, version, createdAt, updatedAt]
           properties:
             id: {$ref: '#/components/schemas/Uuid'}
-            status: {type: string, enum: [active, unpublished, hidden_by_reports]}
+            status: {type: string, enum: [active, unpublished], description: 'Estado de publicación. El ocultamiento por reportes es el booleano aparte `hiddenByReports`.'}
+            hiddenByReports: {type: boolean, description: '`true` si 3 reportantes distintos lo ocultaron y aún no hay decisión de moderación (sigue `true` tras despublicar y volver a publicar). Invisible para los demás y no editable por el dueño.'}
             family: {$ref: '#/components/schemas/Family'}
             openness: {$ref: '#/components/schemas/Openness'}
             version: {type: integer, minimum: 1, description: Sube de forma atómica en cada cambio y no se reinicia; es el valor de `ETag`/`If-Match`.}
             music: {oneOf: [{$ref: '#/components/schemas/Music'}, {type: 'null'}]}
-            listenersCount: {type: integer, minimum: 0, description: Personas que sintonizan con este mood ahora (sin lista ni nombres). No cuenta a quien lleva > 90 s sin socket.}
             createdAt: {$ref: '#/components/schemas/Timestamp'}
             updatedAt: {$ref: '#/components/schemas/Timestamp'}
+    MyMood:
+      description: 'Mi mood tal como lo lee el **dueño** (`GET /me/mood`); añade el contador, que **no** se devuelve a nadie más (D-041).'
+      allOf:
+        - $ref: '#/components/schemas/Mood'
+        - type: object
+          required: [listenersCount]
+          properties:
+            listenersCount: {type: integer, minimum: 0, description: Personas que sintonizan con mi mood ahora (sin lista ni nombres). No cuenta a quien lleva > 90 s sin socket.}
     UploadRequest:
       type: object
       required: [kind, contentType, size]
@@ -1844,7 +2000,8 @@ components:
             companionship: {$ref: '#/components/schemas/Companionship'}
     MoodDetail:
       type: object
-      required: [userId, displayName, listenersCount, mood]
+      required: [userId, displayName, mood]
+      description: Detalle de otra persona. **Sin `listenersCount`** (solo el dueño lo ve, D-041).
       properties:
         userId: {$ref: '#/components/schemas/Uuid'}
         displayName: {$ref: '#/components/schemas/DisplayName'}
@@ -1852,7 +2009,6 @@ components:
         ring: {oneOf: [{$ref: '#/components/schemas/Ring'}, {type: 'null'}]}
         center: {oneOf: [{$ref: '#/components/schemas/LatLng'}, {type: 'null'}]}
         compatibility: {$ref: '#/components/schemas/Compatibility'}
-        listenersCount: {type: integer, minimum: 0, description: Personas que sintonizan con este mood (solo el número).}
         canTune:
           type: boolean
           description: '`false` si está fuera de radio (el botón Sintonizar se desactiva con explicación).'
@@ -1861,7 +2017,27 @@ components:
           type: boolean
           description: '`true` si se cumple F35 §4 (ambos `open`, compatibles, en radio, sin bloqueo ni fantasma). Si es `false` y yo no estoy en `open`, la app ofrece activarlo.'
           x-decision: "Campo calculado añadido por D-040 (F35 RF-01)."
+        myInterest:
+          oneOf: [{$ref: '#/components/schemas/MyInterestRef'}, {type: 'null'}]
+          description: Mi interés vigente hacia esta persona (para mostrar "Interés enviado · caduca en X h" y retirarlo); `null` si no hay.
+        interestIneligibleReason:
+          oneOf: [{$ref: '#/components/schemas/InterestIneligibleReason'}, {type: 'null'}]
+          description: Motivo por el que no puedo mostrar interés (`canExpressInterest=false`); `null` si puedo.
         mood: {$ref: '#/components/schemas/Mood'}
+    MyInterestRef:
+      type: object
+      required: [id, expiresAt]
+      properties:
+        id: {$ref: '#/components/schemas/Uuid'}
+        expiresAt: {$ref: '#/components/schemas/Timestamp'}
+    InterestIneligibleReason:
+      type: string
+      enum: [self_not_open, self_ghost, self_excluded, target_not_open, not_compatible, out_of_range, interest_limit, match_limit, interest_exists, already_matched]
+      description: |
+        Motivo de no elegibilidad para el interés (D-041). Solo usa datos que ya son visibles para quien consulta:
+        `self_not_open` (no estoy en `open`), `self_ghost`, `self_excluded` (reincidencia F35), `target_not_open`
+        (visible en `/nearby`), `not_compatible`, `out_of_range`, `interest_limit` (10/24 h), `match_limit` (3
+        activas), `interest_exists` (interés vigente, reenvío < 7 días o cooldown de pareja), `already_matched`.
     # ------------------------------------------------------------ Conexión
     ConnectionCreate:
       type: object
@@ -1877,7 +2053,9 @@ components:
     Connection:
       type: object
       required: [id, ownerId, status, startedAt]
-      description: Sintonía (nivel 1). Sin modo, sin `anonymous` y sin snapshot (D-040).
+      description: |
+        Sintonía (nivel 1). Sin modo, sin `anonymous` y sin snapshot (D-040). **Sin `listenersCount`** (D-041: solo el
+        dueño lo ve). El servidor guarda además `lastSocketAt` y `outOfRangeSince` (internos, no se exponen).
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
         ownerId: {$ref: '#/components/schemas/Uuid'}
@@ -1886,7 +2064,6 @@ components:
         startedAt: {$ref: '#/components/schemas/Timestamp'}
         endedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
         endReason: {oneOf: [{$ref: '#/components/schemas/EndReason'}, {type: 'null'}]}
-        listenersCount: {type: integer, minimum: 0}
         mood: {$ref: '#/components/schemas/Mood'}
     # ------------------------------------------------------------ Interés, coincidencia y contactos (F35)
     InterestCreate:
@@ -1896,13 +2073,15 @@ components:
         targetUserId: {$ref: '#/components/schemas/Uuid'}
     InterestResult:
       type: object
-      required: [id, status]
-      description: Respuesta de `POST /interests`. `pending` salvo que ya existiera un interés vigente de la otra persona hacia mí (`matched`).
+      required: [id, status, expiresAt]
+      description: |
+        Respuesta de `POST /interests` (doble ciego estricto, D-041): **siempre `pending`**, haya o no un interés
+        previo de la otra persona. La coincidencia, si procede, la crea después un trabajo (retraso aleatorio 1-10
+        min) y llega por `match.created` y push; la respuesta nunca la anticipa (no existen `matched` ni `matchId`).
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
-        status: {type: string, enum: [pending, matched]}
-        matchId: {oneOf: [{$ref: '#/components/schemas/Uuid'}, {type: 'null'}], description: Solo con `matched`.}
-        expiresAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}], description: 'Caducidad (24 h) cuando es `pending`.'}
+        status: {type: string, const: pending}
+        expiresAt: {$ref: '#/components/schemas/Timestamp', description: '`createdAt + 24 h`.'}
     Interest:
       type: object
       required: [id, targetUserId, displayName, status, createdAt, expiresAt]
@@ -1992,19 +2171,22 @@ components:
       description: Lo ya revelado a ambas partes. Nunca incluye ubicación, celda ni distancia exacta.
       properties:
         meet: {type: boolean, description: Los dos habéis marcado quedar ("Los dos queréis conoceros").}
-        proximity: {type: [string, 'null'], enum: [near, far, null], description: 'Solo con `meet=true`: `near` si ambos tienen presencia de <= 30 min y están dentro del radio; si no, `far`.'}
+        proximity: {type: [string, 'null'], enum: [near, far, null], description: 'Solo con `meet=true` y **solo durante 2 h desde el acuerdo de quedar** (`meetRevealedAt + 2 h`): `near` si ambos tienen presencia de <= 30 min y están dentro del radio; si no, `far`. Se calcula en cada lectura; pasada la ventana, o si alguno de los dos está en fantasma, es `null`.'}
         contact: {oneOf: [{$ref: '#/components/schemas/Contact'}, {type: 'null'}], description: Contacto de la otra persona; solo cuando ambos elegisteis compartir contacto.}
     Match:
       type: object
       required: [id, status, createdAt]
       description: |
         Coincidencia (`match`): dos personas se han interesado mutuamente (F35). `ended` y `expired` no llevan datos
-        personales (`other=null`). `expiresAt` solo aplica en `pending_choice` (48 h); `null` en `agreed`.
+        personales (`other=null`, `reveal=null`). `expiresAt` es **no nulo** en `pending_choice` (48 h) y en `agreed`
+        (`agreedAt + 7 días`, a partir de ahí pasa a `ended` y libera el cupo de 3). `compatibility` se fija al crear
+        la coincidencia y no cambia.
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
         status: {type: string, enum: [pending_choice, agreed, ended, expired]}
         createdAt: {$ref: '#/components/schemas/Timestamp'}
-        expiresAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        agreedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}], description: Primer revelado (paso a `agreed`); `null` antes.}
+        expiresAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}], description: 'No nulo en `pending_choice` y `agreed`; `null` en `ended`/`expired`.'}
         compatibility: {$ref: '#/components/schemas/Compatibility'}
         other: {oneOf: [{$ref: '#/components/schemas/MatchPerson'}, {type: 'null'}]}
         myChoice: {oneOf: [{$ref: '#/components/schemas/MatchChoice'}, {type: 'null'}]}
@@ -2053,6 +2235,10 @@ components:
         reason: {$ref: '#/components/schemas/ReportReason'}
         text: {type: [string, 'null'], maxLength: 280}
         status: {type: string, enum: [open, resolved]}
+        counted:
+          type: boolean
+          readOnly: true
+          description: Cuenta como reportante distinto para el umbral de ocultación (3) y la reincidencia F35; sigue `true` si el reportante borra su cuenta y pasa a `false` solo si se resuelve con `keep`.
         createdAt: {$ref: '#/components/schemas/Timestamp'}
     AnalyticsEventName:
       type: string
@@ -2104,15 +2290,20 @@ components:
             items: {type: array, items: {$ref: '#/components/schemas/AllowlistEntry'}}
     AdminReport:
       type: object
-      required: [id, targetType, targetId, reason, reporterCount, status, snapshot, createdAt]
+      required: [id, targetId, reportIds, targetTypes, reasons, reporterCount, status, snapshot, createdAt]
+      description: |
+        **Un registro por objetivo** (persona, `targetId` = `userId`) que agrupa todos sus reportes abiertos (D-041).
+        `id` es el del reporte abierto más antiguo y es el que se usa en `POST /admin/reports/{id}/decision`, cuya
+        decisión se aplica a todos los `reportIds`.
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
-        targetType: {type: string, enum: [user, mood]}
         targetId: {$ref: '#/components/schemas/Uuid'}
-        reason: {$ref: '#/components/schemas/ReportReason'}
-        text: {type: [string, 'null'], maxLength: 280}
-        reporterCount: {type: integer, minimum: 1}
-        priority: {type: boolean, description: '`true` para reportes de "menor de edad".'}
+        reportIds: {type: array, minItems: 1, items: {$ref: '#/components/schemas/Uuid'}}
+        targetTypes: {type: array, items: {type: string, enum: [user, mood]}}
+        reasons: {type: array, items: {$ref: '#/components/schemas/ReportReason'}, description: Motivos distintos de los reportes agrupados.}
+        reporterCount: {type: integer, minimum: 1, description: Reportantes distintos (los reportes de cuentas borradas cuentan cada uno).}
+        priority: {type: boolean, description: '`true` si algún reporte es de "menor de edad".'}
+        matchId: {oneOf: [{$ref: '#/components/schemas/Uuid'}, {type: 'null'}], description: Coincidencia de origen de algún reporte (contexto); el contacto nunca se muestra al moderador.}
         status: {type: string, enum: [open, resolved]}
         snapshot: {type: object, additionalProperties: true, description: Instantánea del contenido en el momento del reporte.}
         createdAt: {$ref: '#/components/schemas/Timestamp'}
@@ -2132,15 +2323,17 @@ components:
       properties:
         action: {$ref: '#/components/schemas/ModerationAction'}
         reason: {type: string, minLength: 1, maxLength: 280}
-        suspensionDays: {type: integer, minimum: 1, maximum: 365, default: 7, description: Solo con `suspend`.}
+        suspensionDays: {type: integer, minimum: 1, maximum: 365, default: 7, description: 'Solo con `suspend`: fija `User.suspendedUntil`.'}
     ModerationDecision:
       type: object
       required: [id, reportId, action, reason, createdAt]
       properties:
         id: {$ref: '#/components/schemas/Uuid'}
-        reportId: {$ref: '#/components/schemas/Uuid'}
+        reportId: {$ref: '#/components/schemas/Uuid', description: '`AdminReport.id` sobre el que se decidió.'}
+        appliedReportIds: {type: array, items: {$ref: '#/components/schemas/Uuid'}, description: Todos los reportes abiertos del objetivo que quedaron `resolved`.}
         action: {$ref: '#/components/schemas/ModerationAction'}
         reason: {type: string}
+        suspendedUntil: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}], description: Solo con `suspend`.}
         createdAt: {$ref: '#/components/schemas/Timestamp'}
     # ------------------------------------------------------------ WebSocket (informativo)
     WsSubscribe:
@@ -2195,7 +2388,7 @@ components:
         userId: {$ref: '#/components/schemas/Uuid'}
     WsMoodUpdated:
       type: object
-      description: Servidor -> cliente (dueño, oyente, observador). El dueño lo recibe también cuando cambia el estado de moderación de su mood o se fuerza `openness=company` (fantasma). Incluye `owner` con el nombre y el avatar actuales (los cambios de perfil se propagan por aquí).
+      description: Servidor -> cliente (dueño, oyente, observador). El dueño lo recibe también cuando cambia el estado de moderación de su mood. **No se emite por la apertura forzada a `company`** (fantasma o exclusión F35, D-041). Se emite al retirar la música por caducidad (playlist 24 h, "ahora suena" 10 min) y con `remove_content`. Incluye `owner` con el nombre y el avatar actuales (los cambios de perfil se propagan por aquí).
       required: [type, userId, version, mood]
       properties:
         type: {type: string, const: mood.updated}
@@ -2209,21 +2402,21 @@ components:
         mood: {$ref: '#/components/schemas/Mood'}
     WsMoodUnpublished:
       type: object
-      description: Servidor -> cliente (oyente, observador).
+      description: Servidor -> cliente (oyente, observador). Se emite **antes** que `connection.ended {owner_unpublished}`.
       required: [type, userId]
       properties:
         type: {type: string, const: mood.unpublished}
         userId: {$ref: '#/components/schemas/Uuid'}
     WsConnectionEnded:
       type: object
-      description: Servidor -> cliente (oyente). El texto visible es siempre genérico, salvo `owner_unpublished`.
+      description: Servidor -> cliente (oyente). El texto visible es siempre genérico, salvo `owner_unpublished`. Incluye `revoked` (cortar sintonías) y `out_of_range` (2 h fuera del radio).
       required: [type, reason]
       properties:
         type: {type: string, const: connection.ended}
         reason: {$ref: '#/components/schemas/EndReason'}
     WsMoodCounter:
       type: object
-      description: Servidor -> cliente (dueño, oyentes y observadores). Máximo uno por segundo por canal. Solo el número (`listenersCount`), nunca una lista.
+      description: Servidor -> cliente, **solo al dueño** (D-041; no se envía a oyentes ni observadores). Máximo uno por segundo. Solo el número (`listenersCount`), nunca una lista.
       required: [type, userId, listenersCount]
       properties:
         type: {type: string, const: mood.counter}
@@ -2231,21 +2424,21 @@ components:
         listenersCount: {type: integer, minimum: 0}
     WsMatchCreated:
       type: object
-      description: Servidor -> cliente, **solo a los dos participantes** (canal de usuario, sin `subscribe`). Nace la coincidencia.
+      description: Servidor -> cliente, **solo a los dos participantes** (canal de usuario, sin `subscribe`), a la vez para ambos, cuando el trabajo de coincidencias retrasadas (1-10 min tras el interés mutuo) la crea.
       required: [type, match]
       properties:
         type: {type: string, const: match.created}
         match: {$ref: '#/components/schemas/Match'}
     WsMatchUpdated:
       type: object
-      description: Servidor -> cliente, solo a los participantes. Cambia el estado, la elección propia o lo revelado (nunca se emite la elección del otro hasta que coincidan).
+      description: Servidor -> cliente, solo a los participantes. Cambia el estado, la elección propia o lo revelado (nunca se emite la elección del otro hasta que coincidan). `proximity` no se emite por este canal tras la ventana de 2 h.
       required: [type, match]
       properties:
         type: {type: string, const: match.updated}
         match: {$ref: '#/components/schemas/Match'}
     WsMatchEnded:
       type: object
-      description: Servidor -> cliente, solo a los participantes. La coincidencia terminó (cualquiera la terminó, bloqueo, despublicación, borrado de cuenta o caducidad); sin motivo.
+      description: Servidor -> cliente, solo a los participantes. La coincidencia terminó (cualquiera la terminó, bloqueo, despublicación, sanción, borrado de cuenta, caducidad de 48 h o archivo de `agreed` a los 7 días); sin motivo y sin push.
       required: [type, matchId]
       properties:
         type: {type: string, const: match.ended}

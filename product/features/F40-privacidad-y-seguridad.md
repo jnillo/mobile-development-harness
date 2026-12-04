@@ -3,7 +3,7 @@
 - **ID:** F40 (agrupa F41 ubicación difuminada, F42 reportar y bloquear, F43 moderación de contenido, F44 edad mínima y consentimiento)
 - **Estado:** Borrador · actualizado por **D-040** (fantasma vs. abierto a conocer, bloqueo/reporte desde coincidencia, moderación de la frase, seguridad de encuentros)
 - **Prioridad v1:** Must
-- **Última actualización:** 2026-12-04
+- **Última actualización:** 2026-12-04 (D-041: efectos de moderación, reincidencia, fantasma instantáneo, id opaco, edad)
 
 ## 1. Objetivo
 Garantizar que descubrir, sintonizar y **conocer a personas cercanas (F35)** sea seguro: el usuario controla cuándo es visible, nunca se expone su posición exacta ni un contacto sin aceptación mutua, puede protegerse de otros usuarios y de contenido abusivo, y solo usan la app adultos que han aceptado las condiciones. Cumple App Store Guideline 1.2 (contenido generado por usuarios) y mitiga R1, R2, R8 y los riesgos nuevos de D-040 (R11–R14).
@@ -23,21 +23,22 @@ Garantizar que descubrir, sintonizar y **conocer a personas cercanas (F35)** sea
 ## 4. Decisiones del modelo (D-023)
 | Tema | Regla |
 |---|---|
-| **Modo fantasma** | Interruptor en Ajustes y en la pantalla principal. Activo: no aparezco en mapa, lista ni en la compañía de nadie. **Sigo viendo a los demás y puedo sintonizar**; el dueño solo ve que el contador sube (nunca hay lista, D-040). Mantiene las sintonías existentes. Mi mood publicado se conserva pero no es visible. **Es incompatible con `openness = open`** (RF-05): para abrirme a conocer debo ser visible. |
+| **Modo fantasma** | El interruptor **vive en "Mi mood"** (arriba, junto al estado de publicación; Ajustes → Privacidad no lo duplica, `diseno-ux.md` §3). Activo: no aparezco en mapa, lista ni en la compañía de nadie, **al instante también para quien ya me tenía en sesión** (`404` en mi detalle; sin `mood.updated` por el cambio forzado de apertura; la cercanía de mis coincidencias vigentes deja de devolverse). **Sigo viendo a los demás y puedo sintonizar**; el dueño solo ve que el contador sube (nunca hay lista, D-040). Mantiene las sintonías existentes. Mi mood publicado se conserva pero no es visible. **Es incompatible con `openness = open`** (RF-05): para abrirme a conocer debo ser visible. |
 | **Ubicación** | Solo celdas H3 de ~120 m calculadas en el dispositivo (D-022, D-039); el servidor nunca recibe latitud/longitud exacta ni la guarda. Distancia mostrada en tramos. Sin ubicación en segundo plano. |
 | **Bloqueo** | **Invisibilidad mutua**: ni él me ve ni yo a él en mapa, lista o detalle; las sintonías, intereses y **coincidencias** entre ambos terminan; ninguno puede sintonizar ni mostrar interés al otro. El bloqueado no recibe aviso. Un contacto ya revelado no se puede recuperar (F35 §5.7). Reversible desde Ajustes. |
-| **Reporte** | Desde el detalle de mood y desde la **coincidencia** ("Esto no va bien", F35 §5.9); el perfil no tiene pantalla propia en v1. Motivos: contenido sexual, acoso/odio, violencia, spam, menor de edad, suplantación, otro (texto opcional ≤ 280). Un usuario puede reportar el mismo objetivo una sola vez. |
+| **Reporte** | Desde el detalle de mood y desde la **coincidencia** ("Esto no va bien", F35 §5.9); el perfil no tiene pantalla propia en v1. Motivos: contenido sexual, acoso/odio, violencia, spam, menor de edad, suplantación, otro (texto opcional ≤ 280). **Un reporte único por (`reporterId`, `targetType`, `targetId`)**; el segundo responde `409 already_reported`. "Bloquear y reportar" **reporta primero y bloquea después**. |
 | **Umbral** | **3 reportes de usuarios distintos** ocultan preventivamente el mood o perfil hasta revisión humana. 1–2 reportes solo entran en cola de revisión. Reportes de "menor de edad" van siempre a cola prioritaria. |
-| **Moderación** | **Automática previa** de la **frase** del mood (síncrona ≤ 5 s) y del nombre/avatar + **humana posterior** por reportes (D-014). **No hay imágenes ni vídeo en el mood** (D-040); la música es una referencia de Spotify y se modera por reporte; no se aloja contenido de terceros. |
-| **Reincidencia (F35)** | Varios reportes **aceptados** contra una persona la excluyen de interés y coincidencia **antes** de cualquier suspensión (umbral decidido, D-040: **3 reportes aceptados de personas distintas en 30 días**). Un reporte desde una coincidencia pesa igual que los demás pero aporta su contexto (sin revelar el contacto al reportado). |
-| **Edad mínima** | **18+**, declarada al registrarse (fecha de nacimiento) y aceptada en términos. Si la fecha indica < 18, se rechaza el registro y no se guardan más datos. |
+| **Moderación** | **Automática previa** de la **frase** del mood (síncrona ≤ 5 s) y del nombre/avatar + **humana posterior** por reportes (D-014). **No hay imágenes ni vídeo en el mood** (D-040; la única imagen es el avatar); la música es una referencia de Spotify y se modera por reporte; no se aloja contenido de terceros. |
+| **Reincidencia (F35)** | Un reporte es **aceptado** si la decisión de moderación es distinta de `keep`. **3 reportes aceptados de personas distintas en 30 días** (ventana sobre `ModerationDecision.createdAt`) excluyen a la persona **30 días** del flujo de conocer gente (`User.f35ExcludedUntil`, expuesto en `Me`), **antes** de cualquier suspensión: `403 interest_not_allowed`, `openness` forzado a `company` y sus intereses y coincidencias terminan en silencio. Conserva compañía y sintonía. Un reporte sigue contando como "reportante distinto" aunque el reportante borre su cuenta (`counted`). Un reporte desde una coincidencia pesa igual pero aporta su contexto (sin revelar el contacto al reportado). |
+| **Efectos de la moderación (D-041)** | `hiddenByReports` es una **columna booleana aparte** de `Mood.status` (3 reportantes distintos ocultan; "mantener" lo reinicia). Acciones: `keep` (sin efecto), `remove_content` (**borra la frase**), `warn` (**solo notifica**), `suspend` (lleva `suspendedUntil`, 7 días por defecto, y un **trabajo repone la cuenta** al vencer) y `ban` (permanente). **Toda sanción** (`suspend`, `ban`, y la exclusión de reincidencia) **termina en silencio los intereses y las coincidencias** de la persona sancionada y cierra sus sintonías. |
+| **Edad mínima** | **18+**, declarada al registrarse (fecha de nacimiento, que viaja solo en el alta) y aceptada en términos. El servidor valida y guarda **solo `isAdult` y `birthYear`** (no la fecha completa). Si la fecha indica < 18, se rechaza el registro y no se guardan más datos (ni el correo). |
 | **Términos** | Aceptación explícita (no premarcada) de Términos de uso y Política de privacidad antes de crear la cuenta; versión aceptada y fecha se guardan. |
 
 ## 5. Requisitos funcionales
 
 ### Modo fantasma (F40)
 - **RF-01:** Un interruptor activa/desactiva el modo fantasma; el estado se refleja de inmediato en el servidor (efecto < 2 s) y es visible en la UI principal con un indicador.
-- **RF-02:** Activo, el usuario no se devuelve en ninguna consulta de descubrimiento de otros usuarios (mapa, lista, compañía de otros).
+- **RF-02:** Activo, el usuario no se devuelve en ninguna consulta de descubrimiento de otros usuarios (mapa, lista, compañía de otros) y **es invisible al instante también para quien ya lo tenía en sesión** (su detalle responde `404`, la suscripción de observador se cierra y no se emite `mood.updated` por el cambio forzado de apertura).
 - **RF-03:** Activo, el usuario puede ver el mapa/lista y **sintonizar** (F30); cuenta en el contador del dueño como cualquier otro, sin identidad.
 - **RF-04:** Activar el modo fantasma **no** cierra sintonías existentes; nadie nuevo puede iniciar una con el usuario como dueño mientras sea invisible.
 - **RF-05 (D-040):** **El modo fantasma es incompatible con `openness = open`.** Con fantasma activo no se puede elegir "Abierto a conocer" (se explica por qué, F10) ni enviar interés (F35 RF-08). Si el usuario está en `open` al activar fantasma, se avisa y se pasa a `company` (se retiran sus intereses pendientes; las coincidencias existentes se conservan). Para abrirse a conocer debe desactivar el fantasma.
@@ -47,7 +48,7 @@ Garantizar que descubrir, sintonizar y **conocer a personas cercanas (F35)** sea
 ### Ubicación difuminada (F41)
 - **RF-08:** La app calcula el identificador de celda en el dispositivo y solo lo envía al servidor; nunca envía ni guarda coordenadas exactas (D-022).
 - **RF-09:** La distancia a otro usuario se muestra en tramos (p. ej. "< 150 m", "150–300 m", "300–500 m"), nunca un valor exacto, para evitar trilateración.
-- **RF-10:** La API no devuelve el índice de celda de otros usuarios ni coordenadas exactas: solo el tramo de distancia, el **centro difuminado de su celda** (`center`) y un identificador opaco por usuario cercano (D-039); la compañía (F20) devuelve solo cifras.
+- **RF-10:** La API no devuelve el índice de celda de otros usuarios ni coordenadas exactas: solo el tramo de distancia, el **centro difuminado de su celda** (`center`) y el identificador del usuario cercano; la compañía (F20) devuelve solo cifras. **En la beta ese identificador es el `userId`** (estable entre sesiones; se acepta con la allowlist de 5 y `/nearby` ≤ 6/min). **Requisito antes del lanzamiento público:** un **id opaco por sesión** que impida seguir a una persona entre sesiones (ver "Antes del lanzamiento público").
 - **RF-11:** Los resultados se ordenan por tramo; dentro de un mismo tramo el orden es aleatorio y estable por sesión (para no filtrar posición con el orden).
 - **RF-12:** Los registros de actividad (logs) no contienen identificadores de celda asociados a un usuario más allá de 24 horas, salvo reportes abiertos.
 - **RF-13:** Solo se pide ubicación "al usar la app" (When In Use). Se exige **ubicación precisa** (≤ 100 m): con precisión reducida la app pide precisión temporal y, si el usuario la rechaza, muestra la pantalla de ubicación necesaria (D-039).
@@ -55,28 +56,28 @@ Garantizar que descubrir, sintonizar y **conocer a personas cercanas (F35)** sea
 ### Reportar y bloquear (F42)
 - **RF-14:** Hay acción "Reportar" en el detalle de un mood y en la **pantalla de coincidencia** ("Esto no va bien" → bloquear, reportar o ambos; F35 §5.9 y §7); abre una hoja con motivo y texto opcional.
 - **RF-15:** El reporte guarda: reportante, objetivo (usuario o mood, con **instantánea** del contenido en ese momento; si viene de una coincidencia, `matchId` como contexto), motivo, texto, fecha.
-- **RF-16:** Tras reportar, la app ofrece **bloquear** al usuario en el mismo flujo.
+- **RF-16:** Tras reportar, la app ofrece **bloquear** al usuario en el mismo flujo. En "Bloquear y reportar" el orden es **reportar primero y bloquear después** (el bloqueo termina la coincidencia que aporta el contexto del reporte).
 - **RF-17:** Bloquear desde el detalle de un mood o desde una coincidencia (`POST /v1/me/matches/{id}/block`, F35 §9); confirmación breve. Efectos según sección 4: termina la coincidencia y se retiran intereses.
 - **RF-18:** Ajustes → "Usuarios bloqueados" lista a los bloqueados con opción de desbloquear.
 - **RF-19:** El bloqueo es mutuo en descubrimiento: el servidor excluye a ambos en consultas. No se revela al bloqueado que fue bloqueado.
 - **RF-20:** Al alcanzar 3 reportes distintos sobre el mismo objetivo, este se oculta preventivamente y se avisa al propietario ("Tu mood está en revisión").
 - **RF-21:** Un usuario no puede reportarse ni bloquearse a sí mismo. Un reporte repetido del mismo usuario al mismo objetivo se rechaza con `409 already_reported` y la app muestra "Ya reportaste esto".
-- **RF-21b (D-040):** Reportar desde una coincidencia, o varios reportes aceptados, aplican la **reincidencia** de la sección 4 sobre F35; el reportado no recibe aviso del reportante.
+- **RF-21b (D-040, D-041):** Reportar desde una coincidencia, o varios reportes aceptados, aplican la **reincidencia** de la sección 4 sobre F35; el reportado no recibe aviso del reportante. Una coincidencia terminada o caducada puede reportarse hasta **30 días** después (F35 §5.8).
 - **RF-22:** Reportes maliciosos masivos (un usuario que reporta a muchos objetivos sin que se confirmen) se señalan en la herramienta de moderación para revisar al reportante.
 
 ### Moderación de contenido (F43)
 - **RF-23:** La **frase** del mood (≤ 60, sin enlaces) y el nombre visible pasan por un filtro automático síncrono (≤ 5 s) antes de hacerse visibles (lista de términos + clasificación de toxicidad). Los textos de contacto (F35 §6) no se publican a terceros y no se moderan automáticamente; se revisan solo por reporte.
-- **RF-24:** El **avatar** pasa por detección automática de contenido explícito/violento antes de hacerse visible. **El mood no tiene imágenes** (D-040).
+- **RF-24:** El **avatar** (la única imagen de la app) queda `pending`, no visible para otros, hasta pasar la detección automática de contenido explícito/violento. **El mood no tiene imágenes** (D-040).
 - **RF-25:** Contenido rechazado: no se publica, se informa al usuario con el motivo genérico y se puede editar y reintentar. El resto del mood sí puede publicarse (F10 RF-12).
 - **RF-26:** Contenido dudoso (puntuación intermedia) se publica pero entra en cola de revisión humana.
-- **RF-27:** La revisión humana posterior se activa por reportes (umbral de la sección 4) y por cola de dudosos. Resultados: **mantener**, **eliminar contenido**, **advertir**, **suspender** (temporal) o **banear** (permanente).
+- **RF-27:** La revisión humana posterior se activa por reportes (umbral de la sección 4) y por cola de dudosos. Resultados: **mantener** (`keep`), **eliminar contenido** (`remove_content`, borra la frase), **advertir** (`warn`, solo notifica), **suspender** (`suspend`, con `suspendedUntil`) o **banear** (`ban`, permanente). Toda sanción termina intereses y coincidencias en silencio (sección 4).
 - **RF-28:** Un usuario suspendido o baneado no puede publicar y su mood se oculta (F10 sección 7). Puede apelar por correo de soporte.
 - **RF-29:** Las decisiones de moderación quedan registradas (quién, cuándo, motivo, contenido instantáneo) para auditoría.
 - **RF-30:** Las referencias de música (Spotify) se validan por formato y dominio; no se descarga contenido de terceros. Se moderan solo por reporte. (Sin vídeo en v1, D-040.)
 - **RF-31:** El tiempo objetivo de revisión humana de reportes es de 24 horas en beta; los reportes de "menor de edad" se priorizan.
 
 ### Edad mínima y consentimiento (F44)
-- **RF-32:** El registro solicita **fecha de nacimiento**; si es < 18 años se rechaza con mensaje claro y no se crea cuenta ni se guardan más datos.
+- **RF-32:** El registro solicita **fecha de nacimiento** (también con correo, **antes del alta**, junto con los términos); si es < 18 años se rechaza con mensaje claro y no se crea cuenta ni se guardan más datos. Se guarda solo `isAdult` y `birthYear`.
 - **RF-33:** Antes de crear la cuenta se muestran Términos de uso y Política de privacidad con casillas **no premarcadas**; sin aceptar ambas no se puede continuar.
 - **RF-34:** Se guarda versión del documento aceptado y fecha. Si cambian los términos, se pide re-aceptación al abrir la app.
 - **RF-35:** Los permisos del sistema (ubicación, notificaciones) se solicitan en contexto con explicación previa (ver F04).
@@ -91,8 +92,8 @@ Garantizar que descubrir, sintonizar y **conocer a personas cercanas (F35)** sea
 - **RF-42:** Se avisa antes de revelar un contacto de que **es irreversible** (F35 §5.7).
 
 ## 6. Flujos y pantallas
-**Fantasma:** Ajustes o Inicio → interruptor → (primer uso) pantalla explicativa → confirmar → indicador activo.
-**Reporte:** Detalle de mood o coincidencia → ⋯ / "Esto no va bien" → Reportar → motivo (+ texto) → Enviar → "¿Bloquear también?" → confirmación.
+**Fantasma:** Mi mood → interruptor → (primer uso) pantalla explicativa → confirmar → indicador activo.
+**Reporte:** Detalle de mood o coincidencia → ⋯ / "Esto no va bien" → Reportar → motivo (+ texto) → Enviar → "¿Bloquear también?" → confirmación. (Con "Bloquear y reportar": se envía el reporte y después se bloquea.)
 **Bloqueo:** ⋯ → Bloquear → confirmar → desaparece de mapa/lista; sintonías, intereses y coincidencias entre ambos terminados.
 **Registro (F44):** fecha de nacimiento → (≥18) términos y privacidad → crear cuenta; (<18) pantalla de rechazo.
 **Moderación humana (interna):** cola de reportes → ver contenido instantáneo + historial → decisión → notificar al afectado.
@@ -106,16 +107,17 @@ Garantizar que descubrir, sintonizar y **conocer a personas cercanas (F35)** sea
 - Si el usuario en modo fantasma es reportado, el reporte aplica igual; los moderadores ven su identidad real, nunca el dueño ni otros usuarios.
 - Quien sintoniza en fantasma cuenta en el contador del dueño; nunca se muestran nombres ni horas.
 - Enviar muchos intereses permite sondear quién se interesó por mí; mitigado con los límites de F35 §5.3 y la exigencia de compatibilidad y radio (R14).
-- Un usuario baneado no puede volver a registrarse con la misma cuenta de Apple (identificador de Sign in with Apple).
+- Un usuario baneado no puede volver a registrarse con la misma cuenta de Apple (identificador de Sign in with Apple). **Cooldown tras sanción o intento de menor** (hash de identificador de dispositivo/cuenta que impide recrear la cuenta de inmediato): **requisito previo al lanzamiento público**, no de la beta.
 - Cambiar la fecha de nacimiento tras el registro no está permitido; si hay duda de edad, se gestiona por soporte.
 - Un mood oculto por reportes no se puede editar hasta que se resuelva; sí puede despublicarse. Una persona excluida de F35 por reincidencia sigue pudiendo usar la compañía y sintonizar.
 - Los usuarios sin ubicación autorizada no aparecen ni ven a nadie (F04).
 
 ## 8. Datos
-- `User.ghostMode` (bool), `User.birthDate` (solo para validar; se guarda como mayoría de edad `isAdult` y año de nacimiento, no fecha exacta ❓), `User.termsAcceptedVersion`, `User.termsAcceptedAt`, `User.status` (activo | suspendido | baneado).
+- `User.ghostMode` (bool), `User.isAdult` y `User.birthYear` (la fecha de nacimiento completa **no se guarda**; solo se usa para validar en el alta), `User.termsAcceptedVersion`, `User.termsAcceptedAt`, `User.status` (activo | suspendido | baneado).
+- `Mood.hiddenByReports` (bool, aparte de `Mood.status`).
 - `Block`: `blockerId`, `blockedId`, `createdAt`.
-- `Report`: `id`, `reporterId`, `targetType` (user|mood), `targetId`, `matchId?`, `snapshot`, `reason`, `text`, `status` (abierto | resuelto), `createdAt`.
-- `ModerationDecision`: `reportId` o `contentId`, `moderatorId`, `action`, `reason`, `createdAt`.
+- `Report`: `id`, `reporterId`, `targetType` (user|mood), `targetId`, `matchId?`, `snapshot`, `reason`, `text`, `status` (abierto | resuelto), `counted`, `createdAt`; único por (`reporterId`, `targetType`, `targetId`).
+- `ModerationDecision`: `reportId` o `contentId`, `moderatorId`, `action` (`keep | remove_content | warn | suspend | ban`), `reason`, `suspendedUntil?`, `createdAt`.
 - `User.f35ExcludedUntil` (exclusión por reincidencia, F35).
 - Los contactos de F35 (`Contact`) son datos sensibles: cifrados a nivel de campo (ver `transversal/privacidad-permisos.md`).
 - La celda de ubicación se guarda en `Presence` efímera con TTL de 1 hora (D-022).
@@ -124,17 +126,17 @@ Garantizar que descubrir, sintonizar y **conocer a personas cercanas (F35)** sea
 - Ubicación "al usar la app" con **precisión exacta** (necesaria para la celda H3 res. 10, D-039); el servidor solo recibe la celda; nunca en segundo plano.
 - Datos de moderación y reportes accesibles solo para el personal autorizado; acceso auditado.
 - Cumplimiento: RGPD (base legal: consentimiento y ejecución del contrato; derecho de acceso y borrado), App Store 1.2 (filtro, reportar, bloquear, contacto del desarrollador publicado), 5.1 (privacidad y borrado de cuenta).
-- Proveedor de moderación automática: ❓ por decidir (ver sección 14); no debe retener imágenes más allá del análisis.
+- Proveedor de moderación automática: ❓ por decidir (ver sección 14); no debe retener el avatar más allá del análisis.
 
 ## 10. Requisitos no funcionales
 - Activar/desactivar fantasma efectivo en < 2 s.
-- Moderación automática previa en < 5 s para texto y < 10 s para imágenes.
+- Moderación automática previa en < 5 s para texto y < 10 s para el avatar.
 - Bloqueo efectivo en consultas en < 2 s.
 - Disponibilidad de la cola de reportes: sin pérdida de reportes aunque el servicio de moderación falle (se encolan y reintentan).
 - Accesibilidad: VoiceOver en reportar/bloquear; no depender solo del color para el indicador de fantasma.
 
 ## 11. Criterios de aceptación
-- [ ] Dado el modo fantasma activo, cuando otro usuario cercano abre el mapa o la lista, entonces yo no aparezco.
+- [ ] Dado el modo fantasma activo, cuando otro usuario cercano abre el mapa o la lista, entonces yo no aparezco; si ya tenía mi detalle abierto o en sesión, mi detalle responde `404` al instante.
 - [ ] Dado el modo fantasma activo, cuando sintonizo con un mood, entonces el dueño solo ve que su contador sube, sin lista ni nombre.
 - [ ] Dado que activo el modo fantasma con una sintonía existente, entonces la sintonía sigue activa.
 - [ ] Dado el modo fantasma activo, cuando intento elegir "Abierto a conocer" o enviar interés, entonces se me indica que debo desactivar el fantasma.
@@ -150,13 +152,20 @@ Garantizar que descubrir, sintonizar y **conocer a personas cercanas (F35)** sea
 - [ ] Dado que una persona acumula el umbral de reportes aceptados, entonces queda excluida de interés y coincidencia sin otras sanciones, y conserva la compañía y la sintonía.
 - [ ] Dada la primera activación de "Abierto a conocer" y la elección de "Quedar", entonces se muestra el aviso de seguridad.
 - [ ] Dado un mood con 3 reportes de usuarios distintos, entonces se oculta y el dueño ve "Tu mood está en revisión".
-- [ ] Dado un mood con 2 reportes del mismo usuario, entonces cuenta como 1.
+- [ ] Dado un mood con 2 reportes del mismo usuario, entonces el segundo responde `409 already_reported` y cuenta como 1.
+- [ ] Dada una decisión `remove_content`, la frase se borra; con `warn` solo se notifica; con `suspend` la cuenta se repone al vencer `suspendedUntil`.
+- [ ] Dada cualquier sanción (`suspend`, `ban` o exclusión por reincidencia), los intereses y coincidencias de la persona terminan en silencio.
+- [ ] Dado "Bloquear y reportar" desde una coincidencia, el reporte se crea primero y el bloqueo después.
+- [ ] Dado el alta, solo se guardan `isAdult` y `birthYear`, no la fecha completa.
 - [ ] Dada una frase con términos prohibidos, cuando intento publicar, entonces se rechaza, se informa y el resto del mood puede publicarse sin ella.
-- [ ] Dado un avatar explícito, cuando intento subirlo, entonces se rechaza.
+- [ ] Dado un avatar explícito, cuando intento subirlo, entonces se rechaza (nunca llega a ser visible).
 - [ ] Dado un registro con fecha de nacimiento que da 17 años, entonces se rechaza y no se crea cuenta.
 - [ ] Dado el registro, cuando no acepto los términos, entonces no puedo crear la cuenta.
 - [ ] Dado que borro mi cuenta, entonces mi mood, contactos, intereses, coincidencias y vínculos se eliminan.
 - [ ] Dado un usuario baneado, cuando intenta publicar, entonces se le impide y se le indica cómo apelar.
+
+### Antes del lanzamiento público (D-041 §9; no bloquea la beta cerrada, nuevo riesgo R15)
+En la beta se aceptan el seguimiento por `userId` estable y la evasión de sanciones (allowlist de 5; `/nearby` ≤ 6/min). **Requisitos previos al lanzamiento público:** (1) **id opaco por sesión** en `/nearby`; (2) **tope de celdas distintas por hora** por usuario; (3) **hash de identificador con cooldown tras sanción o intento de menor**; (4) **App Attest**; (5) **señal de edad de Apple** (Declared Age Range) además de la declaración; (6) revisión legal y de la App Store (RF-38).
 
 ## 12. Dependencias
 F01 (cuenta, Sign in with Apple), F04 (permisos), F05 (borrado de cuenta), F10 (editor, moderación RF-12), F20–F22 (descubrimiento y compañía), F30 (sintonizar), F35 (interés, coincidencia, encuentro), F51 (notificaciones), F60 (backend), F62 (allowlist de beta). Herramienta interna de moderación (cola de reportes) necesaria para operar la beta.
@@ -178,10 +187,11 @@ F01 (cuenta, Sign in with Apple), F04 (permisos), F05 (borrado de cuenta), F10 (
 - ✅ Ocultación automática tras 3 reportes distintos; revisión humana posterior.
 
 **Abiertas:**
-- ❓ **Proveedor de moderación automática** (texto/imágenes): servicio gestionado de terceros vs. API de visión del proveedor cloud vs. modelo propio. Evaluar coste, latencia y retención de imágenes al diseñar el backend (F60).
+- ❓ **Proveedor de moderación automática** (texto y avatar): servicio gestionado de terceros vs. API de visión del proveedor cloud vs. modelo propio. Evaluar coste, latencia y retención del avatar al diseñar el backend (F60).
 - ✅ **Umbral de reincidencia sobre F35** (RF-21b): 3 reportes aceptados de personas distintas en 30 días (D-040).
 - ❓ **Revisión legal y política de Apple para apps de encuentros / calificación por edad** (RF-38): pendiente antes de lanzar públicamente.
-- ❓ **Almacenar fecha de nacimiento completa vs. solo mayoría de edad:** minimizar datos (recomendado: solo `isAdult` y año) frente a necesidad legal de demostrar verificación.
+- ✅ **Fecha de nacimiento:** se guarda solo `isAdult` y `birthYear` (D-041).
+- ✅ **Reincidencia y efectos de moderación:** decididos (sección 4).
 - ❓ **Quién modera en beta:** el equipo de desarrollo con herramienta interna mínima (cola en panel simple).
 - ❓ **Apelaciones:** por correo en v1; flujo in-app en versión posterior.
 - ❓ **Verificación de edad más allá de declararla:** v1 solo declaración; evaluar verificación (p. ej. por Apple) si App Review lo exige.

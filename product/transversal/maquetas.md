@@ -1,8 +1,8 @@
 # Maquetas de baja fidelidad (v1)
 
-- **Estado:** Borrador · **Última actualización:** 2026-12-04 · **Decisiones:** D-038; rehechas por **D-040** (escalera de niveles, 12 vibras, sintonizar, coincidencia).
+- **Estado:** Borrador · **Última actualización:** 2026-12-04 · **Decisiones:** D-038; rehechas por **D-040** (escalera de niveles, 12 vibras, sintonizar, coincidencia); ajustadas por **D-041** (doble ciego sin cuenta atrás, contador solo para el dueño, cortar sintonías, compañía singular/plural) y ampliadas con onboarding, Ajustes, reportar, cortar sintonías y modo fantasma (15 secciones, 13 pantallas).
 - Precedencia: `02-decisiones.md` > `contrato-tecnico.md` > `diseno-ux.md` > este documento > PRD. Los textos salen de `catalogo-textos.md` (se citan por clave). Medidas en pt sobre un iPhone de 393×852.
-- Son esquemas de estructura, no diseño visual: colores, iconos finos y tipografía se concretan al construir (SF Pro y SF Symbols). Convenciones: `[ ]` botón, `( )` control segmentado, `▒` color de la vibra, `░` carátula, `◉` marcador, `{i}` icono de la vibra, `…` contenido variable.
+- Son esquemas de estructura, no diseño visual: colores, iconos finos y tipografía se concretan al construir (SF Pro y SF Symbols). Convenciones: `[ ]` botón, `( )` control segmentado, `▒` color de la vibra, `░` carátula, `◉` marcador (`◉̲` = con borde), `{i}` icono de la vibra, `…` contenido variable.
 - Versión anterior (D-038, con Invitado/Match, imágenes, vídeo y lista de conectados): commit `e6eed63`.
 
 ## 0. Reglas comunes
@@ -21,10 +21,10 @@
 │ ┌───────────────────────────┐ │
 │ │ Compañía                  │ │  company.title
 │ │ 12 personas cerca sienten │ │  company.summary (plural) · company.same_vibe
-│ │ algo parecido · 4 igual   │ │
+│ │ algo parecido; 4 exactamente igual │  (1 persona: «Alguien cerca siente algo parecido»)
 │ └───────────────────────────┘ │
 │ ┌───────────────────────────┐ │
-│ │ 👻 Modo fantasma: no eres  │ │  solo si está activo (nearby.ghost_indicator)
+│ │ 👻 Modo fantasma: no eres  │ │  solo si está activo (nearby.ghost_indicator; se activa en Mi mood)
 │ │ visible                    │ │
 │ │     ◉{i}    ◉{i} 3         │ │  marcador = color + icono de vibra + iniciales;
 │ │   ◉{i}         ◉{i}♪       │ │  grupo con contador (nearby.cluster); ♪ música
@@ -35,8 +35,8 @@
 │  Cerca    Mi mood    Ajustes  │
 └───────────────────────────────┘
 ```
-- **Marcador:** círculo del color de la vibra con su icono; iniciales o avatar; nota si hay música (`nearby.music_indicator`); marca "Abierto a conocer" (`nearby.open_indicator`).
-- **Compañía (nivel 0):** `company.summary` y `company.same_vibe`. Sin mood propio: `company.no_mood` + [Publicar mi mood]. Cero: `company.none`.
+- **Marcador:** círculo del color de la vibra con su icono; **con borde** (`◉̲`) si la vibra es de bajo contraste con el mapa (regla y valores `onColor`, `colorDark`, símbolo y borde: F10 §4.1, no se copian aquí); iniciales o avatar; nota si hay música (`nearby.music_indicator`); marca "Abierto a conocer" (`nearby.open_indicator`).
+- **Compañía (nivel 0):** `company.summary` (singular «Alguien cerca siente algo parecido» / plural «N personas cerca sienten algo parecido») y, si M ≥ 1 y N ≥ 2, `company.same_vibe` («; M exactamente igual»). Sin mood propio: `company.no_mood` + [Publicar mi mood]. Cero: `company.none`.
 - **Interacción:** tocar marcador → hoja de detalle (pantalla 3, detent medio); tocar grupo (personas con el mismo `center`) → acerca el mapa, sin zoom más fino que una celda; el mapa **no se refresca solo** (D-021): [↻] actualiza, [◎] recentra.
 - **Estados:** cargando (`nearby.loading`); vacío (`nearby.empty.*`); sin ubicación (`nearby.no_location.*`); precisión baja (`nearby.low_accuracy`); sin red (`nearby.offline_notice`).
 - **Accesibilidad:** la lista (pantalla 2) es la alternativa al mapa; cada marcador se anuncia con nombre, vibra y tramo (`a11y.map.marker`).
@@ -46,11 +46,12 @@
 ┌───────────────────────────────┐
 │ ( Mapa | Lista )     [↻]      │
 │ 12 personas cerca sienten algo│  company.summary
-│ parecido                      │
+│ parecido; 4 exactamente igual │  company.same_vibe
 │ ┌───────────────────────────┐ │
 │ │▒▒ {i} Concentrado       ♪ │ │  tarjeta teñida; icono + nombre de vibra
 │ │▒▒ «Estudiando para el…»   │ │  frase truncada
 │ │▒▒ Ana · < 150 m · Abierto │ │  nombre · tramo · apertura
+│ │▒▒ Mismo mood              │ │  compat.same / compat.similar
 │ └───────────────────────────┘ │
 │ ┌───────────────────────────┐ │
 │ │▒▒ {i} Tranquilo           │ │
@@ -61,7 +62,7 @@
 │  Cerca    Mi mood    Ajustes  │
 └───────────────────────────────┘
 ```
-- **Orden:** por tramo (`lt_150`, `150_300`, `300_500`) y, dentro, aleatorio estable. Se retiran el orden "Parecido" y el botón "Similares" (D-040).
+- **Orden (D-041):** primero por **compatibilidad** (`same`, `similar`, resto) y luego por **tramo** (`lt_150`, `150_300`, `300_500`); a igualdad, aleatorio estable. Se retiran el orden "Parecido" y el botón "Similares" (D-040).
 - **Interacción:** tirar para actualizar; tocar tarjeta → hoja de detalle. Sin contador de conectados ni marcas de match.
 - **Estados:** como en el mapa, con el vacío en el centro de la lista.
 
@@ -82,7 +83,7 @@
 └───────────────────────────────┘
 ```
 - **Sintonizar:** pasa a "Mood conectado". Deshabilitado con motivo: fuera de radio (`detail.disabled.out_of_range`). Primera vez: `detail.first_tune.*` ("La persona sabrá que alguien sintoniza, no que eres tú"). Si ya sintonizo con otra persona: `detail.tune_switch.*`.
-- **Me apetece conocerte:** solo aparece si ambos están abiertos, compatibles (misma vibra o misma familia), dentro del radio, sin fantasma ni bloqueo (F35 §4). Si es elegible pero yo estoy en `company`: `interest.cta.enable_open.*` ofrece abrirme (con `safety.first_open.*` la primera vez). Primera vez que envío: `interest.first.*` (doble ciego). Tras enviar: el botón pasa a "Interés enviado · caduca en X h" (`interest.sent.status`) con [Retirar interés]. Si el otro ya me había mostrado interés, nace la coincidencia (pantalla 7). Errores: `error.interest_not_allowed`, `error.not_compatible`, `error.already_interested`, `error.interest_limit`.
+- **Me apetece conocerte:** solo aparece si ambos están abiertos, compatibles (misma vibra o misma familia), dentro del radio, sin fantasma ni bloqueo (F35 §4). Si es elegible pero yo estoy en `company`: `interest.cta.enable_open.*` ofrece abrirme (con `safety.first_open.*` la primera vez). Primera vez que envío: `interest.first.*` (doble ciego). Tras enviar: el botón pasa a "Interés enviado" (`interest.sent.status`, **sin cuenta atrás ni "caduca en X h"**, D-041) con `interest.sent.hint` y [Retirar interés]; si el interés es mutuo, la coincidencia nace unos minutos después y llega a ambas personas (pantalla 7). El detalle **no muestra ningún contador** de quien sintoniza. Errores: `error.interest_not_allowed`, `error.not_compatible`, `error.already_interested`, `error.interest_limit`.
 - **Previsualización** (desde Mi mood): misma hoja con `detail.preview_note`, sin Sintonizar ni interés.
 - **Estados:** mood despublicado (`detail.unavailable`), sin música (`detail.music.none_now`), música no disponible (`detail.music.unavailable`), sin red.
 
@@ -94,15 +95,15 @@
 │        {i}  Concentrado       │
 │   «Estudiando para el examen» │
 │                               │
-│  ♪ ░ Playlist · Spotify ▶/⏸   │  carátula sin tinte; logo ≥ 70 px; solo play/pausa
+│  ♪ ░ Playlist · Spotify ▶/⏸   │  carátula sin tinte; logo ≥ 70 px mono; solo play/pausa
 │  [🔇 Silenciar música]        │
-│  3 personas sintonizan        │  listeners.count (sin nombres)
 │  [  Dejar de sintonizar    ]  │  connect.disconnect, siempre visible
 └───────────────────────────────┘
 ```
 - **Sin barra de pestañas mientras está abierta, pero minimizable:** queda una mini-barra `connect.minibar` sobre la barra de pestañas para volver (D-039). Respuesta háptica ligera al sintonizar y terminar; el color transiciona en ≤ 400 ms y respeta "Reducir movimiento".
+- **Sin contador** de quien sintoniza (D-041: solo lo ve el dueño en Mi mood). **Logo de Spotify** sobre el fondo teñido: monocromo **negro o blanco según el `onColor` de la vibra** (F10 §4.1), no verde; la carátula nunca se tiñe (diseno-ux §4b).
 - **Mi mood no cambia** al sintonizar (F30 §5.3). No hay modos Invitado/Match, anonimato, lista de quien sintoniza ni expulsar.
-- **Estados:** `reconnecting` (`connect.reconnecting`, último estado visible; falla a los 60 s con `connect.reconnect_failed.*`; la sintonía se conserva 15 min); cambio de música (`connect.music_changed`, máx. uno cada 10 s); sin Spotify/Premium/dispositivo (`connect.music.*`: "Ves la música, no la oyes"); mood despublicado (`connect.owner_unpublished`); sintonía terminada (`connect.ended`, genérico).
+- **Estados:** `reconnecting` (`connect.reconnecting`, último estado visible; falla a los 60 s con `connect.reconnect_failed.*` y [Reintentar] (`common.retry`); la sintonía se conserva 15 min); cambio de música (`connect.music_changed`, máx. uno cada 10 s); sin Spotify/Premium (`connect.music.*`: "Ves la música, no la oyes"); Spotify cerrado: al pulsar ▶ se abre un momento (`connect.music.no_device_body`, App Remote, D-035); `unavailable`, p. ej. cuenta Free (`connect.music.unavailable`); música en pausa al volver a primer plano (`connect.music.paused_on_return`); mood despublicado (`connect.owner_unpublished`); sintonía terminada (`connect.ended`, genérico): **también** tras «Cortar sintonías» del dueño (`revoked`), a las 2 h fuera del radio, bloqueo o sanción, sin motivo (pantalla 12).
 
 ## 5. Mi mood (propio, intereses y coincidencias)
 ```
@@ -117,20 +118,23 @@
 │ │▒▒ [Despublicar]           │ │
 │ └───────────────────────────┘ │
 │ 12 personas cerca sienten algo│  company.summary
-│ parecido                      │
-│ 3 personas sintonizan contigo │  mymood.listeners (sin lista)
+│ parecido; 4 exactamente igual │  company.same_vibe
+│ 3 personas sintonizan contigo │  mymood.listeners (solo el dueño; sin lista)
+│ [ Cortar sintonías ]          │  mymood.listeners.cut → pantalla 12 (oculto con 0)
 │ ── Intereses enviados ─────── │  mymood.interests.title
-│ Ana · Interés enviado · 18 h  │  interest.sent.status  [Retirar]
+│ Ana · Interés enviado         │  interest.sent.status (sin horas)  [Retirar]
 │ ── Coincidencias ──────────── │  mymood.matches.title
-│ Marta · quedan 40 h        ›  │  mymood.matches.item → pantalla 7
+│ Marta · quedan 40 h        ›  │  mymood.matches.item (pendiente) → pantalla 7
+│ Leo · Acuerdo alcanzado    ›  │  mymood.matches.item.agreed (sin horas)
 ├───────────────────────────────┤
 │  Cerca    Mi mood    Ajustes  │
 └───────────────────────────────┘
 ```
 - **Sin mood:** `mymood.empty.*` y [Crear mi mood]. Las secciones de intereses y coincidencias se ocultan si están vacías o muestran `mymood.interests.empty` / `mymood.matches.empty`. **En revisión** (`mymood.status.in_review`): no editable, sí despublicable. **Suspendido/baneado:** `account.suspended.*` / `account.banned.*` y `support@mood.app`.
-- **Apertura:** con fantasma activo, `open` no está disponible (`ghost.open_requires_off`). **Despublicar** o pasar a "Solo compañía" retira intereses pendientes (`openness.to_company.*`, `editor.unpublish.*`); despublicar termina además las coincidencias.
-- **Intereses enviados:** solo vigentes; nunca se muestra respuesta ni rechazo. Al caducar, la fila desaparece en silencio.
-- **Interacción:** tocar una coincidencia abre la pantalla 7; el push `push.match.created` abre la misma pantalla.
+- **Fantasma:** el interruptor vive aquí (no en Ajustes); la primera vez abre la explicación (pantalla 13).
+- **Apertura:** con fantasma activo, `open` no está disponible (`ghost.open_requires_off`, también para `error.ghost_cannot_match`). **Despublicar** o pasar a "Solo compañía" retira intereses pendientes (`openness.to_company.*`, `editor.unpublish.*`); despublicar termina además las coincidencias.
+- **Intereses enviados:** solo vigentes y **sin tiempo restante**; nunca se muestra respuesta ni rechazo. Al caducar, la fila desaparece en silencio (sin `interest.expired`). **Coincidencias:** pendiente → tiempo restante; `agreed` → sin horas (se archiva a los 7 días; solo se explica en Cómo funciona).
+- **Interacción:** tocar una coincidencia abre la pantalla 7; el push `push.match.created` (llega a ambas personas a la vez) abre la misma pantalla.
 
 ## 6. Editor de mood (vibras)
 ```
@@ -168,7 +172,7 @@
 │ (avatar) Marta                │
 │ ▒▒ {i} Concentrado · Mismo mood│  vibra y frase del otro (F35 §5.4)
 │ «Estudiando…»                 │
-│ Elegid cómo conoceros · 40 h  │  match.status.pending_choice
+│ Elegid cómo conoceros · 40 h  │  match.status.pending_choice (tras guardar: match.status.waiting)
 │ ┌───────────────────────────┐ │
 │ │ [✓] Quedar en persona     │ │  match.choice.meet (+ _desc)
 │ │ [✓] Compartir contacto    │ │  match.choice.share (+ _desc)
@@ -186,11 +190,11 @@
 │ @marta.q · Instagram  [Copiar][Abrir Instagram]
 │ ───────────────────────────── │
 │ Los dos queréis conoceros     │  match.reveal.meet.title
-│ Ahora estáis cerca            │  match.near / match.far (sin distancia ni ubicación)
+│ Ahora estáis cerca            │  match.near / match.far (`proximity`; solo 2 h tras el acuerdo; luego match.proximity.hidden)
 │ Elegid un lugar público…      │  match.meet.place_hint · safety.tip.*
 ```
-- **Estados:** `pending_choice` (48 h); mi elección guardada pero la otra desconocida (no se revela hasta que coincidan); `agreed` con revelado de contacto y/o de "quedar"; **"Esta coincidencia ya no está disponible"** (`match.unavailable`) si la otra persona termina, hay bloqueo o caduca, sin motivo ni notificación; sin contactos guardados (`match.choice.none_saved.*` → Mis contactos); sin red con Reintentar.
-- **Seguridad:** al elegir "Quedar": `safety.meet.title` y `safety.tip.*`, más `safety.disclaimer`. Antes de confirmar compartir contacto: `match.reveal.irreversible.*` (irreversible). **Esto no va bien:** hoja con Bloquear / Reportar / Bloquear y reportar (`match.not_ok.*`, `match.not_ok.revealed_note`); bloquear termina la coincidencia.
+- **Estados:** `pending_choice` (48 h, con tiempo restante); **elección enviada, a la espera** (`match.status.waiting`; la otra elección no se revela hasta que coincidan); modo ya revelado: `match.choice.locked` (el otro modo sigue editable); `agreed` con revelado de contacto y/o de "quedar" y **sin horas** (se archiva a los 7 días); **"Esta coincidencia ya no está disponible"** (`match.unavailable`) si la otra persona termina, hay bloqueo o caduca, sin motivo ni notificación; sin contactos guardados (`match.choice.none_saved.*` → Mis contactos); sin red con Reintentar.
+- **Seguridad:** al elegir "Quedar": `safety.meet.title` y `safety.tip.*`, más `safety.disclaimer`. Antes de confirmar compartir contacto: `match.reveal.irreversible.*` (irreversible). **Esto no va bien:** hoja con Bloquear / Reportar / Bloquear y reportar (`match.not_ok.*`, `match.not_ok.revealed_note`; detalle en pantalla 11); bloquear termina la coincidencia.
 - **Terminar:** confirmación `match.end.*`; la otra persona ve `match.unavailable`.
 - **Límite de 3 coincidencias activas:** `match.many_active` y `error.match_limit` (F35 §5.10, D-040).
 - **Accesibilidad:** VoiceOver anuncia creación, revelado y terminación (`a11y.announce.match_*`, `a11y.announce.contact_revealed`); el estado nunca depende solo del color.
@@ -212,17 +216,191 @@
 │ Se guardan cifrados…          │  contacts.encrypted_note
 └───────────────────────────────┘
 ```
-- **Alta/edición:** tipo (`contact.kind.*`) y campo (`contacts.field.*`); validación local (`contacts.error.*`): Instagram 1–30 `[A-Za-z0-9._]`, WhatsApp E.164, Telegram 5–32, otro (etiqueta ≤ 20 + valor ≤ 60, sin enlaces).
+- **Alta/edición:** tipo (`contact.kind.*`) y campo (`contacts.field.*`); validación local (`contacts.error.instagram|whatsapp|telegram|other`; máximo uno por tipo, D-040): Instagram 1–30 `[A-Za-z0-9._]`, WhatsApp E.164, Telegram 5–32, otro (etiqueta ≤ 20 + valor ≤ 60, sin enlaces).
 - **Borrar:** `contacts.delete.*` ("si ya lo compartiste, la otra persona lo conserva"). Éxito: `contacts.saved`.
 - **Estados:** vacío (`contacts.empty.*`), límite de 4, sin red con Reintentar. Al borrar la cuenta se eliminan los contactos (`settings.delete.step1.body`).
 
 ---
 
-## 9. Flujo resumido
-`Bienvenida → Onboarding (nombre/avatar, Spotify opcional, ubicación, notificaciones) → Cerca (compañía) → Detalle → Sintonizar → Mood conectado → Dejar de sintonizar → Cerca`. Y, con apertura activa: `Detalle → Me apetece conocerte → Interés enviado → (interés mutuo) → Coincidencia → elegir Quedar / Compartir contacto → revelado`. Bienvenida, Onboarding, Ajustes y Reportar siguen la estructura de `diseno-ux.md` §3 y sus claves del catálogo (§1, §9, §10); no tienen maqueta propia en v1. Mis moods se retira (D-040).
+## 9. Onboarding (escalera y permisos)
+**A · Escalera de niveles** (tras el login; se reabre desde Ajustes → Cómo funciona, pantalla 10)
+```
+┌───────────────────────────────┐
+│                      [Ahora no]│  common.not_now (la escalera es saltable)
+│  ① Siente la compañía         │  onboarding.ladder.1.title
+│  Publica tu mood y mira cuánta│  onboarding.ladder.1.body
+│  gente cerca siente algo…     │
+│  ② Sintoniza                  │  onboarding.ladder.2.title / .body
+│  ③ Conoce a alguien, si quieres│ onboarding.ladder.3.title / .body
+│                               │
+│  ● ○ ○                        │  indicador de paso (a11y: «Paso 1 de 3»)
+│ [        Continuar         ]  │  common.continue
+└───────────────────────────────┘
+```
+**B · Nombre y avatar**
+```
+│ ¿Cómo te llamamos?            │  onboarding.profile.title
+│  (  avatar / iniciales  )     │  tocar → hoja de avatar
+│ [ Tu nombre            ]      │  onboarding.profile.name_placeholder · name_hint
+│ Sin foto, verán tus iniciales.│  onboarding.profile.avatar_hint
+│ ┌ Foto de perfil ───────────┐ │  avatar.sheet.title (hoja inferior)
+│ │ [ Hacer foto ]            │ │  avatar.take (cámara: NSCameraUsageDescription)
+│ │ [ Elegir foto ]           │ │  avatar.choose (PHPicker, sin permiso)
+│ │ [ Cancelar ]              │ │  common.cancel
+│ └───────────────────────────┘ │
+```
+**C · Spotify (saltable), ubicación y notificaciones**
+```
+│ Conecta Spotify               │  onboarding.spotify.title / .body
+│ [ Conectar Spotify ] [Saltar] │  onboarding.spotify.connect / .skip
+│   ↓ antes de abrir Spotify:   │
+│ Antes de conectar Spotify     │  spotify.connect.explain.title / .body
+│ [ Continuar a Spotify ]       │  spotify.connect.explain.continue
+│ ───────────────────────────── │
+│ Tu ubicación, siempre aproximada│ onboarding.location.title / .body
+│ Elige «Precisa»…              │  onboarding.location.precise_hint
+│ [ Continuar ]                 │  lanza el diálogo del sistema (NSLocationWhenInUseUsageDescription)
+│   si concede solo aproximada: │  precisión temporal del sistema
+│   «Mood necesita tu ubicación │  NSLocationTemporaryUsageDescriptionDictionary
+│   precisa…»                   │  (`plist.NSLocationTemporaryUsageDescriptionDictionary.NearbyPrecision`)
+│ ───────────────────────────── │
+│ Entérate cuando haya una      │  onboarding.notifications.title / .body
+│ coincidencia                  │
+│ [ Activar avisos ] [Ahora no] │  onboarding.notifications.allow / .skip
+│ ───────────────────────────── │
+│ Crea tu primer mood           │  onboarding.first_mood.title / .body · [Ahora no]
+```
+- **Orden:** escalera → nombre y avatar → Spotify → ubicación → notificaciones → primer mood (F01). Cada paso es una pantalla; la barra de pestañas no aparece hasta el final.
+- **Sin música ni notificaciones** la app funciona igual (`onboarding.spotify.no_premium`, `permission.notifications.denied`). Si se rechaza la precisión: `nearby.no_location.*` y `permission.location.denied.*`.
+- **Cámara denegada:** `permission.camera.denied` (sigue disponible "Elegir foto").
+- **Pendiente:** la **Bienvenida / login** (Apple, Google, correo; fecha de nacimiento y términos antes del alta; `welcome.*`, `auth.*`) **no tiene maqueta** en esta ronda; ❓ queda listada.
 
-## 10. Pendiente
-- ❓ Nombre y logotipo definitivos; sistema de iconos (un SF Symbol por vibra) y tipografía.
-- ❓ Maquetas de alta fidelidad y comprobación con VoiceOver y Dynamic Type grande (en especial la rejilla de vibras).
-- ❓ Si se muestra algún aviso de interés caducado (F35 §5.2: no hay rechazo).
+## 10. Ajustes
+```
+┌───────────────────────────────┐
+│ Ajustes                       │  settings.tab
+│ ── Perfil ─────────────────── │  settings.profile
+│ (avatar) Ana          [Cambiar foto]│  settings.profile.name · settings.profile.change_photo → avatar.sheet.*
+│ ── Cuentas conectadas ─────── │  settings.accounts
+│ Spotify · No conectado        │  settings.spotify.status.*
+│ [ Conectar Spotify ]          │  settings.spotify.connect → spotify.connect.explain.*
+│ (conectado: [Desconectar Spotify])│ settings.spotify.disconnect
+│ ── Mis contactos ───────────›─ │  settings.contacts → pantalla 8
+│ ── Privacidad ─────────────── │  settings.privacy
+│ Usuarios bloqueados        ›  │  settings.blocked
+│ Ayudar a mejorar Mood   ( ● ) │  privacy.analytics.title / .body (analítica, diseno-ux §2)
+│ ── Notificaciones ─────────── │  settings.notifications
+│ Coincidencias           ( ● ) │  settings.notifications.matches / .desc (un solo ajuste)
+│ ── Idioma · Apariencia ────── │  settings.language · settings.appearance
+│ ── Cómo funciona ───────────› │  settings.how_it_works → escalera (pantalla 9A) + .archive
+│ ── Legal · Soporte ────────── │  settings.legal · settings.support
+│ Versión 1.0                   │  settings.version
+│ [ Cerrar sesión ]             │  settings.sign_out
+│ [ Borrar cuenta ]             │  settings.delete_account (doble confirmación)
+├───────────────────────────────┤
+│  Cerca    Mi mood    Ajustes  │
+└───────────────────────────────┘
+```
+- **Sin** cambio de correo (sale de v1, D-041; se retiran `settings.profile.email*`), **sin** radio configurable y **sin** fantasma (vive en Mi mood).
+- **Cómo funciona:** muestra la escalera de 3 pasos (`onboarding.ladder.*`) y, debajo, `settings.how_it_works.archive` (coincidencia con acuerdo archivada a los 7 días).
+- **Notificaciones:** si el sistema las tiene desactivadas, `permission.notifications.denied` con [Abrir Ajustes] (`common.open_settings`).
+- **Estados:** Spotify `needs_premium` / `error` / `reconnect` (`settings.spotify.status.*`); sin red con Reintentar (`common.retry`); desconectar Spotify pide confirmación (`settings.spotify.disconnect.*`).
 
+## 11. Reportar y "Esto no va bien" (reportar primero, bloquear después)
+**Desde el detalle (⋯ → Reportar)**
+```
+┌───────────────────────────────┐
+│ Reportar                  [✕] │  report.title
+│ ¿Qué ocurre con este mood?    │  report.prompt
+│ ( ) Contenido sexual          │  report.reason.sexual_content
+│ ( ) Acoso u odio              │  report.reason.harassment_hate
+│ ( ) Violencia                 │  report.reason.violence
+│ ( ) Spam                      │  report.reason.spam
+│ ( ) Menor de edad             │  report.reason.underage (cola prioritaria)
+│ ( ) Suplantación              │  report.reason.impersonation
+│ ( ) Otro                      │  report.reason.other
+│ [ Cuéntanos más (opcional) ]  │  report.text_placeholder · ≤ 280
+│ [          Enviar          ]  │  report.submit
+└───────────────────────────────┘
+   → toast «Gracias. Revisaremos…» (report.sent) → ¿Bloquear también? (report.block_prompt.*)
+```
+**Desde la coincidencia (Esto no va bien)**
+```
+┌───────────────────────────────┐
+│ Esto no va bien               │  match.not_ok.title / .body
+│ [ Bloquear ]                  │  detail.block → block.confirm.*
+│ [ Reportar ]                  │  detail.report → hoja de arriba (report.prompt.person)
+│ [ Bloquear y reportar ]       │  match.not_ok.block_report
+│ Si ya os habéis dado un contacto,│ match.not_ok.revealed_note
+│ no podemos recuperarlo.       │
+└───────────────────────────────┘
+```
+- **Orden (D-041):** "Bloquear y reportar" **reporta primero** (elige motivo y se envía) y **después bloquea**; si el reporte falla, no se bloquea y se ofrece `common.retry`. En "Reportar" a secas, tras enviar aparece `report.block_prompt.*` ("¿Bloquear también?").
+- Los motivos son los 7 valores del enum `ReportReason` (la clave `report.reason.*` = el valor). El reporte es **único** por persona y objetivo: repetirlo muestra `error.already_reported`.
+- Bloquear termina sintonías, intereses y coincidencias sin avisar (`block.confirm.body`); la persona bloqueada ve `match.unavailable` o `connect.ended`.
+- **Estados:** sin red con Reintentar (`network.write_failed`); texto > 280 (`error.validation.too_long`).
+
+## 12. Cortar sintonías
+**Dueño (Mi mood, pantalla 5)**
+```
+│ 3 personas sintonizan contigo │  mymood.listeners · nota: mymood.listeners.note
+│ [ Cortar sintonías ]          │  mymood.listeners.cut (a11y.listeners.cut_hint)
+        ↓
+┌───────────────────────────────┐
+│ ¿Cortar todas las sintonías?  │  mymood.listeners.cut.title
+│ Terminarán todas las sintonías│  mymood.listeners.cut.body (incluye cómo evitar
+│ que recibes ahora…            │  sintonías nuevas: fantasma o Solo compañía)
+│ [ Cortar sintonías ]          │  mymood.listeners.cut.confirm (destructivo)
+│ [ Cancelar ]                  │  common.cancel
+└───────────────────────────────┘
+   → toast «Sintonías cortadas» (mymood.listeners.cut.done) · el contador vuelve a 0 (mymood.listeners.none)
+```
+**Oyente (Mood conectado)**
+```
+┌───────────────────────────────┐
+│        La conexión terminó    │  connect.ended (genérico; `revoked`), anuncio a11y.announce.ended
+│ [          Cerrar          ]  │  common.close → vuelve a Cerca
+└───────────────────────────────┘
+```
+- `POST /me/mood/listeners/cut` termina **todas** las sintonías recibidas (`endReason=revoked`). El botón se oculta o se deshabilita con 0 sintonías. Sin red: `network.write_failed` + Reintentar.
+- El oyente **no sabe** que fue un corte ni quién lo hizo: es el mismo aviso que bloqueo, pérdida de conexión o 2 h fuera del radio. No se avisa al resto de oyentes.
+- Tras un corte el oyente puede volver a sintonizar mientras no lo bloqueen; para que no entre nadie nuevo, el dueño usa el modo fantasma.
+
+## 13. Modo fantasma (interruptor y explicación)
+```
+┌───────────────────────────────┐
+│ Modo fantasma           ( ○ ) │  mymood.ghost.title / .subtitle (Mi mood, arriba)
+        ↓ primera vez que se activa
+┌───────────────────────────────┐
+│ Modo fantasma                 │  ghost.explainer.title
+│ ✓ Sigues viendo a los demás.  │  ghost.explainer.sees
+│ ✓ Nadie te ve en el mapa ni   │  ghost.explainer.hidden
+│   en la lista.                │
+│ ✓ Si sintonizas, su dueño     │  ghost.explainer.owner_counts
+│   cuenta tu sintonía, no sabe │
+│   quién eres.                 │
+│ ✓ Tus sintonías actuales no   │  ghost.explainer.keeps
+│   cambian; nadie nuevo podrá  │  ghost.explainer.no_new_tunes
+│   sintonizar contigo.         │
+│ ✓ No puedes estar abierto a   │  ghost.explainer.no_match
+│   conocer; pasarás a Solo     │  ghost.explainer.forces_company
+│   compañía.                   │
+│ ✓ Tus coincidencias siguen,   │  ghost.explainer.matches
+│   sin indicar cercanía.       │
+│ [ Activar ]   [ Ahora no ]    │  ghost.explainer.activate / .cancel
+└───────────────────────────────┘
+```
+- **Efecto inmediato:** la persona deja de ser visible al instante, también para quien ya la tenía en sesión (`404`); no se emite `mood.updated` por el cambio forzado de apertura. Los intereses pendientes se retiran y `proximity` deja de devolverse (D-041 punto 8).
+- Con fantasma activo: indicador `nearby.ghost_indicator` en Cerca y en Mi mood; el selector "Abierto a conocer" lo bloquea con `ghost.open_requires_off` (mismo texto para `error.ghost_cannot_match`, 409).
+- VoiceOver: `a11y.ghost.switch` con valor "Activado. Nadie te ve en el mapa." La explicación solo se muestra la primera vez; después el interruptor actúa directamente y el subtítulo `mymood.ghost.subtitle` recuerda las reglas.
+- **Estados:** sin red con Reintentar (`network.write_failed`).
+
+---
+
+## 14. Flujo resumido
+`Bienvenida (sin maqueta) → Onboarding (escalera, nombre/avatar, Spotify opcional, ubicación, notificaciones) → Cerca (compañía) → Detalle → Sintonizar → Mood conectado → Dejar de sintonizar → Cerca`. Y, con apertura activa: `Detalle → Me apetece conocerte → Interés enviado → (interés mutuo; 1–10 min después, a ambas personas) → Coincidencia → elegir Quedar / Compartir contacto → revelado → (7 días) archivada`. Desde Mi mood: `Cortar sintonías` y fantasma. Desde Ajustes: Mis contactos, Conectar Spotify, Cómo funciona. Mis moods se retira (D-040).
+
+## 15. Pendiente
+- ❓ Maqueta de **Bienvenida / login** (registro con fecha de nacimiento y términos antes del alta, `pending_registrations`; textos en `catalogo-textos.md` §1).
+- ❓ Nombre y logotipo definitivos; sistema de iconos (un SF Symbol por vibra, F10 §4.1) y tipografía.
+- ❓ Maquetas de alta fidelidad y comprobación con VoiceOver y Dynamic Type grande (en especial la rejilla de vibras y el borde de los marcadores).

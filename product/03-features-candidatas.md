@@ -1,13 +1,13 @@
 # 03 — Features candidatas y prioridad (v1)
 
-> Estado: **v0.3 · Última actualización: 2026-12-04.** Revisado por **D-040** (nuevo concepto: compañía y compatibilidad por niveles). Las prioridades de D-012 siguen siendo la base; la columna **Estado D-040** indica lo que cambia.
+> Estado: **v0.4 · Última actualización: 2026-12-04.** Revisado por **D-040** (nuevo concepto: compañía y compatibilidad por niveles) y **D-041** (ronda 3). Las prioridades de D-012 siguen siendo la base; la columna **Estado D-040** indica lo que cambia.
 > Prioridad: **M**ust · **S**hould · **C**ould · **W**on't (v1). Estados: **Vigente** · **Reducida** (cambia de alcance) · **Aplazada por D-040** (a v2, ver `backlog-v2.md`) · **Retirada** (no vuelve salvo nueva decisión).
 > Qué se retira y por qué: `backlog-v2.md`. La especificación anterior está en el commit `e6eed63`.
 
 ## A. Cuenta y perfil
 | ID | Feature | Prio | Estado D-040 | Notas |
 |---|---|---|---|---|
-| F01 | Registro e inicio de sesión | M | Vigente | Sign in with Apple obligatorio si se ofrecen otros logins sociales. 18+ obligatorio. |
+| F01 | Registro e inicio de sesión | M | Vigente | Sign in with Apple obligatorio si se ofrecen otros logins sociales. 18+ obligatorio; con correo, fecha de nacimiento y términos **antes** del alta (D-041 §10). **El cambio de correo sale de v1** (D-041 §10). |
 | F02 | Perfil básico (nombre visible y avatar; sin bio, D-024) | M | Vigente | Se añade "Mis contactos" en Ajustes (F37). |
 | F03 | Conectar cuenta de Spotify (OAuth) | M | Vigente | Necesaria para oír y para la parte musical (App Remote, D-035). |
 | F07 | Conectar cuenta de YouTube | — | Aplazada por D-040 (ya fuera de v1, D-032) | Sin vídeo en v1. |
@@ -41,10 +41,10 @@
 ## D. Sintonizar (nivel 1)
 | ID | Feature | Prio | Estado D-040 | Notas |
 |---|---|---|---|---|
-| F30 | **Sintonizar** con un mood (antes "Conectarse", Invitado/Match) | M | Reducida | Sin Invitado/Match, sin anónimo; mi mood no cambia. |
+| F30 | **Sintonizar** con un mood (antes "Conectarse", Invitado/Match) | M | Reducida | Sin Invitado/Match, sin anónimo; mi mood no cambia. Incluye **"Cortar sintonías"** (el dueño termina todas las recibidas, D-041 §4) y caducidad a las 2 h fuera de radio. |
 | F31 | Dejar de sintonizar | M | Reducida | Sin restaurar mi mood (no se modifica). |
 | F32 | Reproducción de la música del mood vía Spotify | M | Vigente | D-008/D-009/D-035. |
-| F33 | **Contador** de quien sintoniza (sin lista) | M | Reducida | Solo cifra; la lista de conectados se retira. |
+| F33 | **Contador** de quien sintoniza (sin lista) | M | Reducida | Solo cifra y **solo para el dueño** (`listenersCount`, D-041 §3); la lista de conectados se retira. |
 | F34 | Actualización en tiempo real | M | Vigente | |
 | F35 (antiguo) | Expulsar o bloquear a un conectado; veto de 24 h | — | **Retirada** | Sin lista de quien sintoniza no hay a quién expulsar. El número F35 se reutiliza (sección H). |
 
@@ -81,16 +81,16 @@
 ## H. Abierto a conocer, coincidencia y encuentro (nuevo, D-040)
 | ID | Feature | Prio | Estado D-040 | Notas |
 |---|---|---|---|---|
-| F35 | **Interés y coincidencia** (doble ciego, compatibilidad por vibra) | M | Nueva | `features/F35-coincidencia-y-encuentro.md`. |
+| F35 | **Interés y coincidencia** (doble ciego estricto, compatibilidad por vibra) | M | Nueva | `features/F35-coincidencia-y-encuentro.md`. D-041: respuesta siempre `pending`, coincidencia con retraso de 1–10 min, `agreed` archivado a los 7 días. |
 | F36 | **Elegir cómo conocerse** (quedar en persona / compartir contacto) | M | Nueva | Ambas a la vez, revelado simultáneo. |
 | F37 | **Contactos del perfil** (hasta 4, cifrados) | M | Nueva | Ajustes → "Mis contactos" (F01). |
-| F38 | **Seguridad del encuentro** (avisos, "Esto no va bien", bloqueo, reincidencia) | M | Nueva | Con F40; revisión legal/App Store pendiente. |
+| F38 | **Seguridad del encuentro** (avisos, "Esto no va bien", bloqueo, reincidencia) | M | Nueva | Con F40; exclusión de 30 días por reincidencia (D-041 §5); revisión legal/App Store pendiente. R15 (rastreo y evasión) obligatorio antes del lanzamiento público. |
 
-## Resumen propuesto para la v1 (tras D-040)
-- **Must:** F01–F05 (excepto F07), F10, F15, F20–F22, F30–F34, F35–F38, F40–F44, F60, F62.
-- **Should:** F17, F51, F61, F63, F64, F66.
-- **Could:** F50, F65.
-- **Won't v1 / v2:** F26, F27, F53, F54.
+## Resumen para la v1 (tras D-040 y D-041)
+- **Must (26):** F01–F05 (excepto F07), F10, F15, F20–F22, F30–F34, F35–F38, F40–F44, F60, F62.
+- **Should (6):** F17, F51, F61, F63, F64, F66.
+- **Could (2):** F50, F65.
+- **Won't v1 / v2 (4):** F26, F27, F53, F54.
 - **Aplazadas por D-040:** F07, F14, F16 (más las retiradas con destino backlog: F11, F12, F13, F23, F24, F25, F35 antiguo, F52, F55).
 
 ## Puntos de duda sobre el alcance

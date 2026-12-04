@@ -3,7 +3,7 @@
 - **ID:** F10 (sustituye al antiguo editor con color, texto, imágenes y vídeo; delega la música en F15)
 - **Estado:** Borrador · reescrito por **D-040**
 - **Prioridad v1:** Must
-- **Última actualización:** 2026-12-04
+- **Última actualización:** 2026-12-04 (D-041)
 - **Versión anterior:** la versión con título, dos colores, texto de 280, imágenes y vídeo está en el commit `e6eed63` y se conserva como backlog (`product/backlog-v2.md`).
 
 ## 1. Objetivo
@@ -29,25 +29,29 @@ Que publicar un mood tarde **menos de 10 segundos** y que el resultado se vea bi
 | **Apertura (`openness`)** | `company` (**solo compañía**, por defecto) o `open` (**abierto a conocer**). Cambiarla no reinicia el mood. `open` no es compatible con el modo fantasma (F40 RF-05). |
 
 ### 4.1 Vibras (conjunto cerrado, v1)
-| `vibe` | es | en | `family` | Color (hex) |
-|---|---|---|---|---|
-| `calm` | Tranquilo | Calm | `calm` | `#6FB7C9` |
-| `focused` | Concentrado | Focused | `calm` | `#3F5EA8` |
-| `dreamy` | Soñador | Dreamy | `calm` | `#A98BDB` |
-| `energetic` | Enérgico | Energetic | `energy` | `#FF6B2C` |
-| `driven` | Motivado | Driven | `energy` | `#E63946` |
-| `party` | De fiesta | Party | `energy` | `#E83FA5` |
-| `happy` | Alegre | Happy | `joy` | `#FFC83D` |
-| `romantic` | Romántico | Romantic | `joy` | `#F27C9B` |
-| `social` | Sociable | Social | `joy` | `#4CC38A` |
-| `melancholic` | Melancólico | Melancholic | `reflective` | `#5C6B8A` |
-| `nostalgic` | Nostálgico | Nostalgic | `reflective` | `#C08A5B` |
-| `tired` | Cansado | Tired | `reflective` | `#8E8E93` |
+| `vibe` | es | en | `family` | Color (hex) | `symbol` (SF Symbol) | `onColor` (contraste sobre el color) | Borde de marcador | `colorDark` (contraste vs `#1C1C1E`) | `onColorDark` |
+|---|---|---|---|---|---|---|---|---|---|
+| `calm` | Tranquilo | Calm | `calm` | `#6FB7C9` | `leaf` | negro `#000000` (9,29) | **sí** (2,26 vs blanco) | `#6FB7C9` (7,53) | negro (9,29) |
+| `focused` | Concentrado | Focused | `calm` | `#3F5EA8` | `scope` | blanco `#FFFFFF` (6,22) | no (6,22) | **`#4B68AD`** (3,15) | blanco (5,41) |
+| `dreamy` | Soñador | Dreamy | `calm` | `#A98BDB` | `moon.stars` | negro (7,40) | **sí** (2,84) | `#A98BDB` (6,00) | negro (7,40) |
+| `energetic` | Enérgico | Energetic | `energy` | `#FF6B2C` | `bolt` | negro (7,39) | **sí** (2,84) | `#FF6B2C` (5,99) | negro (7,39) |
+| `driven` | Motivado | Driven | `energy` | `#E63946` | `flame` | negro (5,04) | no (4,17) | `#E63946` (4,08) | negro (5,04) |
+| `party` | De fiesta | Party | `energy` | `#E83FA5` | `party.popper` | negro (5,69) | no (3,69) | `#E83FA5` (4,61) | negro (5,69) |
+| `happy` | Alegre | Happy | `joy` | `#FFC83D` | `sun.max` | negro (13,58) | **sí** (1,55) | `#FFC83D` (11,00) | negro (13,58) |
+| `romantic` | Romántico | Romantic | `joy` | `#F27C9B` | `heart` | negro (8,13) | **sí** (2,58) | `#F27C9B` (6,59) | negro (8,13) |
+| `social` | Sociable | Social | `joy` | `#4CC38A` | `person.2` | negro (9,48) | **sí** (2,22) | `#4CC38A` (7,68) | negro (9,48) |
+| `melancholic` | Melancólico | Melancholic | `reflective` | `#5C6B8A` | `cloud.rain` | blanco (5,35) | no (5,35) | `#5C6B8A` (3,18) | blanco (5,35) |
+| `nostalgic` | Nostálgico | Nostalgic | `reflective` | `#C08A5B` | `clock.arrow.circlepath` | negro (7,03) | **sí** (2,99) | `#C08A5B` (5,69) | negro (7,03) |
+| `tired` | Cansado | Tired | `reflective` | `#8E8E93` | `zzz` | negro (6,44) | no (3,26) | `#8E8E93` (5,22) | negro (6,44) |
 
-Cada vibra tiene además un icono propio (SF Symbol, a definir en alta fidelidad) para que **el color nunca sea la única señal** (accesibilidad). El texto sobre el color de una vibra usa el color de texto que cumpla contraste ≥ 4.5:1 (negro o blanco, calculado).
+**Cómo se calcularon los valores (luminancia relativa WCAG 2.x, relación (L1+0,05)/(L2+0,05)):**
+- **`symbol`:** nombre de un SF Symbol existente (todos disponibles desde iOS 16 como máximo, verificado en `name_availability.plist` de CoreGlyphs; `party.popper` es el más reciente, iOS 16); distintos entre sí. El **color nunca es la única señal**: cada vibra se identifica por color + `symbol` + nombre.
+- **`onColor`:** color del texto o icono **sobre** el color de la vibra: el de mayor contraste entre negro y blanco; todos ≥ 4,5:1 (el mínimo es `driven`, 5,04:1).
+- **Borde de marcador (contraste no textual < 3:1 sobre blanco, WCAG 1.4.11):** las vibras marcadas "sí" en la tabla (`calm`, `dreamy`, `energetic`, `happy`, `romantic`, `social`, `nostalgic`) llevan en **marcador, tarjeta y chip** un **borde de 2 pt `#3A3A3C`** (contraste 11,35:1 sobre blanco). Las demás no lo necesitan. En modo oscuro no se aplica borde (todas ≥ 3:1 sobre `#1C1C1E`).
+- **`colorDark` (modo oscuro, fondo `#1C1C1E`):** variante para el color solo con contraste ≥ 3:1; solo `focused` se aclara (`#3F5EA8` daba 2,74:1); el resto conserva el hex base. `onColorDark` es el texto sobre `colorDark` con contraste ≥ 4,5:1 (en todos los casos cumple). El valor guardado y enviado al servidor es siempre la vibra (`vibe`); el color lo resuelve la app (F51 RF-27).
 
 ## 5. Requisitos funcionales
-- **RF-01:** Desde la pestaña "Mi mood" el usuario abre el editor; si ya tiene mood, carga el actual.
+- **RF-01:** Desde la pestaña "Mi mood" el usuario abre el editor. Qué carga: **si existe un borrador local, el borrador** (aunque haya un mood publicado; se indica "Borrador sin publicar" con opción de descartarlo y volver al publicado); si no hay borrador, el mood publicado; si no hay ninguno, el editor vacío.
 - **RF-02:** El editor muestra primero la **rejilla de 12 vibras**; elegir una la selecciona y tiñe la vista previa. Es el único paso obligatorio.
 - **RF-03:** Debajo hay, todos opcionales: campo de **frase** con contador (60), sección **Música** (F15) y selector **Apertura** ("Solo compañía" / "Abierto a conocer") con una línea que explica qué implica cada una.
 - **RF-04:** **Publicar** se habilita en cuanto hay vibra y los elementos añadidos son válidos. Un mood con solo vibra es válido.
@@ -98,7 +102,8 @@ Entidad `Mood` (1 por usuario): `id`, `ownerId`, `status` (`active | unpublished
 - [ ] Dado que despublico, quien sintoniza recibe "El mood ya no está disponible".
 - [ ] Dado el modo fantasma activo, no puedo elegir "Abierto a conocer" y se explica por qué.
 - [ ] Dado que no hay red, mi borrador se conserva y no se publica hasta que yo lo pida.
-- [ ] Dada cualquier vibra, el texto sobre su color cumple contraste ≥ 4.5:1 y la vibra tiene un icono propio.
+- [ ] Dada cualquier vibra, el texto sobre su color cumple contraste ≥ 4.5:1 (`onColor`) y la vibra tiene un `symbol` propio; las 7 vibras con contraste < 3:1 sobre blanco llevan el borde de marcador; en modo oscuro `colorDark` cumple ≥ 3:1 sobre `#1C1C1E`.
+- [ ] Dado un borrador local y un mood publicado, al abrir el editor se carga el borrador y puedo descartarlo para volver al publicado.
 
 ## 12. Dependencias
 F01 (cuenta), F15 (música), F20 (descubrimiento y compañía), F30 (sintonizar), F35 (coincidencia), F40 (fantasma, moderación), F60 (backend).
@@ -108,4 +113,5 @@ F01 (cuenta), F15 (música), F20 (descubrimiento y compañía), F30 (sintonizar)
 
 ## 14. Preguntas resueltas y abiertas
 **Resueltas (D-040):** mood como estado (vibra cerrada + frase + música + apertura); sin selector libre de color.
-**Abiertas:** iconos y animación de cada vibra (alta fidelidad); revisar el reparto de familias tras la beta.
+**Resueltas (D-041):** iconos SF Symbol, `onColor`, `colorDark` y borde de marcador definidos en §4.1; el editor carga el borrador local si existe.
+**Abiertas:** animación de cada vibra; revisar el reparto de familias tras la beta.
