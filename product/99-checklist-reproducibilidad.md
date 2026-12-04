@@ -36,7 +36,7 @@
 - [ ] Verificación de YouTube: términos, cuotas, OAuth (F07).
 - [x] Límite de Spotify confirmado: 5 usuarios (D-020). [x] Beta de 5 usuarios (D-030). [ ] Plan de proveedor de música para más de 5 usuarios.
 - [x] Análisis de condiciones de Spotify (D-031, `transversal/revision-legal-spotify.md`). [ ] Confirmación escrita de Spotify (5 preguntas) y revisión por abogado; [x] términos de YouTube (D-032, `transversal/revision-youtube.md`); [ ] política de privacidad.
-- [ ] Maquetas de baja fidelidad de las pantallas centrales.
+- [x] Maquetas de baja fidelidad de las pantallas centrales (`transversal/maquetas.md`, D-038).
 - [ ] Nombre comercial, logotipo y textos legales.
 - [x] Prueba de reproducibilidad, ronda 1 (2026-12-03): dos agentes sin contexto (backend e iOS) encontraron 66 y 16+22 puntos; corregidos en D-033. [ ] **Ronda 2** tras maquetas y OpenAPI (sección 5).
 

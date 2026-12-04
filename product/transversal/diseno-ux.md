@@ -61,4 +61,4 @@ Español e inglés (F63). Tono cercano y breve; textos de privacidad claros y si
 ## 9. Pendiente
 - ❓ Nombre y logotipo de la app (también en `00-vision.md`).
 - ❓ Sistema de iconos y tipografía (propuesta: SF Pro y SF Symbols).
-- ❓ Maquetas de baja fidelidad de las 6 pantallas centrales.
+- ✅ Maquetas de baja fidelidad de las 6 pantallas centrales: `transversal/maquetas.md` (D-038). ❓ Alta fidelidad.

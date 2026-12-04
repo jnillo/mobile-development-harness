@@ -205,3 +205,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 ## D-037 · 2026-12-04 · Contradicciones del catálogo de textos resueltas
 - **Decisión:** se resuelven las contradicciones 1–8, 10 y 13 del catálogo siguiendo la precedencia (D > contrato > UX > PRD): F01 RF-02 usa código de 6 dígitos; F40 RF-14/RF-21 y la tabla de reporte pasan a `409 already_reported` y sin reporte desde el perfil (sin pantalla en v1); diseno-ux muestra Expulsar y ⋯ por conectado. Las 3, 4, 5, 7, 8 y 13 ya estaban alineadas.
 - **Pendiente:** contradicción 14 (nombre y logotipo definitivos de la app).
+
+## D-038 · 2026-12-04 · Maquetas de baja fidelidad
+- **Entregado:** `transversal/maquetas.md` con esquemas de las 6 pantallas centrales (Cerca mapa, Cerca lista, detalle de mood, Mood conectado, Mi mood con lista de conectados, editor), con claves de texto, estados e interacciones. Bienvenida, onboarding, ajustes, Mis moods y reportar siguen `diseno-ux.md` §3 sin maqueta propia.
+- **Pendiente:** alta fidelidad, nombre y logotipo, iconos y tipografía; ronda 2 de reproducibilidad con agentes nuevos.
