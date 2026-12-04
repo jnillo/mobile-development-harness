@@ -16,7 +16,7 @@
 |---|---|---|
 | F01–F05 | `features/F01-cuenta-perfil-onboarding.md` | Escrito |
 | F10–F13 | `features/F10-editor-de-mood.md` | Escrito |
-| F15 | `features/F15-musica-spotify.md` | Escrito; **spike pendiente (D-020)** |
+| F15 | `features/F15-musica-spotify.md` | Escrito; spike resuelto (D-035) |
 | F20–F22 | `features/F20-descubrimiento.md` | Escrito |
 | F30–F34 | `features/F30-conexion-en-directo.md` | Escrito |
 | F40–F44 | `features/F40-privacidad-y-seguridad.md` | Escrito |
@@ -32,7 +32,7 @@
 - [x] Cada Must (25) y Should (12) tiene PRD con requisitos, flujos, datos y criterios de aceptación.
 - [x] Modelo de datos, arquitectura, UX y privacidad consolidados.
 - [x] Decisiones numeradas con motivo y alternativas descartadas.
-- [x] Spike de Spotify, parte documental (D-020). [ ] Parte con iPhone físico (protocolo en `transversal/spike-spotify.md` §5).
+- [x] Spike de Spotify, parte documental (D-020). [x] Parte con iPhone físico (D-035; pendientes A3, C3 y segundo plano en §3b).
 - [ ] Verificación de YouTube: términos, cuotas, OAuth (F07).
 - [x] Límite de Spotify confirmado: 5 usuarios (D-020). [x] Beta de 5 usuarios (D-030). [ ] Plan de proveedor de música para más de 5 usuarios.
 - [x] Análisis de condiciones de Spotify (D-031, `transversal/revision-legal-spotify.md`). [ ] Confirmación escrita de Spotify (5 preguntas) y revisión por abogado; [x] términos de YouTube (D-032, `transversal/revision-youtube.md`); [ ] política de privacidad.

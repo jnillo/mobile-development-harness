@@ -114,7 +114,7 @@ Antes de implementar F15, un prototipo corto debe responder, **con un dispositiv
 4. ¿Qué tan fiable es **leer la reproducción actual** y con qué frecuencia permiten consultarla?
 5. ¿Qué permisos (scopes) hacen falta y cuáles aprueba Spotify en modo desarrollo?
 6. ¿Pueden guardarse metadatos de canciones en nuestro backend según las condiciones de Spotify?
-**Salida del spike:** decisión sobre el mecanismo, lista de scopes, y ajuste de este PRD (D-020).
+**Salida del spike (D-035, 4-dic-2026):** mecanismo principal **App Remote** (inicia y pausa; funciona con Spotify cerrado y con playlists ajenas), **Web API de apoyo** (lectura de "ahora suena"; reproducir solo con dispositivo activo). Resultados y pendientes en `transversal/spike-spotify.md` §3b.
 
 ## 12. Permisos, privacidad y seguridad
 - **Tokens de Spotify solo en el dispositivo (Keychain, PKCE)** (D-033); el servidor solo guarda `spotifyUserId`, `isPremium` y estado; nunca en registros.

@@ -41,12 +41,29 @@
 ## 3. Preguntas del spike — estado
 | # | Pregunta | Estado | Respuesta |
 |---|---|---|---|
-| 1 | ¿Web API inicia una playlist y cómo se activa un dispositivo? | Parcial | Sí, `context_uri` con playlists/álbumes, solo Premium y con dispositivo; **activar dispositivo: probar en iPhone** |
-| 2 | ¿App Remote inicia una playlist concreta? | Documentación insuficiente | **Probar en iPhone** con `play(uri: playlist)` |
+| 1 | ¿Web API inicia una playlist y cómo se activa un dispositivo? | Parcial | Sí, `context_uri` con playlists/álbumes, solo Premium y con dispositivo; **sin dispositivo activo falla (404); no despierta Spotify** (§3b) |
+| 2 | ¿App Remote inicia una playlist concreta? | **Resuelta** | Sí, también ajenas, álbumes y pistas (§3b) |
 | 3 | ¿Suena con pantalla bloqueada o en segundo plano? | Sin documentar | **Probar en iPhone**; Spotify recomienda desconectar App Remote al quedar inactivo |
 | 4 | ¿Fiabilidad y frecuencia de leer "ahora suena"? | Parcial | Web API `currently-playing` disponible; frecuencia no documentada; App Remote por suscripción. **Medir** |
 | 5 | ¿Scopes? | Resuelta | `user-modify-playback-state`, `user-read-playback-state`, `user-read-currently-playing`, `playlist-read-private`, `playlist-read-collaborative` (todos en modo desarrollo; confirmar al probar) |
 | 6 | ¿Guardar metadatos en el backend? | Resuelta con reservas | Solo lo estrictamente necesario, temporal y borrable; ver §2.2 |
+
+## 3b. Resultados en iPhone (4-dic-2026, cuenta Premium, ES)
+| Prueba | Resultado | Detalle |
+|---|---|---|
+| Login PKCE | OK | Primer intento KO (`WebAuthenticationSession error 3`, cancelado al volver de la app); el segundo OK. `GET /me` 200 en ~1 s, `product=premium`. |
+| A1 Web API play, **sin dispositivo activo** | KO | 404 `NO_ACTIVE_DEVICE` (118 ms). |
+| A1 Web API play, **Spotify ya activo** en el iPhone | OK | 204 en 184 ms; `context` = playlist propia. |
+| A2 transfer / `device_id` | Parcial | Con el iPhone inactivo: 404 (no aparece activo en `devices`; solo un Mac inactivo). Con el iPhone activo: 204 en 161 ms. La Web API **no despierta** Spotify. |
+| B1 App Remote: álbum, pista, playlist propia/ajena | OK | 24-30 ms por orden; suena cada una. La **playlist ajena** (`02TV8…`) suena y `currently-playing` devuelve su `context`. |
+| B2 desconectar al quedar inactiva y reconectar | OK | `disconnect` correcto; `authorizeAndPlay` reconecta en ~1 s, sin pedir nada. Con Spotify cerrado, la reconexión lo abre. |
+| B3 suscripción de estado | OK | Llega pista, artista, pausa y posición; **5-6 eventos por cambio** (hay que deduplicar). Artista vacío en una pista (por revisar). |
+| C1 `currently-playing` cada 2 s y cada ~10 s | OK | 200 en 120-210 ms, sin 429 en ~25 s; 204 si no suena nada. Retraso hasta ver un cambio: no medido. |
+| C2 playlist ajena: reproducir | OK | Web API 204 con dispositivo activo; App Remote OK. |
+| C2 playlist ajena: leer pistas | KO esperado | `GET /playlists/{id}/items` 403 `Forbidden`. |
+| A3 bloqueo de pantalla; C3 cuenta Free | **No probados** | Pendientes. |
+
+**Conclusión:** App Remote es el mecanismo principal (arranca aunque Spotify esté cerrado, reproduce cualquier playlist/álbum/pista y emite el estado). La Web API queda como complemento ligero (lectura de "ahora suena" y reproducción cuando ya hay un dispositivo activo). Ver D-035.
 
 ## 4. Consecuencias y decisión (resuelta: beta de 5, D-030)
 **Beta:** con una app en modo desarrollo solo caben **5 usuarios** (incluyendo al propietario si usa la app). Opciones:
