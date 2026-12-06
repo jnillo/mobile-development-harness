@@ -479,8 +479,12 @@ paths:
     post:
       tags: [Yo]
       operationId: postMeDevice
-      summary: Registra el token APNs del dispositivo para la sesión actual.
-      description: Se elimina al cerrar sesión o borrar la cuenta. Límite general 120 req/min.
+      summary: Registra el token de push del dispositivo (APNs en iOS, FCM en Android) para la sesión actual.
+      description: |
+        Se envía **exactamente uno** de `apnsToken` (iOS) o `fcmToken` (Android); ambos o ninguno -> `422 validation_failed`
+        con `fields.token=exactly_one`. Una sesión tiene un solo token y un token pertenece a una sola sesión.
+        Se elimina al cerrar sesión o borrar la cuenta. Límite general 120 req/min.
+      x-decision: "D-044: `fcmToken` añadido para Android; el resto del flujo de push (sin nombres, tope diario, silencio) es idéntico."
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       requestBody:
         required: true
@@ -488,9 +492,9 @@ paths:
           application/json:
             schema:
               type: object
-              required: [apnsToken]
               properties:
                 apnsToken: {type: string, maxLength: 200}
+                fcmToken: {type: string, maxLength: 4096, description: Token de Firebase Cloud Messaging (Android).}
                 environment:
                   type: string
                   enum: [sandbox, production]

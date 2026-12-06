@@ -280,3 +280,9 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 1. **Este repositorio** (`jnillo/mobile-development-harness`) contiene solo documentación y contratos: `product/`, `docs/`, `backend/openapi.yaml` y las plantillas/agentes. **No se sube aquí código de producto** (backend, app iOS ni otro).
 2. **El código vive en repos privados aparte** bajo la cuenta `jnillo`. Primero: `jnillo/mood-backend` (Go + PostgreSQL). La app iOS tendrá el suyo cuando se cree.
 3. `backend/openapi.yaml` sigue siendo la fuente de verdad del contrato. El backend la valida con un test de contrato que lee su ruta de `OPENAPI_PATH`; los cambios de contrato se hacen aquí y luego se implementan en el repo de código.
+
+## D-044 · 2026-12-06 · Android: push con FCM y repos de las apps
+
+1. **`POST /me/devices` admite `fcmToken`** (Android) además de `apnsToken` (iOS): se envía exactamente uno (`422 fields.token=exactly_one` si ambos o ninguno). Una sesión tiene un solo token y un token pertenece a una sola sesión. El resto del push (`match_created|match_agreed`, sin nombres, tope de 10/día, silencio 23:00–08:00) es idéntico en ambas plataformas.
+2. **Backend:** columna `sessions.fcm_token` (migración 0004); el envío real por FCM y APNs sigue pendiente de credenciales (hoy `LogSender`).
+3. **Repos de las apps:** `jnillo/mood-ios` y `jnillo/mood-android` (privados), junto a `jnillo/mood-backend` (D-043).
