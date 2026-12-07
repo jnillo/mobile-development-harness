@@ -13,7 +13,7 @@ Estado a 2026-12-07. Apps y backend en repos privados: `jnillo/mood-backend`, `j
 |---|---|---|
 | APNs: clave `.p8`, Key ID, Team ID | Fly secrets `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID` | push iOS solo en log |
 | FCM: cuenta de servicio | Fly secret `FCM_SERVICE_ACCOUNT` y 4 `FIREBASE_*` en la app Android | push Android solo en log |
-| Google Sign-In: IDs web/iOS, SHA-1 de Android | `GOOGLE_*` en `project.yml` (iOS), `local.properties` (Android), `GOOGLE_CLIENT_IDS` en el backend | botón de Google oculto |
+| Google Sign-In: IDs web/iOS, SHA-1 de Android | `GOOGLE_*` en `project.yml` (iOS), `local.properties` (Android), `GOOGLE_CLIENT_ID` (el ID web) en el backend | botón de Google oculto |
 | Google Maps | `MAPS_API_KEY` (Android) | mapa de Android sin tiles |
 | Spotify (opcional, D-045) | `SPOTIFY_CLIENT_ID` + redirect `mood://spotify-callback` | «ahora suena» y playlists ocultos; el enlace funciona igual |
 
