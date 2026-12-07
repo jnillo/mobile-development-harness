@@ -675,8 +675,9 @@ paths:
       operationId: putMeMoodMusic
       summary: Actualiza solo la música de mi mood (incluido "ahora suena").
       description: |
-        Cambia o renueva `music` sin reemplazar el resto del mood y **sin `If-Match`**. Requiere `SpotifyLink`
-        (`422 validation_failed` si no hay). **No sube `Mood.version`, no emite `409` y no invalida el `If-Match` de
+        Cambia o renueva `music` sin reemplazar el resto del mood y **sin `If-Match`**. Solo `kind=now_playing`
+        requiere `SpotifyLink` (`422 fields.music=spotify_not_linked`); `playlist` y `track` se comparten pegando un
+        enlace de Spotify, sin OAuth ni vínculo (D-045). **No sube `Mood.version`, no emite `409` y no invalida el `If-Match` de
         `PUT /me/mood`** (D-042 §11): la música se versiona por su propio `updatedAt`. Emite `mood.updated` con la
         `version` vigente (sin cambiarla); el cliente lo aplica aunque la versión sea la misma y, tras reconectar, REST
         es la fuente de verdad. `uri` es solo una playlist o una canción (`spotify:playlist:...` / `spotify:track:...`);
@@ -1958,7 +1959,7 @@ components:
         (sin canciones).
       properties:
         provider: {type: string, const: spotify}
-        kind: {type: string, enum: [playlist, now_playing]}
+        kind: {type: string, enum: [playlist, track, now_playing]}
         uri: {$ref: '#/components/schemas/SpotifyUri'}
         externalId: {type: string, pattern: '^[A-Za-z0-9]{22}$', description: Id de 22 caracteres contenido en `uri`; el servidor valida que coincida.}
         contextUri:
@@ -1973,10 +1974,10 @@ components:
     MusicInput:
       type: object
       required: [provider, kind, uri, externalId, title]
-      description: Contenido musical publicado en el mood (solo playlists propias o colaborativas; validación en cliente). `uri` es el URI completo `spotify:…` y es obligatorio. Implica consentimiento explícito de compartirlo.
+      description: Contenido musical publicado en el mood. `playlist` y `track` salen de un enlace de Spotify pegado por la persona (metadatos por oEmbed en el cliente; sin OAuth, D-045); `now_playing` exige `SpotifyLink`. `coverUrl`, si existe, es HTTPS de un host `*.scdn.co` o `*.spotifycdn.com` (`422 fields.music=invalid_cover_url`). `kind=track` lleva `uri=spotify:track:…` y sin `contextUri`. `uri` es el URI completo `spotify:…` y es obligatorio. Implica consentimiento explícito de compartirlo.
       properties:
         provider: {type: string, const: spotify}
-        kind: {type: string, enum: [playlist, now_playing]}
+        kind: {type: string, enum: [playlist, track, now_playing]}
         uri: {$ref: '#/components/schemas/SpotifyUri'}
         externalId: {type: string, pattern: '^[A-Za-z0-9]{22}$'}
         contextUri: {type: [string, 'null'], maxLength: 64}
@@ -1988,7 +1989,7 @@ components:
       required: [kind, title]
       description: Música resumida para mapa y lista (el detalle completo va en `Music`). Sin audio.
       properties:
-        kind: {type: string, enum: [playlist, now_playing]}
+        kind: {type: string, enum: [playlist, track, now_playing]}
         title: {type: string, maxLength: 200}
         artist: {type: [string, 'null'], maxLength: 200}
     MoodContent:

@@ -286,3 +286,14 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 1. **`POST /me/devices` admite `fcmToken`** (Android) además de `apnsToken` (iOS): se envía exactamente uno (`422 fields.token=exactly_one` si ambos o ninguno). Una sesión tiene un solo token y un token pertenece a una sola sesión. El resto del push (`match_created|match_agreed`, sin nombres, tope de 10/día, silencio 23:00–08:00) es idéntico en ambas plataformas.
 2. **Backend:** columna `sessions.fcm_token` (migración 0004); el envío real por FCM y APNs sigue pendiente de credenciales (hoy `LogSender`).
 3. **Repos de las apps:** `jnillo/mood-ios` y `jnillo/mood-android` (privados), junto a `jnillo/mood-backend` (D-043).
+
+## D-045 · 2026-12-07 · Música sin OAuth: compartir con un enlace de Spotify
+
+**Motivo:** el modo desarrollo de Spotify limita la app a 5 usuarios autorizados (dueño con Premium desde feb-2026) y el acceso ampliado exige un volumen que la beta no tiene. El oyente nunca necesita autorizar nada: reproduce en **su** Spotify abriendo el enlace/URI (Policy III.4 ya cumplida), así que el cupo solo afecta a quien comparte.
+
+1. **Camino principal:** quien comparte pega (o envía desde «Compartir» de Spotify) la URL de una canción o playlist. El cliente valida `open.spotify.com/(track|playlist)/<22>` (también `spotify.link` y `spotify:…`), obtiene título y portada con oEmbed público (`open.spotify.com/oembed?url=`, sin clave; sin artista) y publica con `PUT /me/mood` o `PUT /me/mood/music`. El servidor **no** llama a Spotify.
+2. **Contrato (compatible hacia atrás):** `music.kind` admite `track` (canción fija; `uri=spotify:track:…`, sin `contextUri`) además de `playlist` y `now_playing`. Solo `now_playing` exige `SpotifyLink` (`spotify_not_linked`); `playlist` y `track` no. `coverUrl` debe ser HTTPS de `*.scdn.co` o `*.spotifycdn.com`. Caducidad: `playlist` y `track` 24 h (el cliente renueva al abrirse); `now_playing` 10 min como antes.
+3. **OAuth pasa a opcional** (ahora suena y selector de playlists): sigue implementado, pero en la beta se despliega **sin** `SPOTIFY_CLIENT_ID` (oculto) para no depender del tope de 5 usuarios.
+4. **Sin SDK ni App Remote:** «Abrir en Spotify» (deep link) es la reproducción del oyente. Descartado el SDK (licencia + Premium + cupo).
+5. **Pendiente de verificar con Spotify:** la regla de cuota se tomó de prensa y blogs; confirmar en la página oficial de modos de cuota antes de pedir el acceso ampliado.
+
