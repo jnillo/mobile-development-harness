@@ -569,7 +569,9 @@ paths:
       operationId: getMeMood
       summary: Devuelve mi mood activo.
       description: |
-        `404 not_found` si no tengo mood publicado (`unpublished`). Si está oculto por reportes devuelve
+        `404 not_found` si no tengo mood publicado (`unpublished`). **Un mood caduca 24 h después de publicarse (D-046):
+        entonces responde `200` con `status=expired`** (solo el dueño lo ve; para mostrar «Tu mood ha caducado» y
+        ofrecer publicar otro; no cuenta como mood activo para nadie). Si está oculto por reportes devuelve
         `hiddenByReports=true` (booleano aparte de `status`). Incluye cabecera `ETag` con la versión y
         **`listenersCount`** (cuántas personas sintonizan conmigo ahora; nunca quiénes): **solo el dueño lo recibe**
         (D-041; `MyMood`). Límite general 120 req/min.
@@ -684,7 +686,7 @@ paths:
         un álbum solo va en `contextUri`. Límite propio de 6/min, que no cuenta en el 30/h de publicar o editar. El
         cliente la usa también como **renovación**: cada <= 5 min en primer plano mientras comparte "ahora suena" y al
         menos cada 24 h para una playlist. **"Ahora suena" caduca a `updatedAt + 10 min`**: un trabajo (cada <= 1 min)
-        retira `nowPlaying` y emite `mood.updated` ("Sin música ahora"); la playlist caduca a `updatedAt + 24 h`
+        retira `nowPlaying` y emite `mood.updated` ("Sin música ahora"); la playlist y la canción fija caducan a `updatedAt + 24 h` (nunca antes que el propio mood, D-046: no hace falta renovarlas)
         (otro trabajo la retira y emite `mood.updated`). `music: null` quita la música (retirar = `music=null`).
       x-rate-limit: {limit: 6, window: 1m, scope: user}
       requestBody:
@@ -2018,10 +2020,10 @@ components:
       allOf:
         - $ref: '#/components/schemas/MoodContent'
         - type: object
-          required: [id, status, hiddenByReports, family, openness, version, createdAt, updatedAt]
+          required: [id, status, hiddenByReports, family, openness, version, createdAt, updatedAt, publishedAt, expiresAt]
           properties:
             id: {$ref: '#/components/schemas/Uuid'}
-            status: {type: string, enum: [active, unpublished], description: 'Estado de publicación. El ocultamiento por reportes es el booleano aparte `hiddenByReports`.'}
+            status: {type: string, enum: [active, unpublished, expired], description: 'Estado de publicación (`expired` = pasaron 24 h desde `publishedAt`, D-046). El ocultamiento por reportes es el booleano aparte `hiddenByReports`.'}
             hiddenByReports: {type: boolean, description: '`true` si 3 reportantes distintos lo ocultaron y aún no hay decisión de moderación (sigue `true` tras despublicar y volver a publicar). Invisible para los demás y no editable por el dueño. Es una **sanción provisional (D-042 §6)**: termina en silencio sintonías (el oyente recibe `ended`), intereses y coincidencias y no permite enviar interés.'}
             family: {$ref: '#/components/schemas/Family'}
             openness: {$ref: '#/components/schemas/Openness'}
@@ -2029,6 +2031,8 @@ components:
             music: {oneOf: [{$ref: '#/components/schemas/Music'}, {type: 'null'}]}
             createdAt: {$ref: '#/components/schemas/Timestamp'}
             updatedAt: {$ref: '#/components/schemas/Timestamp'}
+            publishedAt: {$ref: '#/components/schemas/Timestamp', description: 'Momento de la última publicación (no cambia al editar un mood activo; se reinicia al publicar de nuevo tras despublicar o caducar).'}
+            expiresAt: {$ref: '#/components/schemas/Timestamp', description: '`publishedAt + 24 h`. A partir de aquí el mood está `expired` (D-046).'}
     MyMood:
       description: 'Mi mood tal como lo lee el **dueño** (`GET /me/mood`); añade el contador, que **no** se devuelve a nadie más (D-041).'
       allOf:

@@ -297,3 +297,13 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 4. **Sin SDK ni App Remote:** «Abrir en Spotify» (deep link) es la reproducción del oyente. Descartado el SDK (licencia + Premium + cupo).
 5. **Pendiente de verificar con Spotify:** la regla de cuota se tomó de prensa y blogs; confirmar en la página oficial de modos de cuota antes de pedir el acceso ampliado.
 
+## D-046 · 2026-12-07 · Los moods son diarios: caducan a las 24 h
+
+**Motivo:** un mood describe cómo te sientes hoy; mantener el mismo más de un día rompe esa idea (F10 RF-05 «persiste hasta que se cambie» queda **sustituido**).
+
+1. **Caducidad:** un mood activo caduca **24 h después de publicarse** (`publishedAt + 24 h`). Editar un mood activo (vibra, frase, apertura, música) **no** reinicia el reloj; publicar de nuevo tras despublicar o caducar, sí. Con `TIME_SCALE` se acelera como las demás caducidades.
+2. **Estado `expired`:** el trabajo periódico pasa a `expired` (sube `version`) los moods vencidos. Se comporta como despublicar para los demás (desaparece de cerca y de la compañía, se retira la música, `mood.unpublished`, las sintonías activas terminan con `owner_unpublished`, los intereses pendientes enviados se retiran y los recibidos caducan en silencio), **pero las coincidencias ya creadas se mantienen** (F35). `GET /me/mood` responde `200` con `status=expired` al dueño hasta que publique otro o despublique.
+3. **Contrato:** `Mood.status` admite `expired`; `Mood.publishedAt` y `Mood.expiresAt` (obligatorios). Publicar sobre un mood `expired` no exige `If-Match` (como `unpublished`) y responde `201`.
+4. **Música:** `playlist` y `track` ya no necesitan renovación (el mood caduca antes que su TTL de 24 h); `now_playing` conserva sus 10 min. Cierra el pendiente de renovación de D-045.
+5. **Avisos:** sin push nuevo. La pestaña «Mi mood» muestra «Tu mood ha caducado» con botón para publicar otro; opcionalmente, «caduca en X h» mientras está activo.
+
