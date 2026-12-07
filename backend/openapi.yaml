@@ -798,7 +798,7 @@ paths:
       operationId: deleteMeSpotify
       summary: Desvincula Spotify.
       description: |
-        Retira la música del mood publicado (con aviso al usuario) y borra los metadatos cacheados en <= 5 días.
+        Retira del mood publicado solo la música `now_playing` (con aviso al usuario); la música de enlace (`playlist`/`track`, D-045) no depende del vínculo y se conserva. Borra los metadatos cacheados en <= 5 días.
         Límite general 120 req/min.
       x-rate-limit: {limit: 120, window: 1m, scope: user}
       responses:
