@@ -4,6 +4,8 @@
 - **Fuentes:** Developer Terms v10 y Developer Policy (15-may-2025), Design & Branding Guidelines, Widget Terms v2.0 (2014).
 - **Cláusulas** citadas como "Policy III.x" / "Terms IV.x".
 
+> **Nota D-045 (2026-12-07):** el camino principal pasa a **enlace + oEmbed + «Abrir en Spotify»**: cada oyente reproduce en su propia app y cuenta, sin que Mood use la API de reproducción. Se mantienen consentimiento, atribución y metadatos temporales. **Pendiente de confirmar con Spotify/abogado:** que guardar título y portada obtenidos por oEmbed cumple la política de almacenamiento.
+
 ## 1. Resumen ejecutivo
 1. **Vídeo de YouTube + música de Spotify en el mismo mood es el riesgo mayor** (Policy III.5 y III.6). El texto es ambiguo; la lectura más prudente lo desaconseja.
 2. **Un Spotify "Streaming SDA" no puede monetizarse** (sin anuncios, pagos dentro de la app ni venta del acceso; Policy IV.2). Compromete el modelo de negocio y refuerza la idea de **Apple Music para el lanzamiento**.

@@ -6,6 +6,12 @@
 - **Última actualización:** 2026-12-04 (D-042: `uri` solo playlist/pista, `contextUri ?? uri`, scope `user-read-private`, sin `ProviderAccount`/`availability`)
 - **Nota D-040:** la música es el elemento opcional del mood (F10). No hay vídeo en v1 (F14 aplazada), así que **ya no existe la exclusión música/vídeo**; se mantiene el resto de D-031. El oyente ahora **sintoniza** (F30) en lugar de conectarse como Invitado/Match, y la música **no interviene en la compatibilidad** (F35 §4).
 
+> **Actualización D-045 / D-046 (2026-12-07) — manda sobre el resto de este documento donde haya contradicción:**
+> - **Camino principal sin OAuth (D-045):** la persona pega un enlace de **canción o playlist** de Spotify; la app saca título y portada con el **oEmbed público** (sin artista) y publica `kind=playlist` o `kind=track`. El servidor no llama a Spotify. El oyente **abre el enlace en su propio Spotify** («Abrir en Spotify»); no se usa App Remote ni el SDK (descartado: licencia, Premium y cupo).
+> - **La conexión con Spotify (OAuth/PKCE) es opcional** y solo habilita «ahora suena» y «mis playlists». En la beta se despliega **sin `SPOTIFY_CLIENT_ID`** (oculto) por el tope de 5 usuarios del modo desarrollo. Las secciones RF-01 a RF-04 y 7b (App Remote) aplican solo a ese camino opcional y la máquina de reproducción del oyente (7b) queda **sustituida** por el enlace.
+> - **Caducidad (D-046):** la música de enlace caduca a las 24 h, pero el mood caduca antes (24 h desde publicarse), así que **no se renueva**; `now_playing` sigue en 10 min.
+> - `coverUrl` solo de hosts `*.scdn.co` / `*.spotifycdn.com`. Álbumes, artistas y podcasts no se admiten como música propia (el álbum solo como `contextUri` de «ahora suena»).
+
 ## 1. Objetivo
 Permitir que un usuario ponga **música** en su mood (una playlist o lo que suena ahora) y que quienes **sintonicen** con ese mood (F30) puedan **escucharla** o, si no pueden, al menos **verla**.
 
