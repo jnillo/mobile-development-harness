@@ -242,7 +242,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Por defecto mías:** nombres visibles de familias (Calma, Energía, Alegría, Introspección) y un único ajuste de notificaciones "Coincidencias".
 
 ### D-040 · ajuste (2026-12-08, decidido por el usuario): el mood es el núcleo
-- **Decisión:** el uso principal de la app es **crear un mood que te representa**; todo lo demás es secundario. El mood es como vestirse para salir: primero eliges el estilo del día y, en función de él, decides qué hacer (presentarlo a un grupo o salir a la calle, lo social).
+- **Decisión:** el uso principal de la app es **crear un mood que te representa**; todo lo demás es secundario. El mood es como vestirse para salir: primero eliges el estilo del día y, en función de él, decides qué hacer (presentarlo a una red o salir a la calle, lo social).
 - **Pantalla de llegada:** tu mood, con toda su información y tres caminos: crear un mood, empezar una sesión de mood o continuar la activa. Lo social (compañía, mapa, sintonizar, conocer, compartir) queda en segundo plano.
 - **Sustituye** en el concepto de D-040 la frase "Mood es una app social que conecta a gente compatible" como centro del producto; la escalera de conexión se mantiene como camino secundario a partir del mood.
 - **El mood como streaming del día:** vas añadiendo cosas que te pasan durante el día y el mood **evoluciona con todo lo añadido** (no manda solo lo último).
@@ -251,16 +251,18 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Color:** la vibra trae un color predeterminado, pero el usuario decide el color de su mood (texto sobre el color y borde calculados para cualquier color; la vibra se identifica por icono y nombre).
 - **Duración del mood:** la persona puede **cerrarlo cuando quiera** y dura **como máximo 24 h**. **Editar no reinicia las 24 h** (vibra incluida): es el mismo mood. Sustituye a D-002 (mood persistente) y confirma la caducidad a 24 h del código (D-046, pendiente de registrar).
 - **Niveles de compartir:** completo (todo el recorrido), actual, solo vibra e invisible (= el modo fantasma de F40, que deja de llamarse así: se retira la palabra "fantasma"; nombre definitivo por decidir).
-- **Red de contactos:** dos usuarios quedan en contacto por **petición aceptada** o por **invitación por enlace**; estar en contacto no amplía la visibilidad por sí solo. Sustituye a D-002 en "sin audiencias" (sigue sin haber seguidores ni contadores públicos). Choque de nombre con "Mis contactos" de F35.
-- **Grupos:** cada usuario mete a sus contactos en grupos propios (una persona puede estar en tantos grupos como quiera). Al crear o editar un mood se asigna a cada grupo un nivel de visibilidad; ningún grupo ve el mood por defecto. Lo que ve cada persona depende de sus grupos.
-- **Público:** el grupo por defecto de la gente cercana (500 m, la calle). Si el mood no es invisible, el público ve por defecto solo la vibra (el usuario puede cambiarlo); quien no está en ninguno de mis grupos ve lo mismo que el público.
-- **Nivel efectivo:** cada persona ve el mood con el nivel más alto de los grupos a los que pertenece (público incluido).
-- **Grupos privados:** nadie sabe en qué grupos de otro usuario está.
-- **Sintonizar a distancia:** permiso de grupo que deja sintonizar a más de 500 m (solo contactos). Motivo: conocer el mood de tus contactos ayuda a mantener una red humana en persona (p. ej. ver que una amiga está triste y contactar para darle apoyo).
+- **Contactos:** dos usuarios quedan en contacto por **petición aceptada** o por **invitación por enlace**; estar en contacto no amplía la visibilidad por sí solo. Sustituye a D-002 en "sin audiencias" (sigue sin haber seguidores ni contadores públicos). Choque de nombre con "Mis contactos" de F35.
+- **Redes (antes "grupos"):** cada usuario mete a sus contactos en redes propias (amigos, vínculos, familia, apoyo…) (una persona puede estar en tantas redes como quiera). Al crear o editar un mood se asigna a cada red un nivel de visibilidad; ninguna red ve el mood por defecto. Lo que ve cada persona depende de sus grupos.
+- **Público:** la red por defecto de la gente cercana (500 m, la calle). Si el mood no es invisible, el público ve por defecto solo la vibra (el usuario puede cambiarlo); quien no está en ninguna de mis redes ve lo mismo que el público.
+- **Nivel efectivo:** cada persona ve el mood con el nivel más alto de las redes a las que pertenece (público incluido).
+- **Redes privadas:** nadie sabe en qué redes de otro usuario está.
+- **Sintonizar a distancia:** permiso de red que deja sintonizar a más de 500 m (solo contactos). Motivo: conocer el mood de tus contactos ayuda a mantener una red humana en persona (p. ej. ver que una amiga está triste y contactar para darle apoyo).
 - **Contactar a un contacto:** sin chat (D-040); se contacta fuera de la app, con un atajo que abre el canal externo (WhatsApp, Instagram…) que esa persona comparte con sus contactos. Descartados por ahora: gesto de apoyo dentro de la app y chat propio.
-- **Interés en doble ciego y coincidencia solo entre no contactos:** son una forma más de crear contacto entre desconocidos.
+- **Interés en doble ciego y coincidencia solo entre no contactos:** son una forma más de crear contacto entre desconocidos. Una coincidencia puede terminar también en **agregarse como contactos en Mood**, además de quedar o revelarse un canal externo.
+- **Permisos de cada red:** nivel de visibilidad del mood, sintonizar a distancia y qué canales externos (WhatsApp, Instagram…) ve para contactarme.
+- **Nombre:** los grupos se llaman **redes** (de amigos, de vínculos, de familia, de apoyo…).
 - **Recuerdos:** al terminar la sesión, el mood se guarda como recuerdo de su dueño, para saber cómo fue su mood en un momento determinado. Al cerrarlo a mano se ofrece **eliminarlo o guardarlo como recuerdo**; pasadas las 24 h pasa a recuerdo automáticamente. Son **personales** (solo los ve su dueño, por ahora), **no caducan** y solo desaparecen si su dueño los borra. Se guardan **la hora y el contenido, nunca el lugar**. Sustituye al principio "presencia, no archivo" para el dueño.
-- **Pendiente (antes de diseñar maquetas):** si una coincidencia puede terminar en hacerse contactos en Mood; nombre del nivel invisible y si cuenta en la compañía; qué muestra "actual"; cómo se muestra el tiempo restante; qué pasa con sintonías, intereses y coincidencias (hasta 48 h) al cerrarse el mood; si crear y hacerse visible se separan.
+- **Pendiente (antes de diseñar maquetas):** nuevo nombre para "Mis contactos" de F35 (canales externos); nombre del nivel invisible y si cuenta en la compañía; qué muestra "actual"; cómo se muestra el tiempo restante; qué pasa con sintonías, intereses y coincidencias (hasta 48 h) al cerrarse el mood; si crear y hacerse visible se separan.
 - **Documentos afectados:** `00-vision.md` (actualizado: §2, §2b, §3, §5, §11–§13). Por alinear cuando se cierren los pendientes: `diseno-ux.md` §2, `maquetas.md`, F10, F20 y las apps iOS y Android.
 
 ## D-041 · 2026-12-04 · Ronda 3 de reproducibilidad: cierre de bloqueantes y huecos
