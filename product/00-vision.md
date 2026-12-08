@@ -21,7 +21,7 @@ Una app para **crear el mood que te representa hoy**, como quien elige qué pone
 - **La vibra es el ancla (decidido 2026-12-08):** cada mood tiene siempre **una vibra principal** de las 12 (F10 §4.1), que se puede cambiar durante la sesión; el resto de elementos (música, vídeo, texto, color) la acompañan. **Compañía y compatibilidad (F20, F35) siguen calculándose por la vibra principal.** Descartadas: varias vibras mezcladas como base del parecido y un mood sin vibras.
 - **Color del mood (decidido 2026-12-08):** cada vibra trae un **color predeterminado** (F10 §4.1), pero **el color lo decide el usuario** y puede cambiarlo. El color ya no identifica la vibra: la vibra se reconoce siempre por su icono y nombre. Obliga a calcular en la app el texto sobre el color (`onColor`) y el borde para cualquier color, no solo para los 12 de la tabla.
 - **Niveles de compartir (decidido 2026-12-08):** la persona elige qué ven los demás de su mood: **completo** (todo el recorrido de la sesión), **actual** (cómo está ahora), **solo vibra** e **invisible**. **"Invisible" es el modo fantasma (F40)** y lo sustituye como nombre: **se retira la palabra "fantasma"** de la interfaz (❓ nombre definitivo del nivel). ❓ Falta decidir si el nivel es uno para todos o distinto por destino (grupo, calle).
-- ❓ Pendiente del streaming: qué queda al terminar (se borra todo o se guarda como recuerdo propio).
+- **Recuerdos (decidido 2026-12-08):** al terminar la sesión (cerrada o a las 24 h), el mood **se guarda como recuerdo** de su dueño. Es información valiosa para saber cómo fue tu mood en un momento determinado. ❓ Por definir: quién puede ver los recuerdos (en principio solo el dueño), qué se guarda (¿también el lugar o solo hora y contenido?), cuánto tiempo y si se pueden borrar.
 - ❓ Pendiente de definir (no se diseña nada hasta cerrarlo): el resto de la **sesión de mood** (qué ve la persona del tiempo restante; qué pasa con sintonías, intereses y coincidencias —estas duran hasta 48 h— al cerrarse o caducar el mood); si un mood puede existir **sin compartirse** y qué aporta entonces; qué es **un grupo** (concepto nuevo); si "vestirse" pide **más expresión** que vibra + frase + música; y si crear y hacerse visible pasan a ser **dos actos separados** (hoy publicar = visible a 500 m).
 
 ## 3. Por qué alguien crea y comparte su mood
@@ -84,7 +84,7 @@ Con los 5 testers, en 2 semanas:
 3. **Expresarse cuesta casi nada:** se elige, no se redacta.
 4. **Privacidad y consentimiento por diseño:** nunca la posición exacta; nada se revela sin aceptación mutua.
 5. **Cada persona decide su nivel** y puede bajar o salir sin explicaciones.
-6. **Presencia, no archivo:** el mood es efímero y local.
+6. **Presente para los demás, recuerdo para ti:** el mood activo es efímero y local para los demás (máximo 24 h); al terminar, su dueño lo conserva como recuerdo (ajuste 2026-12-08).
 7. **Reproducible:** cada decisión está documentada.
 
 ## 12. Riesgos conocidos
