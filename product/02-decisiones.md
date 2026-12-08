@@ -251,7 +251,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Color:** la vibra trae un color predeterminado, pero el usuario decide el color de su mood (texto sobre el color y borde calculados para cualquier color; la vibra se identifica por icono y nombre).
 - **Duración del mood:** la persona puede **cerrarlo cuando quiera** y dura **como máximo 24 h**. **Editar no reinicia las 24 h** (vibra incluida): es el mismo mood. Sustituye a D-002 (mood persistente) y confirma la caducidad a 24 h del código (D-046, pendiente de registrar).
 - **Niveles de compartir:** completo (todo el recorrido), actual, solo vibra e invisible (= el modo fantasma de F40, que deja de llamarse así: se retira la palabra "fantasma"; nombre definitivo por decidir).
-- **Contactos:** dos usuarios quedan en contacto por **petición aceptada** o por **invitación por enlace**; estar en contacto no amplía la visibilidad por sí solo. Sustituye a D-002 en "sin audiencias" (sigue sin haber seguidores ni contadores públicos). Choque de nombre con "Mis contactos" de F35.
+- **Contactos:** dos usuarios quedan en contacto por **petición aceptada** o por **invitación por enlace**; estar en contacto no amplía la visibilidad por sí solo. Sustituye a D-002 en "sin audiencias" (sigue sin haber seguidores ni contadores públicos). La lista de canales externos de F35 (antes "Mis contactos") pasa a llamarse **"Mis canales"**; "Mis contactos" son los contactos de Mood.
 - **Redes (antes "grupos"):** cada usuario mete a sus contactos en redes propias (amigos, vínculos, familia, apoyo…) (una persona puede estar en tantas redes como quiera). Al crear o editar un mood se asigna a cada red un nivel de visibilidad; ninguna red ve el mood por defecto. Lo que ve cada persona depende de sus grupos.
 - **Público:** la red por defecto de la gente cercana (500 m, la calle). Si el mood no es invisible, el público ve por defecto solo la vibra (el usuario puede cambiarlo); quien no está en ninguna de mis redes ve lo mismo que el público.
 - **Nivel efectivo:** cada persona ve el mood con el nivel más alto de las redes a las que pertenece (público incluido).
@@ -266,7 +266,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Tiempo restante:** visible pero discreto.
 - **Estadística del mood al terminar:** a v2.
 - **Recuerdos:** al terminar la sesión, el mood se guarda como recuerdo de su dueño, para saber cómo fue su mood en un momento determinado. Al cerrarlo a mano se ofrece **eliminarlo o guardarlo como recuerdo**; pasadas las 24 h pasa a recuerdo automáticamente. Son **personales** (solo los ve su dueño, por ahora), **no caducan** y solo desaparecen si su dueño los borra. Se guardan **la hora y el contenido, nunca el lugar**. Sustituye al principio "presencia, no archivo" para el dueño.
-- **Pendiente (antes de diseñar maquetas):** nombre del nivel invisible y si cuenta en la compañía; qué pasa con sintonías, intereses y coincidencias al cerrarse el mood; nombre de la lista de canales externos (choca con "redes").
+- **Pendiente (antes de diseñar maquetas):** nombre del nivel invisible y si cuenta en la compañía; qué pasa con sintonías, intereses y coincidencias al cerrarse el mood.
 - **Documentos afectados:** `00-vision.md` (actualizado: §2, §2b, §3, §5, §11–§13). Por alinear cuando se cierren los pendientes: `diseno-ux.md` §2, `maquetas.md`, F10, F20 y las apps iOS y Android.
 
 ## D-041 · 2026-12-04 · Ronda 3 de reproducibilidad: cierre de bloqueantes y huecos
