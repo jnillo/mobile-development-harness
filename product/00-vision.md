@@ -14,7 +14,8 @@ Una app para **crear el mood que te representa hoy**, como quien elige qué pone
 - **Crear el mood es el uso principal de la app; todo lo demás es secundario.** Lo social (compañía, mapa, sintonizar, conocer, compartir) depende del mood y queda **en segundo plano**.
 - **Pantalla de llegada = tu mood.** Al abrir la app se ve el mood propio y toda su información, con tres caminos: **crear un mood**, **empezar una sesión de mood** o **continuar la sesión activa**. Cerca, el mapa y las conexiones no son la pantalla de inicio.
 - Sustituye a la idea anterior de D-040 de que Mood es, ante todo, "una app social que conecta a personas compatibles": la conexión sigue existiendo (escalera, §5), pero como consecuencia del mood, no como su centro.
-- ❓ Pendiente de definir (no se diseña nada hasta cerrarlo): qué es una **sesión de mood** (inicio, fin, duración, si cambiar de mood abre otra); si un mood puede existir **sin compartirse** y qué aporta entonces; qué es **un grupo** (concepto nuevo); si "vestirse" pide **más expresión** que vibra + frase + música; y si crear y hacerse visible pasan a ser **dos actos separados** (hoy publicar = visible a 500 m).
+- **Duración (decidido 2026-12-08):** el mood **se puede cerrar en cualquier momento y dura como máximo 24 h**. Sustituye a D-002 ("persiste hasta que su dueño lo cambie") y coincide con la caducidad a 24 h que ya aplica el código (D-046, sin registrar).
+- ❓ Pendiente de definir (no se diseña nada hasta cerrarlo): el resto de la **sesión de mood** (si editar el mood reinicia las 24 h o abre otra sesión; qué ve la persona del tiempo restante; qué pasa con sintonías, intereses y coincidencias —estas duran hasta 48 h— al cerrarse o caducar el mood); si un mood puede existir **sin compartirse** y qué aporta entonces; qué es **un grupo** (concepto nuevo); si "vestirse" pide **más expresión** que vibra + frase + música; y si crear y hacerse visible pasan a ser **dos actos separados** (hoy publicar = visible a 500 m).
 
 ## 3. Por qué alguien crea y comparte su mood
 - **Expresar cómo estoy hoy (el motivo principal):** elegir un mood que me representa, igual que elijo mi ropa, aunque todavía no lo enseñe a nadie.
@@ -28,7 +29,7 @@ Compartir tiene que costar **menos de 10 segundos** y verse bien sin esfuerzo (c
 |---|---|
 | **Entidad** | Quien tiene un mood. En v1 solo **personas**; los negocios llegan en v2 (D-004). |
 | **Mood** | **Estado** de una persona: una **vibra** de un conjunto cerrado de 12 (que define el color), una **frase** opcional (≤ 60), una **música** opcional de Spotify y una **apertura** (`company` = solo compañía, `open` = abierto a conocer). Sin título largo, texto, imágenes ni vídeo (backlog). |
-| **Sesión de mood** | ❓ Concepto nuevo (ajuste de D-040, 2026-12-08): el tiempo que una persona lleva un mood; se empieza, se continúa y termina. Sin definir todavía (§2b). |
+| **Sesión de mood** | El tiempo que una persona lleva un mood (ajuste de D-040, 2026-12-08): se empieza al crearlo, se puede continuar mientras esté activa y **termina cuando la persona lo cierra o, como máximo, a las 24 h**. ❓ Resto sin definir (§2b). |
 | **Vibra y familia** | 12 vibras agrupadas en 4 familias (`calm`, `energy`, `joy`, `reflective`); base de la compatibilidad (F10 §4.1, F35 §4). |
 | **Proximidad** | Radio fijo de **500 m** con celdas H3 resolución 10 calculadas en el dispositivo (D-021, D-022, D-039). |
 | **Compañía** | Dato agregado: cuántas personas cercanas tienen mi misma vibra o una de mi familia (nivel 0). |
@@ -85,4 +86,4 @@ Ver `01-riesgos-y-preguntas-abiertas.md`. Nuevos con D-040: seguridad en encuent
 ## 13. Pendiente tras el ajuste del 2026-12-08
 - Cerrar las preguntas de §2b (sesión, mood sin compartir, grupo, expresión, crear frente a hacerse visible) antes de diseñar maquetas.
 - Después, alinear: navegación de `diseno-ux.md` §2 (hoy la app abre en Cerca y "Mi mood" es una pestaña más), `maquetas.md`, F10 (editor), F20 (descubrimiento), el criterio de éxito de §10 y las apps (iOS abre en Cerca y tiene 4 pestañas).
-- Registrar en `02-decisiones.md` D-044, D-045 (música por enlace) y D-046 (caducidad del mood a 24 h), aplicadas en el código pero no documentadas; D-046 choca con D-002 y con "presencia" de F20.
+- Registrar en `02-decisiones.md` D-044, D-045 (música por enlace) y D-046 (caducidad del mood a 24 h), aplicadas en el código pero no documentadas. La duración máxima de 24 h ya está decidida (§2b); falta alinear D-002, F10 RF-05 y la "presencia" de F20.
