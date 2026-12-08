@@ -1,14 +1,23 @@
 # 00 — Visión del producto
 
-> Estado: **v0.3** · Última actualización: 2026-12-04 (D-042) · Alineada con D-001 … D-042 (concepto nuevo en **D-040**; D-041 y D-042 cierran las rondas 3 y 4).
+> Estado: **v0.4** · Última actualización: 2026-12-08 (ajuste de D-040: el mood es el núcleo) · Alineada con D-001 … D-042 (concepto nuevo en **D-040**; D-041 y D-042 cierran las rondas 3 y 4).
+> ⚠️ El ajuste del 2026-12-08 cambia la jerarquía del producto: **primero el mood, después lo social**. Las features, `diseno-ux.md` y `maquetas.md` aún no están alineadas con él (ver §13).
 
 ## 1. Nombre
 **Mood** (nombre de trabajo, D-028). El nombre comercial se cierra antes del lanzamiento, tras comprobar disponibilidad en App Store y dominios.
 
 ## 2. Idea en una frase
-Una app iOS social que **huye de la recompensa vacía** (likes, contadores públicos, seguidores) y conecta a personas **compatibles por su mood**, en la vida real o por contacto, en **niveles de conexión que elige cada una**: desde sentirse acompañado hasta conocerse.
+Una app para **crear el mood que te representa hoy**, como quien elige qué ponerse para salir, y, **solo si quieres**, llevarlo a lo social: sentir compañía, que alguien sintonice contigo o conocer a personas compatibles, sin recompensa vacía (likes, contadores públicos, seguidores).
 
-## 3. Por qué alguien comparte su mood
+## 2b. El mood es el núcleo (ajuste de D-040, 2026-12-08)
+- **El mood es como vestirse para salir:** lo primero es elegir el estilo que te representa ese día. En función de él decides después qué hacer: presentarlo a un grupo o salir a la calle (lo social).
+- **Crear el mood es el uso principal de la app; todo lo demás es secundario.** Lo social (compañía, mapa, sintonizar, conocer, compartir) depende del mood y queda **en segundo plano**.
+- **Pantalla de llegada = tu mood.** Al abrir la app se ve el mood propio y toda su información, con tres caminos: **crear un mood**, **empezar una sesión de mood** o **continuar la sesión activa**. Cerca, el mapa y las conexiones no son la pantalla de inicio.
+- Sustituye a la idea anterior de D-040 de que Mood es, ante todo, "una app social que conecta a personas compatibles": la conexión sigue existiendo (escalera, §5), pero como consecuencia del mood, no como su centro.
+- ❓ Pendiente de definir (no se diseña nada hasta cerrarlo): qué es una **sesión de mood** (inicio, fin, duración, si cambiar de mood abre otra); si un mood puede existir **sin compartirse** y qué aporta entonces; qué es **un grupo** (concepto nuevo); si "vestirse" pide **más expresión** que vibra + frase + música; y si crear y hacerse visible pasan a ser **dos actos separados** (hoy publicar = visible a 500 m).
+
+## 3. Por qué alguien crea y comparte su mood
+- **Expresar cómo estoy hoy (el motivo principal):** elegir un mood que me representa, igual que elijo mi ropa, aunque todavía no lo enseñe a nadie.
 - **Ser visto y sentir compañía:** saber que hay gente alrededor con un mood parecido o igual al mío.
 - **Que alguien sintonice conmigo:** que otra persona viva mi ambiente (color y música) sin tener que hablar.
 - **Conocer gente compatible, cuando me apetece:** hay días en que quiero conocer a alguien con mi mismo mood; otros solo quiero compañía.
@@ -19,6 +28,7 @@ Compartir tiene que costar **menos de 10 segundos** y verse bien sin esfuerzo (c
 |---|---|
 | **Entidad** | Quien tiene un mood. En v1 solo **personas**; los negocios llegan en v2 (D-004). |
 | **Mood** | **Estado** de una persona: una **vibra** de un conjunto cerrado de 12 (que define el color), una **frase** opcional (≤ 60), una **música** opcional de Spotify y una **apertura** (`company` = solo compañía, `open` = abierto a conocer). Sin título largo, texto, imágenes ni vídeo (backlog). |
+| **Sesión de mood** | ❓ Concepto nuevo (ajuste de D-040, 2026-12-08): el tiempo que una persona lleva un mood; se empieza, se continúa y termina. Sin definir todavía (§2b). |
 | **Vibra y familia** | 12 vibras agrupadas en 4 familias (`calm`, `energy`, `joy`, `reflective`); base de la compatibilidad (F10 §4.1, F35 §4). |
 | **Proximidad** | Radio fijo de **500 m** con celdas H3 resolución 10 calculadas en el dispositivo (D-021, D-022, D-039). |
 | **Compañía** | Dato agregado: cuántas personas cercanas tienen mi misma vibra o una de mi familia (nivel 0). |
@@ -35,7 +45,7 @@ Compartir tiene que costar **menos de 10 segundos** y verse bien sin esfuerzo (c
 | 1 · Sintonizar | Veo y oigo el mood de otra persona | "Entro en su mundo / alguien me escucha" |
 | 2 · Abierto a conocer | Interés con doble aceptación entre personas compatibles | "Esta persona también quiere" |
 | 3 · Conocerse | Quedar y/o compartir contacto; fuera de la app | Conocer de verdad |
-Cada nivel es opcional y el usuario decide hasta dónde sube. Conectar a distancia (virtual) es la ampliación natural del nivel 2 y queda para después de la beta.
+Cada nivel es opcional y el usuario decide hasta dónde sube. **La escalera es secundaria (ajuste 2026-12-08):** se recorre a partir de un mood ya creado y vive fuera de la pantalla de llegada. Conectar a distancia (virtual) es la ampliación natural del nivel 2 y queda para después de la beta.
 
 ## 6. Problema y propuesta de valor
 - Estamos cerca de gente sin saber nada de su estado ni de lo que escucha, y las apps sociales reparten reacciones vacías en lugar de compañía o conexión real.
@@ -61,12 +71,18 @@ Con los 5 testers, en 2 semanas:
 - Cero incidentes de privacidad (nunca se expone posición exacta, ni un contacto sin doble aceptación, ni se rompe fantasma o bloqueo) — requisito, no objetivo. "Cero incidentes" = ninguno **fuera de los riesgos aceptados de R15** (rastreo y evasión en la beta, D-041 §9, D-042 §9).
 
 ## 11. Principios de producto
-1. **Sin recompensa vacía:** no hay likes, seguidores ni contadores públicos de reacciones; solo compañía agregada y conexiones mutuas.
-2. **Expresarse cuesta casi nada:** se elige, no se redacta.
-3. **Privacidad y consentimiento por diseño:** nunca la posición exacta; nada se revela sin aceptación mutua.
-4. **Cada persona decide su nivel** y puede bajar o salir sin explicaciones.
-5. **Presencia, no archivo:** el mood es efímero y local.
-6. **Reproducible:** cada decisión está documentada.
+1. **El mood es lo primero:** la app abre en tu mood; lo social está en segundo plano y depende de él (ajuste 2026-12-08).
+2. **Sin recompensa vacía:** no hay likes, seguidores ni contadores públicos de reacciones; solo compañía agregada y conexiones mutuas.
+3. **Expresarse cuesta casi nada:** se elige, no se redacta.
+4. **Privacidad y consentimiento por diseño:** nunca la posición exacta; nada se revela sin aceptación mutua.
+5. **Cada persona decide su nivel** y puede bajar o salir sin explicaciones.
+6. **Presencia, no archivo:** el mood es efímero y local.
+7. **Reproducible:** cada decisión está documentada.
 
 ## 12. Riesgos conocidos
-Ver `01-riesgos-y-preguntas-abiertas.md`. Nuevos con D-040: seguridad en encuentros y datos de contacto entre desconocidos, política de Apple para apps de encuentros, masa crítica para que la compatibilidad funcione, y revisión legal antes de lanzar.
+Ver `01-riesgos-y-preguntas-abiertas.md`. Nuevos con D-040: seguridad en encuentros y datos de contacto entre desconocidos, política de Apple para apps de encuentros, masa crítica para que la compatibilidad funcione, y revisión legal antes de lanzar. Con el ajuste del 2026-12-08: que el mood sin compartir no aporte valor suficiente por sí solo (❓ §2b).
+
+## 13. Pendiente tras el ajuste del 2026-12-08
+- Cerrar las preguntas de §2b (sesión, mood sin compartir, grupo, expresión, crear frente a hacerse visible) antes de diseñar maquetas.
+- Después, alinear: navegación de `diseno-ux.md` §2 (hoy la app abre en Cerca y "Mi mood" es una pestaña más), `maquetas.md`, F10 (editor), F20 (descubrimiento), el criterio de éxito de §10 y las apps (iOS abre en Cerca y tiene 4 pestañas).
+- Registrar en `02-decisiones.md` D-044, D-045 (música por enlace) y D-046 (caducidad del mood a 24 h), aplicadas en el código pero no documentadas; D-046 choca con D-002 y con "presencia" de F20.

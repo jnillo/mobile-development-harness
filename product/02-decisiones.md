@@ -241,6 +241,13 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Elección de modo:** cada modo se bloquea **al revelarse**; el otro sigue editable (`MatchChoice.meetRevealedAt` y `contactRevealedAt`).
 - **Por defecto mías:** nombres visibles de familias (Calma, Energía, Alegría, Introspección) y un único ajuste de notificaciones "Coincidencias".
 
+### D-040 · ajuste (2026-12-08, decidido por el usuario): el mood es el núcleo
+- **Decisión:** el uso principal de la app es **crear un mood que te representa**; todo lo demás es secundario. El mood es como vestirse para salir: primero eliges el estilo del día y, en función de él, decides qué hacer (presentarlo a un grupo o salir a la calle, lo social).
+- **Pantalla de llegada:** tu mood, con toda su información y tres caminos: crear un mood, empezar una sesión de mood o continuar la activa. Lo social (compañía, mapa, sintonizar, conocer, compartir) queda en segundo plano.
+- **Sustituye** en el concepto de D-040 la frase "Mood es una app social que conecta a gente compatible" como centro del producto; la escalera de conexión se mantiene como camino secundario a partir del mood.
+- **Pendiente (antes de diseñar maquetas):** qué es una sesión de mood; si un mood puede vivir sin compartirse y qué aporta; qué es un grupo; si "vestirse" pide más expresión que vibra + frase + música; si crear y hacerse visible se separan.
+- **Documentos afectados:** `00-vision.md` (actualizado: §2, §2b, §3, §5, §11–§13). Por alinear cuando se cierren los pendientes: `diseno-ux.md` §2, `maquetas.md`, F10, F20 y las apps iOS y Android.
+
 ## D-041 · 2026-12-04 · Ronda 3 de reproducibilidad: cierre de bloqueantes y huecos
 **Validadas por el usuario**
 1. **Doble ciego estricto:** `POST /interests` responde **siempre `pending`**. Si hay interés mutuo, la coincidencia la crea un trabajo (cada ≤ 1 min) con **retraso aleatorio de 1–10 min** y ambos la reciben a la vez (push y `match.created`). Al crearla se **revalida todo F35 §4** (radio, compatibilidad, `open`, fantasma, bloqueo, sanción, límite de 3); si falla, el interés caduca en silencio.
