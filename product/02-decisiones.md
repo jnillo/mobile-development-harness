@@ -267,7 +267,8 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Tiempo restante:** visible pero discreto.
 - **Estadística del mood al terminar:** a v2.
 - **Recuerdos:** al terminar la sesión, el mood se guarda como recuerdo de su dueño, para saber cómo fue su mood en un momento determinado. Al cerrarlo a mano se ofrece **eliminarlo o guardarlo como recuerdo**; pasadas las 24 h pasa a recuerdo automáticamente. Son **personales** (solo los ve su dueño, por ahora), **no caducan** y solo desaparecen si su dueño los borra. Se guardan **la hora y el contenido, nunca el lugar**. Sustituye al principio "presencia, no archivo" para el dueño.
-- **Pendiente (antes de diseñar maquetas):** si con "Solo para mí" se cuenta en la compañía de los demás.
+- **"Solo para mí" no cuenta en la compañía:** no estás visible ni se puede interactuar contigo.
+- **Estado:** modelo conceptual cerrado. Siguiente: documento de concepto con flujos y maquetas de baja fidelidad; después, alinear `diseno-ux.md`, `maquetas.md`, F10, F20, F35, F40, contrato, modelo de datos y apps.
 - **Documentos afectados:** `00-vision.md` (actualizado: §2, §2b, §3, §5, §11–§13). Por alinear cuando se cierren los pendientes: `diseno-ux.md` §2, `maquetas.md`, F10, F20 y las apps iOS y Android.
 
 ## D-041 · 2026-12-04 · Ronda 3 de reproducibilidad: cierre de bloqueantes y huecos

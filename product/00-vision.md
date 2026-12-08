@@ -34,7 +34,8 @@ Una app para **crear el mood que te representa hoy**, como quien elige qué pone
 - **Interés en doble ciego y coincidencia (niveles 2–3) solo entre no contactos (decidido 2026-12-08):** son una forma más de **crear contacto entre desconocidos**. Además de quedar o revelarse un canal externo, una coincidencia puede terminar en **agregarse como contactos en Mood** (nueva opción del nivel 3).
 - **Recuerdos (decidido 2026-12-08):** al terminar la sesión (cerrada o a las 24 h), el mood **se guarda como recuerdo** de su dueño. Es información valiosa para saber cómo fue tu mood en un momento determinado. **Al cerrar el mood a mano**, la app pregunta si **eliminarlo** o **guardarlo como recuerdo**; al caducar a las 24 h **pasa a recuerdo automáticamente**. **Los recuerdos son personales: solo los ve su dueño** (por ahora; compartirlos queda para más adelante). **No caducan:** se conservan hasta que su dueño los borre, y se pueden borrar en cualquier momento. Se guardan **la hora y el contenido, nunca el lugar**.
 - **Fin del mood y lo social (decidido 2026-12-08):** al cerrarse o caducar el mood, **las sintonías terminan**, **los intereses aún no mutuos se retiran en silencio** y **las coincidencias ya creadas siguen vivas** (ya son entre personas). Cambia F35 RF-10 (despublicar terminaba las coincidencias).
-- ❓ Pendiente: si con "Solo para mí" se cuenta, de forma anónima, en la compañía de los demás (hoy el fantasma no cuenta).
+- **"Solo para mí" no cuenta en la compañía (decidido 2026-12-08):** no estás visible ni se puede interactuar contigo, así que tampoco sumas en la compañía de los demás.
+- ✅ Modelo conceptual del mood cerrado (2026-12-08). Siguiente paso: documento de concepto con los flujos en texto y, después, maquetas de baja fidelidad.
 
 ## 3. Por qué alguien crea y comparte su mood
 - **Que mi gente sepa cómo estoy:** que mis contactos vean mi mood y puedan acercarse si lo necesito (red de apoyo en persona).
@@ -104,6 +105,6 @@ Con los 5 testers, en 2 semanas:
 Ver `01-riesgos-y-preguntas-abiertas.md`. Nuevos con D-040: seguridad en encuentros y datos de contacto entre desconocidos, política de Apple para apps de encuentros, masa crítica para que la compatibilidad funcione, y revisión legal antes de lanzar. Con el ajuste del 2026-12-08: que el mood sin compartir no aporte valor suficiente por sí solo (❓ §2b).
 
 ## 13. Pendiente tras el ajuste del 2026-12-08
-- Cerrar las preguntas de §2b (sesión, mood sin compartir, redes, expresión, crear frente a hacerse visible) antes de diseñar maquetas.
+- ✅ Preguntas de §2b cerradas (2026-12-08).
 - Después, alinear: navegación de `diseno-ux.md` §2 (hoy la app abre en Cerca y "Mi mood" es una pestaña más), `maquetas.md`, F10 (editor), F20 (descubrimiento), el criterio de éxito de §10 y las apps (iOS abre en Cerca y tiene 4 pestañas).
 - Registrar en `02-decisiones.md` D-044, D-045 (música por enlace) y D-046 (caducidad del mood a 24 h), aplicadas en el código pero no documentadas. La duración máxima de 24 h ya está decidida (§2b); falta alinear D-002, F10 RF-05 y la "presencia" de F20.
