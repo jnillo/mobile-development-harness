@@ -17,3 +17,4 @@
 | Conocer a distancia (ampliar radio a ciudad/mundo) | D-040 | Otro modelo de datos y privacidad; sin masa crítica | Tras la beta |
 | Compatibilidad por gusto musical | D-040 | Spotify no permite leer playlists ajenas (D-035); revisión legal | Cuando Spotify lo permita |
 | Chat propio | F54 | La app presenta y se retira | Solo si hay demanda |
+- **Vídeos cortos propios en el mood (tipo stories)** — ajuste de D-040 (2026-12-08): se aplazan por coste de almacenamiento; en v1 el vídeo es un enlace embebido.
