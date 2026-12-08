@@ -261,8 +261,12 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Interés en doble ciego y coincidencia solo entre no contactos:** son una forma más de crear contacto entre desconocidos. Una coincidencia puede terminar también en **agregarse como contactos en Mood**, además de quedar o revelarse un canal externo.
 - **Permisos de cada red:** nivel de visibilidad del mood, sintonizar a distancia y qué canales externos (WhatsApp, Instagram…) ve para contactarme.
 - **Nombre:** los grupos se llaman **redes** (de amigos, de vínculos, de familia, de apoyo…).
+- **Nivel actual:** muestra solo la vibra, el color y lo último publicado. **Nivel invisible:** nombre pendiente; debe transmitir "no estoy sociable, este mood es solo para mí".
+- **Crear y salir:** primero se crea el mood y después se decide salir con él; la visibilidad se puede editar en cualquier momento.
+- **Tiempo restante:** visible pero discreto.
+- **Estadística del mood al terminar:** a v2.
 - **Recuerdos:** al terminar la sesión, el mood se guarda como recuerdo de su dueño, para saber cómo fue su mood en un momento determinado. Al cerrarlo a mano se ofrece **eliminarlo o guardarlo como recuerdo**; pasadas las 24 h pasa a recuerdo automáticamente. Son **personales** (solo los ve su dueño, por ahora), **no caducan** y solo desaparecen si su dueño los borra. Se guardan **la hora y el contenido, nunca el lugar**. Sustituye al principio "presencia, no archivo" para el dueño.
-- **Pendiente (antes de diseñar maquetas):** nuevo nombre para "Mis contactos" de F35 (canales externos); nombre del nivel invisible y si cuenta en la compañía; qué muestra "actual"; cómo se muestra el tiempo restante; qué pasa con sintonías, intereses y coincidencias (hasta 48 h) al cerrarse el mood; si crear y hacerse visible se separan.
+- **Pendiente (antes de diseñar maquetas):** nombre del nivel invisible y si cuenta en la compañía; qué pasa con sintonías, intereses y coincidencias al cerrarse el mood; nombre de la lista de canales externos (choca con "redes").
 - **Documentos afectados:** `00-vision.md` (actualizado: §2, §2b, §3, §5, §11–§13). Por alinear cuando se cierren los pendientes: `diseno-ux.md` §2, `maquetas.md`, F10, F20 y las apps iOS y Android.
 
 ## D-041 · 2026-12-04 · Ronda 3 de reproducibilidad: cierre de bloqueantes y huecos
