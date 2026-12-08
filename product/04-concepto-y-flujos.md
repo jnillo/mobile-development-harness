@@ -1,0 +1,149 @@
+# 04 — Concepto y flujos del mood (versión inicial)
+
+> Estado: **borrador v0.1 para revisar juntos** · 2026-12-08 · Basado en el ajuste de D-040 del 2026-12-08 (`02-decisiones.md`) y en `00-vision.md` §2b.
+> Solo texto: **sin diseño ni maquetas**. Describe qué hace la persona y qué pasa, no cómo se ve.
+> Convenciones: ✅ decidido por el usuario · 🟡 **supuesto mío** para que la descripción sea completa (revisar) · ❓ pregunta abierta.
+
+---
+
+## 1. La idea en tres frases
+1. **Crear tu mood es el centro de la app:** como elegir qué ponerte para salir, eliges cómo estás hoy y lo vas completando durante el día. ✅
+2. **Primero te vistes, después decides si sales:** el mood nace para ti y luego eliges quién lo ve y cuánto. ✅
+3. **Lo que vives se queda contigo:** al terminar, el mood pasa a tus recuerdos privados. ✅
+
+## 2. Vocabulario
+| Término | Qué es |
+|---|---|
+| **Mood** | Lo que te representa hoy. Tiene una **vibra principal** (1 de 12, el ancla), un **color** (el de la vibra por defecto, cambiable) y los **elementos** que vas añadiendo. ✅ |
+| **Sesión** | La vida de un mood: empieza al crearlo y termina cuando lo cierras o, como máximo, a las **24 h**. Editar no reinicia el tiempo. ✅ |
+| **Elemento** | Algo que añades al mood: canción o lista de Spotify, vídeo (enlace embebido), reflexión, frase, palabra o color. Fotos y vídeos propios: v2. ✅ |
+| **Salir con el mood** | Decidir que otras personas lo vean (público y/o redes). ✅ |
+| **Nivel de visibilidad** | Cuánto ve alguien: **Completo** (todo el recorrido), **Actual** (vibra + color + lo último publicado), **Solo vibra**, **Solo para mí** (nada). ✅ |
+| **Público** | La red por defecto: la gente cercana (500 m, la calle). Si sales, ve **Solo vibra** salvo que elijas otra cosa. ✅ |
+| **Mis contactos** | Personas de Mood con las que tienes relación (petición aceptada o invitación por enlace). ✅ |
+| **Redes** | Grupos privados en los que organizas a tus contactos (amigos, familia, apoyo…). Cada red tiene **permisos**: nivel de visibilidad, sintonizar a distancia y qué canales ve. ✅ |
+| **Mis canales** | Tus vías externas (WhatsApp, Instagram, Telegram, otro) para que te contacten fuera de Mood. ✅ |
+| **Recuerdo** | Un mood terminado: privado, con la hora y el contenido (nunca el lugar), sin caducidad, borrable. ✅ |
+| **Compañía, sintonizar, interés, coincidencia** | Lo social de la calle (escalera de D-040), ahora secundario. ✅ |
+
+## 3. Ciclo de vida del mood
+```
+[Sin mood] ──crear──▶ [Activo · Solo para mí] ──salir──▶ [Activo · compartido]
+                              ▲                                │
+                              └──────── volver a "Solo para mí" ┘
+[Activo] ──cerrar a mano──▶ ¿Guardar o eliminar? ──▶ [Recuerdo] o [Eliminado]
+[Activo] ──24 h──────────▶ [Recuerdo] (automático)
+```
+- 🟡 Un mood nuevo **empieza como "Solo para mí"** (se deduce de "primero lo creo, luego decido salir").
+- 🟡 Solo hay **un mood activo** a la vez; para crear otro hay que cerrar el actual.
+- ✅ Al terminar (cierre o 24 h): las sintonías terminan, los intereses no mutuos se retiran en silencio y las coincidencias siguen.
+
+---
+
+## 4. Flujos
+
+### F1 · Abrir la app (pantalla de llegada)
+- **Sin mood activo:** la llegada invita a **crear tu mood de hoy**. 🟡 También da acceso a los recuerdos.
+- **Con mood activo:** la llegada es **tu mood**: vibra, color, el recorrido de elementos, con quién lo compartes y, discreto, el **tiempo que le queda**. ✅ Desde aquí: añadir un elemento, editar, salir o cambiar quién lo ve, cerrar.
+- **Lo social** (calle, contactos, coincidencias) se alcanza desde aquí pero no es protagonista. ✅ ❓ Cómo se llega: pestañas, un acceso secundario…
+- ❓ "Empezar una sesión de mood" y "crear un mood" ¿son lo mismo o hay diferencia (p. ej. empezar desde un recuerdo)?
+
+### F2 · Crear el mood
+1. Elegir la **vibra principal** (obligatoria, 1 de 12). ✅
+2. El color se pone solo con el de la vibra; se puede **cambiar**. ✅
+3. 🟡 Opcional: añadir ya un primer elemento (frase, canción…).
+4. Confirmar → el mood queda **activo, "Solo para mí"**, y empieza la cuenta de 24 h. 🟡
+- **Objetivo:** crearlo en segundos (antes, "< 10 s" de abrir el editor a publicar). 🟡 ¿Mantenemos esa meta?
+
+### F3 · Añadir un elemento (el streaming del día)
+1. Desde tu mood, **añadir**: elegir el tipo (canción/lista de Spotify, vídeo por enlace, reflexión, frase, palabra, color). ✅
+2. Completarlo (pegar enlace, escribir…) y **publicarlo en tu mood**.
+3. El elemento se suma al recorrido con su **hora**; el mood **evoluciona** con todo lo añadido. ✅
+- 🟡 Cada elemento se puede **borrar** mientras el mood está activo.
+- 🟡 Texto y enlaces pasan moderación antes de verse fuera (como la frase hoy).
+- ❓ ¿Hay límite de elementos por mood? ¿Y de longitud de la reflexión?
+
+### F4 · Editar el mood
+- Cambiar la **vibra principal** o el **color** en cualquier momento; no reinicia las 24 h. ✅
+- 🟡 El cambio de vibra queda también en el recorrido (forma parte de cómo evolucionó el día).
+- Quien te sintoniza ve los cambios en directo. ✅ (D-040)
+
+### F5 · Salir con el mood (decidir quién lo ve)
+1. Desde tu mood, **salir** o **cambiar quién lo ve**. ✅ (editable en cualquier momento)
+2. **Público (la calle):** "Solo para mí" o un nivel; por defecto **Solo vibra**. ✅
+3. **Redes:** elegir qué redes lo ven; ninguna lo ve por defecto. ✅
+4. Confirmar. Cada persona ve el **nivel más alto** de las redes en que está (público incluido). ✅
+- ❓ **El nivel de una red: ¿lo fija la red (permiso) o el mood?** Las decisiones dicen las dos cosas. Propuesta 🟡: cada red tiene un **nivel habitual** (su permiso) y en cada mood solo eliges **qué redes** lo ven, con opción de ajustar el nivel para ese mood.
+- ❓ **"Abierto a conocer"** (apertura de D-040) no se ha revisado: ¿sigue siendo una opción del mood al salir a la calle?
+
+### F6 · Ver cómo me ven
+- 🟡 Antes o después de salir, puedo **previsualizar** mi mood tal como lo ve cada nivel (público, cada red).
+
+### F7 · Mis contactos
+- **Pedir contacto** a alguien que veo en Mood → la otra persona **acepta o ignora**. ✅ 🟡 Sin aviso de rechazo (coherente con D-040).
+- **Invitar por enlace** → quien lo abre y acepta queda en contacto. ✅
+- **Desde una coincidencia** → opción "agregarnos como contactos". ✅
+- Estar en contacto **no da más visibilidad** por sí solo: un contacto fuera de mis redes ve lo mismo que el público. ✅
+- 🟡 Se puede **eliminar** un contacto (y bloquear, como hoy).
+- ❓ ¿Dónde se puede pedir contacto: solo a quien veo en la calle, o también buscando por nombre?
+
+### F8 · Redes
+- **Crear una red** (nombre libre: amigos, familia, apoyo…) y **añadir contactos**; una persona puede estar en varias. ✅
+- **Permisos de la red:** nivel de visibilidad, **sintonizar a distancia** (sí/no) y **qué canales míos** ve. ✅
+- **Privadas:** nadie sabe en qué redes tuyas está. ✅
+- ❓ ¿Hay redes ya creadas al empezar (p. ej. "Amigos") o todas las crea el usuario?
+
+### F9 · Ver el mood de un contacto y contactarle
+1. Veo el mood de un contacto con el nivel que **él** me da. ✅
+2. Si su red me lo permite, puedo **sintonizar a distancia**. ✅
+3. **Contactar:** un botón abre el canal externo que me deja ver (WhatsApp, Instagram…); no hay chat. ✅
+- ❓ ¿Dónde veo los moods de mis contactos: una lista "Mis contactos" con su mood de hoy, avisos…?
+
+### F10 · La calle (secundario)
+- **Compañía:** cuántas personas cerca sienten algo parecido (por vibra principal). "Solo para mí" no cuenta. ✅
+- **Sintonizar** a alguien cercano. ✅
+- **Interés en doble ciego → coincidencia**, solo entre **no contactos**. La coincidencia termina en quedar, revelar un canal o **agregarse como contactos**. ✅
+- 🟡 Sin cambios respecto a F20, F30 y F35 salvo lo anterior.
+
+### F11 · Cerrar el mood
+- **A mano:** cerrar → elegir **guardar como recuerdo** o **eliminar**. ✅
+- **A las 24 h:** pasa a recuerdo **automáticamente**. ✅
+- 🟡 Cerca del final, un aviso discreto de que el mood está a punto de terminar.
+- Tras cerrar, la llegada vuelve al estado "sin mood" (F1). 🟡
+
+### F12 · Recuerdos
+- Lista privada de moods terminados, con hora y contenido; **sin lugar**. ✅
+- Abrir un recuerdo para ver cómo fue ese día; **borrarlo**. ✅
+- ❓ Cómo se consultan (calendario, línea de tiempo…). La estadística del mood es v2. ✅
+
+---
+
+## 5. Qué ve cada persona
+| Quién me mira | Qué ve |
+|---|---|
+| Yo | Todo |
+| Contacto en una o varias de mis redes | El **nivel más alto** de esas redes (público incluido) |
+| Contacto fuera de mis redes | Lo mismo que el público |
+| Desconocido cercano (< 500 m) | El nivel del público (por defecto Solo vibra) |
+| Desconocido lejano | Nada |
+| Cualquiera, con mi mood en "Solo para mí" | Nada (y no cuento en la compañía) |
+
+| Nivel | Vibra | Color | Último elemento | Recorrido completo |
+|---|---|---|---|---|
+| Completo | ✓ | ✓ | ✓ | ✓ |
+| Actual | ✓ | ✓ | ✓ | — |
+| Solo vibra | ✓ | 🟡 ¿? | — | — |
+| Solo para mí | — | — | — | — |
+
+## 6. Resumen de preguntas abiertas
+1. ¿"Empezar sesión" y "crear mood" son lo mismo?
+2. ¿Mantenemos la meta de crear el mood en < 10 s?
+3. ¿Límite de elementos por mood y de longitud de la reflexión?
+4. ¿El nivel de una red lo fija la red, el mood, o la red con ajuste por mood (propuesta)?
+5. ¿Qué pasa con "Abierto a conocer"?
+6. ¿Dónde se pide contacto (calle, búsqueda por nombre)?
+7. ¿Redes predefinidas o todas creadas por el usuario?
+8. ¿Dónde veo los moods de mis contactos?
+9. ¿Cómo llego a lo social desde la llegada?
+10. ¿"Solo vibra" incluye el color?
+11. Supuestos 🟡: mood nuevo en "Solo para mí", un mood activo a la vez, elementos borrables, moderación, vista previa por nivel, aviso de fin, eliminar contacto.
