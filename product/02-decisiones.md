@@ -262,7 +262,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Permisos de cada red:** nivel de visibilidad del mood, sintonizar a distancia y qué canales externos (WhatsApp, Instagram…) ve para contactarme.
 - **Nombre:** los grupos se llaman **redes** (de amigos, de vínculos, de familia, de apoyo…).
 - **Nivel actual:** muestra la vibra, el color, la **banda sonora** y lo último publicado (2026-12-10).
-- **Banda sonora (2026-12-10):** la última música publicada (canción o lista) queda como banda sonora del mood; el nivel completo ve además las anteriores en el historial.
+- **Banda sonora (2026-12-10):** la última música publicada (canción o lista) queda como banda sonora del mood; si es una lista, la lista es la banda sonora. La vista actual muestra la banda sonora y el último elemento que no sea música (si no hay, solo la banda sonora); el historial, con las publicaciones de música, solo en la vista completa.
 - **Tiempo restante solo para el dueño (2026-12-10):** discreto y nunca visible para los demás.
 - **Sin reaccionar ni responder (2026-12-10):** el espectador no tiene esas acciones; se corrigen en las creatividades. **Nivel invisible:** se llama **"Solo para mí"** (no estoy sociable, este mood es solo para mí).
 - **Fin del mood y lo social:** las sintonías terminan, los intereses aún no mutuos se retiran en silencio y las coincidencias ya creadas siguen vivas (cambia F35 RF-10).
