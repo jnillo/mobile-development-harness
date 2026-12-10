@@ -261,7 +261,10 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Interés en doble ciego y coincidencia solo entre no contactos:** son una forma más de crear contacto entre desconocidos. Una coincidencia puede terminar también en **agregarse como contactos en Mood**, además de quedar o revelarse un canal externo.
 - **Permisos de cada red:** nivel de visibilidad del mood, sintonizar a distancia y qué canales externos (WhatsApp, Instagram…) ve para contactarme.
 - **Nombre:** los grupos se llaman **redes** (de amigos, de vínculos, de familia, de apoyo…).
-- **Nivel actual:** muestra solo la vibra, el color y lo último publicado. **Nivel invisible:** se llama **"Solo para mí"** (no estoy sociable, este mood es solo para mí).
+- **Nivel actual:** muestra la vibra, el color, la **banda sonora** y lo último publicado (2026-12-10).
+- **Banda sonora (2026-12-10):** la última música publicada (canción o lista) queda como banda sonora del mood; el nivel completo ve además las anteriores en el historial.
+- **Tiempo restante solo para el dueño (2026-12-10):** discreto y nunca visible para los demás.
+- **Sin reaccionar ni responder (2026-12-10):** el espectador no tiene esas acciones; se corrigen en las creatividades. **Nivel invisible:** se llama **"Solo para mí"** (no estoy sociable, este mood es solo para mí).
 - **Fin del mood y lo social:** las sintonías terminan, los intereses aún no mutuos se retiran en silencio y las coincidencias ya creadas siguen vivas (cambia F35 RF-10).
 - **Crear y salir:** primero se crea el mood y después se decide salir con él; la visibilidad se puede editar en cualquier momento.
 - **Tiempo restante:** visible pero discreto.

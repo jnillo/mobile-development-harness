@@ -1,6 +1,6 @@
 # 04 — Concepto y flujos del mood (versión inicial)
 
-> Estado: **borrador v0.1 para revisar juntos** · 2026-12-08 · Basado en el ajuste de D-040 del 2026-12-08 (`02-decisiones.md`) y en `00-vision.md` §2b.
+> Estado: **borrador v0.2 para revisar juntos** · 2026-12-10 (v0.1: 2026-12-08) · Basado en el ajuste de D-040 del 2026-12-08 (`02-decisiones.md`) y en `00-vision.md` §2b.
 > Solo texto: **sin diseño ni maquetas**. Describe qué hace la persona y qué pasa, no cómo se ve.
 > Convenciones: ✅ decidido por el usuario · 🟡 **supuesto mío** para que la descripción sea completa (revisar) · ❓ pregunta abierta.
 
@@ -18,8 +18,9 @@
 | **Sesión** | La vida de un mood: empieza al crearlo y termina cuando lo cierras o, como máximo, a las **24 h**. Editar no reinicia el tiempo. ✅ |
 | **Elemento** | Algo que añades al mood: canción o lista de Spotify, vídeo (enlace embebido), reflexión, frase, palabra o color. Fotos y vídeos propios: v2. ✅ |
 | **Salir con el mood** | Decidir que otras personas lo vean (público y/o redes). ✅ |
-| **Nivel de visibilidad** | Cuánto ve alguien: **Completo** (todo el recorrido), **Actual** (vibra + color + lo último publicado), **Solo vibra**, **Solo para mí** (nada). ✅ |
+| **Nivel de visibilidad** | Cuánto ve alguien: **Completo** (todo el recorrido), **Actual** (vibra + color + banda sonora + lo último publicado), **Solo vibra**, **Solo para mí** (nada). ✅ |
 | **Público** | La red por defecto: la gente cercana (500 m, la calle). Si sales, ve **Solo vibra** salvo que elijas otra cosa. ✅ |
+| **Banda sonora** | La última música publicada (canción o lista de Spotify); ocupa su propio sitio en el mood. ✅ |
 | **Mis contactos** | Personas de Mood con las que tienes relación (petición aceptada o invitación por enlace). ✅ |
 | **Redes** | Grupos privados en los que organizas a tus contactos (amigos, familia, apoyo…). Cada red tiene **permisos**: nivel de visibilidad, sintonizar a distancia y qué canales ve. ✅ |
 | **Mis canales** | Tus vías externas (WhatsApp, Instagram, Telegram, otro) para que te contacten fuera de Mood. ✅ |
@@ -44,7 +45,7 @@
 
 ### F1 · Abrir la app (pantalla de llegada)
 - **Sin mood activo:** la llegada invita a **crear tu mood de hoy**. 🟡 También da acceso a los recuerdos.
-- **Con mood activo:** la llegada es **tu mood**: vibra, color, el recorrido de elementos, con quién lo compartes y, discreto, el **tiempo que le queda**. ✅ Desde aquí: añadir un elemento, editar, salir o cambiar quién lo ve, cerrar.
+- **Con mood activo:** la llegada es **tu mood**: vibra, color, el recorrido de elementos, con quién lo compartes y, discreto, el **tiempo que le queda** (solo lo ve el dueño). ✅ Desde aquí: añadir un elemento, editar, salir o cambiar quién lo ve, cerrar.
 - **Lo social** (calle, contactos, coincidencias) se alcanza desde aquí pero no es protagonista. ✅ ❓ Cómo se llega: pestañas, un acceso secundario…
 - ❓ "Empezar una sesión de mood" y "crear un mood" ¿son lo mismo o hay diferencia (p. ej. empezar desde un recuerdo)?
 
@@ -59,6 +60,7 @@
 1. Desde tu mood, **añadir**: elegir el tipo (canción/lista de Spotify, vídeo por enlace, reflexión, frase, palabra, color). ✅
 2. Completarlo (pegar enlace, escribir…) y **publicarlo en tu mood**.
 3. El elemento se suma al recorrido con su **hora**; el mood **evoluciona** con todo lo añadido. ✅
+4. Si es música, pasa a ser la **banda sonora** del mood; la anterior queda en el historial. ✅
 - 🟡 Cada elemento se puede **borrar** mientras el mood está activo.
 - 🟡 Texto y enlaces pasan moderación antes de verse fuera (como la frase hoy).
 - ❓ ¿Hay límite de elementos por mood? ¿Y de longitud de la reflexión?
@@ -128,12 +130,14 @@
 | Desconocido lejano | Nada |
 | Cualquiera, con mi mood en "Solo para mí" | Nada (y no cuento en la compañía) |
 
-| Nivel | Vibra | Color | Último elemento | Recorrido completo |
-|---|---|---|---|---|
-| Completo | ✓ | ✓ | ✓ | ✓ |
-| Actual | ✓ | ✓ | ✓ | — |
-| Solo vibra | ✓ | 🟡 ¿? | — | — |
-| Solo para mí | — | — | — | — |
+| Nivel | Vibra | Color | Banda sonora | Último elemento | Recorrido completo (incl. músicas anteriores) |
+|---|---|---|---|---|---|
+| Completo | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Actual | ✓ | ✓ | ✓ | ✓ | — |
+| Solo vibra | ✓ | 🟡 ¿? | — | — | — |
+| Solo para mí | — | — | — | — | — |
+
+- Nadie salvo el dueño ve el tiempo restante. Quien mira no puede **reaccionar ni responder**. ✅
 
 ## 6. Resumen de preguntas abiertas
 1. ¿"Empezar sesión" y "crear mood" son lo mismo?
