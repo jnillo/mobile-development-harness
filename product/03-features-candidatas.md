@@ -25,6 +25,7 @@
 | F15 | Música (playlist o "ahora suena") | M | Vigente | App Remote (D-035), consentimiento de compartir; sin exclusión con vídeo (no hay vídeo). |
 | F16 | Moods guardados y alternar entre ellos | — | **Aplazada por D-040** | Un mood activo basta. PRD marcado como aplazado. |
 | F17 | Vista previa de mi mood antes de publicar | S | Vigente | Integrada en F10 (RF-09). |
+| F18 | Asistente "¿Te ayudo a conectar con tu vibra?" | — | **Experimento** (2026-12-10) | Idea del usuario en sus creatividades: un asistente que ayuda a elegir la vibra al crear el mood. Sin definir; se estudiará más adelante. |
 
 ## C. Descubrimiento
 | ID | Feature | Prio | Estado D-040 | Notas |
