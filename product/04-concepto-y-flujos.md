@@ -63,7 +63,7 @@
 4. Si es música, pasa a ser la **banda sonora** del mood; la anterior queda en el historial. ✅
 - 🟡 Cada elemento se puede **borrar** mientras el mood está activo.
 - 🟡 Texto y enlaces pasan moderación antes de verse fuera (como la frase hoy).
-- ❓ ¿Hay límite de elementos por mood? ¿Y de longitud de la reflexión?
+- **Sin límite de elementos** por mood. ✅ **Los textos sí tienen límite de tamaño** ✅; valores propuestos 🟡: palabra ≤ 30 caracteres (una sola palabra), frase ≤ 60, reflexión ≤ 500.
 
 ### F4 · Editar el mood
 - Cambiar la **vibra principal** o el **color** en cualquier momento; no reinicia las 24 h. ✅
@@ -143,7 +143,7 @@
 ## 6. Resumen de preguntas abiertas
 1. ~~¿"Empezar sesión" y "crear mood" son lo mismo?~~ ✅ Sí: crear = empezar la sesión.
 2. ~~¿Mantenemos la meta de crear el mood en < 10 s?~~ ✅ Sí, desde la pantalla inicial hasta el mood creado.
-3. ¿Límite de elementos por mood y de longitud de la reflexión?
+3. ~~¿Límite de elementos y de longitud?~~ ✅ Sin límite de elementos; los textos sí tienen límite (🟡 valores propuestos: 30 / 60 / 500).
 4. ¿El nivel de una red lo fija la red, el mood, o la red con ajuste por mood (propuesta)?
 5. ¿Qué pasa con "Abierto a conocer"?
 6. ¿Dónde se pide contacto (calle, búsqueda por nombre)?
