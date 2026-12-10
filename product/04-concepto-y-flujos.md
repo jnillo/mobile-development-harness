@@ -54,7 +54,7 @@
 2. El color se pone solo con el de la vibra; se puede **cambiar**. ✅
 3. 🟡 Opcional: añadir ya un primer elemento (frase, canción…).
 4. Confirmar (**Crear mood**) → el mood queda **activo, "Solo para mí"**, y empieza la cuenta de 24 h. ✅
-- **Objetivo:** crearlo en segundos (antes, "< 10 s" de abrir el editor a publicar). 🟡 ¿Mantenemos esa meta?
+- **Objetivo: < 10 s desde la pantalla inicial hasta tener el mood creado** (elegir vibra + Crear mood). Añadir elementos o salir con él no cuenta. ✅
 
 ### F3 · Añadir un elemento (el streaming del día)
 1. Desde tu mood, **añadir**: elegir el tipo (canción/lista de Spotify, vídeo por enlace, reflexión, frase, palabra, color). ✅
@@ -142,7 +142,7 @@
 
 ## 6. Resumen de preguntas abiertas
 1. ~~¿"Empezar sesión" y "crear mood" son lo mismo?~~ ✅ Sí: crear = empezar la sesión.
-2. ¿Mantenemos la meta de crear el mood en < 10 s?
+2. ~~¿Mantenemos la meta de crear el mood en < 10 s?~~ ✅ Sí, desde la pantalla inicial hasta el mood creado.
 3. ¿Límite de elementos por mood y de longitud de la reflexión?
 4. ¿El nivel de una red lo fija la red, el mood, o la red con ajuste por mood (propuesta)?
 5. ¿Qué pasa con "Abierto a conocer"?

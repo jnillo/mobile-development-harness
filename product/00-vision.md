@@ -90,7 +90,7 @@ Monetización (condiciones de Spotify, D-031); negocios y lugares (v2); seguidor
 
 ## 10. Criterios de éxito de la beta v1
 Con los 5 testers, en 2 semanas:
-- **≥ 80 %** publican un mood el primer día; criterio de primer día: ≥ 4 de 5 testers (D-041 §11). Los "< 10 s" se miden **de abrir el editor a publicar** (D-042 §10).
+- **≥ 80 %** publican un mood el primer día; criterio de primer día: ≥ 4 de 5 testers (D-041 §11). Los "< 10 s" se miden **desde la pantalla inicial hasta tener el mood creado** (ajuste 2026-12-10; antes, de abrir el editor a publicar, D-042 §10).
 - **≥ 10 sintonías** reales y **≥ 1 coincidencia completa** (= coincidencia en estado `agreed`, D-041 §11). Staging usa datos simulados (F62) y puede acelerar **todas** las caducidades con `TIME_SCALE` (D-042 §10); **producción no tiene usuarios simulados**.
 - **p95 < 2 s** de propagación del mood a quien sintoniza.
 - Cero incidentes de privacidad (nunca se expone posición exacta, ni un contacto sin doble aceptación, ni se rompe fantasma o bloqueo) — requisito, no objetivo. "Cero incidentes" = ninguno **fuera de los riesgos aceptados de R15** (rastreo y evasión en la beta, D-041 §9, D-042 §9).
