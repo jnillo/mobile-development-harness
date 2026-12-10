@@ -75,7 +75,7 @@
 2. **Público (la calle):** "Solo para mí" o un nivel; por defecto **Solo vibra**. ✅
 3. **Redes:** elegir qué redes lo ven; ninguna lo ve por defecto. ✅
 4. Confirmar. Cada persona ve el **nivel más alto** de las redes en que está (público incluido). ✅
-- ❓ **El nivel de una red: ¿lo fija la red (permiso) o el mood?** Las decisiones dicen las dos cosas. Propuesta 🟡: cada red tiene un **nivel habitual** (su permiso) y en cada mood solo eliges **qué redes** lo ven, con opción de ajustar el nivel para ese mood.
+- **El nivel lo fija la red; el mood solo decide la visibilidad.** ✅ (2026-12-10) En cada mood eliges **quién lo ve** (qué redes); cada red decide en sus permisos si ve **Actual** o **Completo**. El mood no cambia el nivel de una red.
 - ❓ **"Abierto a conocer"** (apertura de D-040) no se ha revisado: ¿sigue siendo una opción del mood al salir a la calle?
 
 ### F6 · Ver cómo me ven
@@ -144,7 +144,7 @@
 1. ~~¿"Empezar sesión" y "crear mood" son lo mismo?~~ ✅ Sí: crear = empezar la sesión.
 2. ~~¿Mantenemos la meta de crear el mood en < 10 s?~~ ✅ Sí, desde la pantalla inicial hasta el mood creado.
 3. ~~¿Límite de elementos y de longitud?~~ ✅ Sin límite de elementos; los textos sí tienen límite (🟡 valores propuestos: 30 / 60 / 500).
-4. ¿El nivel de una red lo fija la red, el mood, o la red con ajuste por mood (propuesta)?
+4. ~~¿Quién fija el nivel?~~ ✅ La red (Actual o Completo); el mood solo elige la visibilidad.
 5. ¿Qué pasa con "Abierto a conocer"?
 6. ¿Dónde se pide contacto (calle, búsqueda por nombre)?
 7. ¿Redes predefinidas o todas creadas por el usuario?
