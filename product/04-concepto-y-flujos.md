@@ -35,7 +35,7 @@
 [Activo] ──cerrar a mano──▶ ¿Guardar o eliminar? ──▶ [Recuerdo] o [Eliminado]
 [Activo] ──24 h──────────▶ [Recuerdo] (automático)
 ```
-- 🟡 Un mood nuevo **empieza como "Solo para mí"** (se deduce de "primero lo creo, luego decido salir").
+- ✅ Un mood nuevo **empieza como "Solo para mí"** (confirmado en las creatividades: "Empieza en Solo para mí").
 - 🟡 Solo hay **un mood activo** a la vez; para crear otro hay que cerrar el actual.
 - ✅ Al terminar (cierre o 24 h): las sintonías terminan, los intereses no mutuos se retiran en silencio y las coincidencias siguen.
 
@@ -47,13 +47,13 @@
 - **Sin mood activo:** la llegada invita a **crear tu mood de hoy**. 🟡 También da acceso a los recuerdos.
 - **Con mood activo:** la llegada es **tu mood**: vibra, color, el recorrido de elementos, con quién lo compartes y, discreto, el **tiempo que le queda** (solo lo ve el dueño). ✅ Desde aquí: añadir un elemento, editar, salir o cambiar quién lo ve, cerrar.
 - **Lo social** (calle, contactos, coincidencias) se alcanza desde aquí pero no es protagonista. ✅ ❓ Cómo se llega: pestañas, un acceso secundario…
-- ❓ "Empezar una sesión de mood" y "crear un mood" ¿son lo mismo o hay diferencia (p. ej. empezar desde un recuerdo)?
+- **Crear el mood = empezar la sesión.** En la llegada solo hay dos caminos: crear (sin mood activo) o continuar (con mood activo). ✅
 
 ### F2 · Crear el mood
 1. Elegir la **vibra principal** (obligatoria, 1 de 12). ✅
 2. El color se pone solo con el de la vibra; se puede **cambiar**. ✅
 3. 🟡 Opcional: añadir ya un primer elemento (frase, canción…).
-4. Confirmar → el mood queda **activo, "Solo para mí"**, y empieza la cuenta de 24 h. 🟡
+4. Confirmar (**Crear mood**) → el mood queda **activo, "Solo para mí"**, y empieza la cuenta de 24 h. ✅
 - **Objetivo:** crearlo en segundos (antes, "< 10 s" de abrir el editor a publicar). 🟡 ¿Mantenemos esa meta?
 
 ### F3 · Añadir un elemento (el streaming del día)
@@ -141,7 +141,7 @@
 - Nadie salvo el dueño ve el tiempo restante. Quien mira no puede **reaccionar ni responder**. ✅
 
 ## 6. Resumen de preguntas abiertas
-1. ¿"Empezar sesión" y "crear mood" son lo mismo?
+1. ~~¿"Empezar sesión" y "crear mood" son lo mismo?~~ ✅ Sí: crear = empezar la sesión.
 2. ¿Mantenemos la meta de crear el mood en < 10 s?
 3. ¿Límite de elementos por mood y de longitud de la reflexión?
 4. ¿El nivel de una red lo fija la red, el mood, o la red con ajuste por mood (propuesta)?

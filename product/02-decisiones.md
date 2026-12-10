@@ -243,7 +243,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 
 ### D-040 · ajuste (2026-12-08, decidido por el usuario): el mood es el núcleo
 - **Decisión:** el uso principal de la app es **crear un mood que te representa**; todo lo demás es secundario. El mood es como vestirse para salir: primero eliges el estilo del día y, en función de él, decides qué hacer (presentarlo a una red o salir a la calle, lo social).
-- **Pantalla de llegada:** tu mood, con toda su información y tres caminos: crear un mood, empezar una sesión de mood o continuar la activa. Lo social (compañía, mapa, sintonizar, conocer, compartir) queda en segundo plano.
+- **Pantalla de llegada:** tu mood, con toda su información y dos caminos: crear un mood (crear = empezar la sesión) o continuar el activo (2026-12-10). Lo social (compañía, mapa, sintonizar, conocer, compartir) queda en segundo plano.
 - **Sustituye** en el concepto de D-040 la frase "Mood es una app social que conecta a gente compatible" como centro del producto; la escalera de conexión se mantiene como camino secundario a partir del mood.
 - **El mood como streaming del día:** vas añadiendo cosas que te pasan durante el día y el mood **evoluciona con todo lo añadido** (no manda solo lo último).
 - **Qué se puede añadir:** canción o lista de Spotify (única plataforma por ahora), vídeo como **enlace embebido**, reflexión, frase, una palabra y un color; el objetivo es tener herramientas suficientes para representar cómo me siento. **Fotos y vídeos cortos propios** (tipo stories) pasan a backlog v2 por almacenamiento. Vuelven del backlog de D-040 el color libre, el vídeo y el texto largo (revisar moderación R2 y privacidad).
