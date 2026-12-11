@@ -21,8 +21,8 @@
 | **Nivel de visibilidad** | Cuánto ve alguien: **Completo** (todo el recorrido), **Actual** (vibra + color + banda sonora + lo último publicado), **Solo vibra**, **Solo para mí** (nada). ✅ |
 | **Público** | La red por defecto: la gente cercana (500 m, la calle). En el mood eliges **Solo vibra** (por defecto) o **Actual**; nunca Completo. ✅ |
 | **Banda sonora** | La última música publicada (canción o lista de Spotify; si es una lista, la lista); ocupa su propio sitio en el mood. ✅ |
-| **Mis contactos** | Personas de Mood con las que tienes relación (petición aceptada o invitación por enlace). ✅ |
-| **Redes** | Grupos privados en los que organizas a tus contactos (amigos, familia, apoyo…). Cada red tiene **permisos**: nivel de visibilidad, sintonizar a distancia y qué canales ve. ✅ |
+| **Mis contactos** | Personas de Mood con las que tienes relación (petición aceptada o invitación por enlace). Ser contacto desbloquea la distancia: ver el mood y **sintonizar** a cualquier distancia. ✅ |
+| **Redes** | Grupos privados en los que organizas a tus contactos (amigos, familia, apoyo…). Cada red tiene **permisos**: nivel de visibilidad (Actual o Completo) y qué canales ve. ✅ |
 | **Mis canales** | Tus vías externas (WhatsApp, Instagram, Telegram, otro) para que te contacten fuera de Mood. ✅ |
 | **Recuerdo** | Un mood terminado: privado, con la hora y el contenido (nunca el lugar), sin caducidad, borrable. ✅ |
 | **Compañía, sintonizar, interés, coincidencia** | Lo social de la calle (escalera de D-040), ahora secundario. ✅ |
@@ -63,7 +63,7 @@
 4. Si es música, pasa a ser la **banda sonora** del mood; la anterior queda en el historial. ✅
 - 🟡 Cada elemento se puede **borrar** mientras el mood está activo.
 - 🟡 Texto y enlaces pasan moderación antes de verse fuera (como la frase hoy).
-- **Sin límite de elementos** por mood. ✅ **Los textos sí tienen límite de tamaño** ✅; **reflexión ≤ 500 caracteres** ✅ (2026-12-11); propuestos 🟡: palabra ≤ 30 (una sola palabra), frase ≤ 60.
+- **Sin límite de elementos** por mood. ✅ **Los textos sí tienen límite de tamaño** ✅; **reflexión ≤ 500 caracteres** ✅ (2026-12-11); **palabra ≤ 30** (una sola palabra) y **frase ≤ 60** ✅.
 
 ### F4 · Editar el mood
 - Cambiar la **vibra principal** o el **color** en cualquier momento; no reinicia las 24 h. ✅
@@ -85,19 +85,19 @@
 - **Pedir contacto** a alguien que veo en Mood → la otra persona **acepta o ignora**. ✅ 🟡 Sin aviso de rechazo (coherente con D-040).
 - **Invitar por enlace** → quien lo abre y acepta queda en contacto. ✅
 - **Desde una coincidencia** → opción "agregarnos como contactos". ✅
-- Estar en contacto **desbloquea la distancia**: un contacto fuera de mis redes ve lo mismo que el público (Solo vibra o Actual), esté cerca o lejos. Las redes dan más nivel (Completo) y más permisos (sintonizar a distancia, canales). ✅ (2026-12-11)
+- Estar en contacto **desbloquea la distancia**: un contacto fuera de mis redes ve lo mismo que el público (Solo vibra o Actual), esté cerca o lejos. Todo contacto puede además **sintonizar a distancia**. Las redes dan más nivel (Completo) y acceso a mis canales. ✅ (2026-12-11)
 - 🟡 Se puede **eliminar** un contacto (y bloquear, como hoy).
 - ❓ ¿Dónde se puede pedir contacto: solo a quien veo en la calle, o también buscando por nombre?
 
 ### F8 · Redes
 - **Crear una red** (nombre libre: amigos, familia, apoyo…) y **añadir contactos**; una persona puede estar en varias. ✅
-- **Permisos de la red:** nivel de visibilidad, **sintonizar a distancia** (sí/no) y **qué canales míos** ve. ✅
+- **Permisos de la red:** nivel de visibilidad (**Actual** o **Completo**) y **qué canales míos** ve. ✅ (Sintonizar a distancia ya no es permiso de red: lo tiene todo contacto.)
 - **Privadas:** nadie sabe en qué redes tuyas está. ✅
 - ❓ ¿Hay redes ya creadas al empezar (p. ej. "Amigos") o todas las crea el usuario?
 
 ### F9 · Ver el mood de un contacto y contactarle
 1. Veo el mood de un contacto con el nivel que **él** me da. ✅
-2. Si su red me lo permite, puedo **sintonizar a distancia**. ✅
+2. Como contacto, puedo **sintonizar a distancia**. ✅
 3. **Contactar:** un botón abre el canal externo que me deja ver (WhatsApp, Instagram…); no hay chat. ✅
 - ❓ ¿Dónde veo los moods de mis contactos: una lista "Mis contactos" con su mood de hoy, avisos…?
 
@@ -143,7 +143,7 @@
 ## 6. Resumen de preguntas abiertas
 1. ~~¿"Empezar sesión" y "crear mood" son lo mismo?~~ ✅ Sí: crear = empezar la sesión.
 2. ~~¿Mantenemos la meta de crear el mood en < 10 s?~~ ✅ Sí, desde la pantalla inicial hasta el mood creado.
-3. ~~¿Límite de elementos y de longitud?~~ ✅ Sin límite de elementos; los textos sí tienen límite (reflexión 500 ✅; palabra 30 y frase 60 🟡).
+3. ~~¿Límite de elementos y de longitud?~~ ✅ Sin límite de elementos; los textos sí tienen límite (palabra 30, frase 60, reflexión 500 ✅).
 4. ~~¿Quién fija el nivel?~~ ✅ La red (Actual o Completo); el mood solo elige la visibilidad.
 5. ¿Qué pasa con "Abierto a conocer"?
 6. ¿Dónde se pide contacto (calle, búsqueda por nombre)?

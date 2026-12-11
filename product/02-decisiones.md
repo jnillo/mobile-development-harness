@@ -256,15 +256,15 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Público:** la red por defecto de la gente cercana (500 m, la calle). En cada mood se elige público (visible) o "Solo para mí"; si es público, la gente cercana ve **solo vibra** (por defecto; la de los no contactos que me ven en el mapa) o **actual**, a elegir en el mood. **Completo** solo para redes con ese permiso (2026-12-11); un contacto que no está en ninguna de mis redes ve lo mismo que el público pero sin límite de distancia (ser contacto desbloquea la distancia, 2026-12-11).
 - **Nivel efectivo:** cada persona ve el mood con el nivel más alto de las redes a las que pertenece (público incluido).
 - **Redes privadas:** nadie sabe en qué redes de otro usuario está.
-- **Sintonizar a distancia:** permiso de red que deja sintonizar a más de 500 m (solo contactos). Motivo: conocer el mood de tus contactos ayuda a mantener una red humana en persona (p. ej. ver que una amiga está triste y contactar para darle apoyo).
+- **Sintonizar a distancia (ajustado 2026-12-11):** todo contacto puede sintonizar a más de 500 m; no es un permiso de red. Es otra ventaja de ser contacto. Motivo: conocer el mood de tus contactos ayuda a mantener una red humana en persona (p. ej. ver que una amiga está triste y contactar para darle apoyo).
 - **Contactar a un contacto:** sin chat (D-040); se contacta fuera de la app, con un atajo que abre el canal externo (WhatsApp, Instagram…) que esa persona comparte con sus contactos. Descartados por ahora: gesto de apoyo dentro de la app y chat propio.
 - **Interés en doble ciego y coincidencia solo entre no contactos:** son una forma más de crear contacto entre desconocidos. Una coincidencia puede terminar también en **agregarse como contactos en Mood**, además de quedar o revelarse un canal externo.
-- **Permisos de cada red:** nivel de visibilidad del mood, sintonizar a distancia y qué canales externos (WhatsApp, Instagram…) ve para contactarme.
+- **Permisos de cada red:** nivel de visibilidad del mood (actual o completo) y qué canales externos (WhatsApp, Instagram…) ve para contactarme.
 - **Nombre:** los grupos se llaman **redes** (de amigos, de vínculos, de familia, de apoyo…).
 - **Nivel actual:** muestra la vibra, el color, la **banda sonora** y lo último publicado (2026-12-10).
 - **Banda sonora (2026-12-10):** la última música publicada (canción o lista) queda como banda sonora del mood; si es una lista, la lista es la banda sonora. La vista actual muestra la banda sonora y el último elemento que no sea música (si no hay, solo la banda sonora); el historial, con las publicaciones de música, solo en la vista completa.
 - **Nivel por red, visibilidad por mood (2026-12-10):** en el mood solo se elige la visibilidad (qué redes lo ven); el nivel (actual o completo) lo decide cada red en sus permisos.
-- **Límites (2026-12-10):** sin límite de elementos por mood; los textos (palabra, frase, reflexión) sí tienen límite de tamaño (reflexión ≤ 500 caracteres, 2026-12-11; palabra 30 y frase 60 propuestos).
+- **Límites (2026-12-10):** sin límite de elementos por mood; los textos (palabra, frase, reflexión) sí tienen límite de tamaño (palabra ≤ 30, frase ≤ 60 y reflexión ≤ 500 caracteres, 2026-12-11).
 - **Crear en < 10 s (2026-12-10):** desde la pantalla inicial hasta tener el mood creado (vibra + Crear mood); añadir elementos o salir no cuenta.
 - **Tiempo restante solo para el dueño (2026-12-10):** discreto y nunca visible para los demás.
 - **Sin reaccionar ni responder (2026-12-10):** el espectador no tiene esas acciones; se corrigen en las creatividades. **Nivel invisible:** se llama **"Solo para mí"** (no estoy sociable, este mood es solo para mí).
