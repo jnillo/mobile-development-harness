@@ -264,7 +264,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Nivel actual:** muestra la vibra, el color, la **banda sonora** y lo último publicado (2026-12-10).
 - **Banda sonora (2026-12-10):** la última música publicada (canción o lista) queda como banda sonora del mood; si es una lista, la lista es la banda sonora. La vista actual muestra la banda sonora y el último elemento que no sea música (si no hay, solo la banda sonora); el historial, con las publicaciones de música, solo en la vista completa.
 - **Nivel por red, visibilidad por mood (2026-12-10):** en el mood solo se elige la visibilidad (qué redes lo ven); el nivel (actual o completo) lo decide cada red en sus permisos.
-- **Límites (2026-12-10):** sin límite de elementos por mood; los textos (palabra, frase, reflexión) sí tienen límite de tamaño (valores por confirmar; propuesta 30 / 60 / 500 caracteres).
+- **Límites (2026-12-10):** sin límite de elementos por mood; los textos (palabra, frase, reflexión) sí tienen límite de tamaño (reflexión ≤ 500 caracteres, 2026-12-11; palabra 30 y frase 60 propuestos).
 - **Crear en < 10 s (2026-12-10):** desde la pantalla inicial hasta tener el mood creado (vibra + Crear mood); añadir elementos o salir no cuenta.
 - **Tiempo restante solo para el dueño (2026-12-10):** discreto y nunca visible para los demás.
 - **Sin reaccionar ni responder (2026-12-10):** el espectador no tiene esas acciones; se corrigen en las creatividades. **Nivel invisible:** se llama **"Solo para mí"** (no estoy sociable, este mood es solo para mí).
