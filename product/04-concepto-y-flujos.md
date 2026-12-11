@@ -93,7 +93,7 @@
 - **Crear una red** (nombre libre: amigos, familia, apoyo…) y **añadir contactos**; una persona puede estar en varias. ✅
 - **Permisos de la red:** nivel de visibilidad (**Actual** o **Completo**) y **qué canales míos** ve. ✅ (Sintonizar a distancia ya no es permiso de red: lo tiene todo contacto.)
 - **Privadas:** nadie sabe en qué redes tuyas está. ✅
-- ❓ ¿Hay redes ya creadas al empezar (p. ej. "Amigos") o todas las crea el usuario?
+- **Sin redes predefinidas ni sugeridas** ✅ (2026-12-11): todas las crea el usuario. No suponemos qué tipo de redes quiere (sugerir "Familia" o "Amigos" puede no encajar con cómo usa la app).
 
 ### F9 · Ver el mood de un contacto y contactarle
 1. Veo el mood de un contacto con el nivel que **él** me da. ✅
@@ -147,7 +147,7 @@
 4. ~~¿Quién fija el nivel?~~ ✅ La red (Actual o Completo); el mood solo elige la visibilidad.
 5. ~~¿Qué pasa con "Abierto a conocer"?~~ ✅ Sigue como opción del mood al salir en público (por ahora).
 6. ~~¿Dónde se pide contacto?~~ ✅ Invitación por enlace o interés mutuo en el mapa; sin búsqueda por nombre.
-7. ¿Redes predefinidas o todas creadas por el usuario?
+7. ~~¿Redes predefinidas?~~ ✅ No: todas las crea el usuario.
 8. ¿Dónde veo los moods de mis contactos?
 9. ¿Cómo llego a lo social desde la llegada?
 10. ¿"Solo vibra" incluye el color?

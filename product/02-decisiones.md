@@ -260,7 +260,8 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Contactar a un contacto:** sin chat (D-040); se contacta fuera de la app, con un atajo que abre el canal externo (WhatsApp, Instagram…) que esa persona comparte con sus contactos. Descartados por ahora: gesto de apoyo dentro de la app y chat propio.
 - **Interés en doble ciego solo entre no contactos (ajustado 2026-12-11):** ambos con "Abierto a conocer" y cercanos; **si es mutuo, se produce el contacto directamente**. Se elimina la coincidencia como paso intermedio (elección quedar / revelar canal, 48 h, límite de 3); para quedar se usan Mis canales según los permisos de red. F35 debe rehacerse.
 - **Permisos de cada red:** nivel de visibilidad del mood (actual o completo) y qué canales externos (WhatsApp, Instagram…) ve para contactarme.
-- **Nombre:** los grupos se llaman **redes** (de amigos, de vínculos, de familia, de apoyo…).
+- **Nombre:** los grupos se llaman **redes**.
+- **Sin redes predefinidas ni sugeridas (2026-12-11):** todas las crea el usuario; no se supone qué tipo de redes quiere.
 - **Nivel actual:** muestra la vibra, el color, la **banda sonora** y lo último publicado (2026-12-10).
 - **Banda sonora (2026-12-10):** la última música publicada (canción o lista) queda como banda sonora del mood; si es una lista, la lista es la banda sonora. La vista actual muestra la banda sonora y el último elemento que no sea música (si no hay, solo la banda sonora); el historial, con las publicaciones de música, solo en la vista completa.
 - **Vías de contacto (2026-12-11):** invitación por enlace o interés mutuo en doble ciego con alguien cercano en el mapa (ambos con "Abierto a conocer"); sin búsqueda por nombre de usuario.
