@@ -19,7 +19,7 @@
 | **Elemento** | Algo que añades al mood: canción o lista de Spotify, vídeo (enlace embebido), reflexión, frase, palabra o color. Fotos y vídeos propios: v2. ✅ |
 | **Salir con el mood** | Decidir que otras personas lo vean (público y/o redes). ✅ |
 | **Nivel de visibilidad** | Cuánto ve alguien: **Completo** (todo el recorrido), **Actual** (vibra + color + banda sonora + lo último publicado), **Solo vibra**, **Solo para mí** (nada). ✅ |
-| **Público** | La red por defecto: la gente cercana (500 m, la calle). Si sales, ve **Solo vibra** salvo que elijas otra cosa. ✅ |
+| **Público** | La red por defecto: la gente cercana (500 m, la calle). En el mood eliges **Solo vibra** (por defecto) o **Actual**; nunca Completo. ✅ |
 | **Banda sonora** | La última música publicada (canción o lista de Spotify; si es una lista, la lista); ocupa su propio sitio en el mood. ✅ |
 | **Mis contactos** | Personas de Mood con las que tienes relación (petición aceptada o invitación por enlace). ✅ |
 | **Redes** | Grupos privados en los que organizas a tus contactos (amigos, familia, apoyo…). Cada red tiene **permisos**: nivel de visibilidad, sintonizar a distancia y qué canales ve. ✅ |
@@ -72,7 +72,7 @@
 
 ### F5 · Salir con el mood (decidir quién lo ve)
 1. Desde tu mood, **salir** o **cambiar quién lo ve**. ✅ (editable en cualquier momento)
-2. **Público (la calle):** "Solo para mí" o un nivel; por defecto **Solo vibra**. ✅
+2. **Público o "Solo para mí":** se elige en el mood. Si es público, la gente cercana ve **Solo vibra** (por defecto) o **Actual**. ✅
 3. **Redes:** elegir qué redes lo ven; ninguna lo ve por defecto. ✅
 4. Confirmar. Cada persona ve el **nivel más alto** de las redes en que está (público incluido). ✅
 - **El nivel lo fija la red; el mood solo decide la visibilidad.** ✅ (2026-12-10) En cada mood eliges **quién lo ve** (qué redes); cada red decide en sus permisos si ve **Actual** o **Completo**. El mood no cambia el nivel de una red.
@@ -125,8 +125,8 @@
 |---|---|
 | Yo | Todo |
 | Contacto en una o varias de mis redes | El **nivel más alto** de esas redes (público incluido) |
-| Contacto fuera de mis redes | Lo mismo que el público |
-| Desconocido cercano (< 500 m) | El nivel del público (por defecto Solo vibra) |
+| Contacto fuera de mis redes | ❓ Lo mismo que el público (si está cerca); ¿y si está lejos? |
+| Desconocido cercano (< 500 m), en el mapa | El nivel del público elegido en el mood: Solo vibra (por defecto) o Actual |
 | Desconocido lejano | Nada |
 | Cualquiera, con mi mood en "Solo para mí" | Nada (y no cuento en la compañía) |
 
