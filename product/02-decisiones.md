@@ -263,7 +263,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Nombre:** los grupos se llaman **redes** (de amigos, de vínculos, de familia, de apoyo…).
 - **Nivel actual:** muestra la vibra, el color, la **banda sonora** y lo último publicado (2026-12-10).
 - **Banda sonora (2026-12-10):** la última música publicada (canción o lista) queda como banda sonora del mood; si es una lista, la lista es la banda sonora. La vista actual muestra la banda sonora y el último elemento que no sea música (si no hay, solo la banda sonora); el historial, con las publicaciones de música, solo en la vista completa.
-- **Vías de contacto (2026-12-11):** invitación por enlace, petición a alguien cercano en el mapa (solo si tiene activado "Abierto a conocer") o cierre de una coincidencia; sin búsqueda por nombre de usuario.
+- **Vías de contacto (2026-12-11):** invitación por enlace, interés en doble ciego con alguien cercano en el mapa (ambos con "Abierto a conocer"; si es mutuo, se produce el contacto); sin búsqueda por nombre de usuario.
 - **"Abierto a conocer" (2026-12-11, por ahora):** sigue siendo una opción del mood al salir en público; solo así se puede enviar y recibir interés en doble ciego (entre no contactos cercanos). Descartadas por ahora: quitarlo (estar visible = disponible) y moverlo a Ajustes.
 - **Nivel por red, visibilidad por mood (2026-12-10):** en el mood solo se elige la visibilidad (qué redes lo ven); el nivel (actual o completo) lo decide cada red en sus permisos.
 - **Límites (2026-12-10):** sin límite de elementos por mood; los textos (palabra, frase, reflexión) sí tienen límite de tamaño (palabra ≤ 30, frase ≤ 60 y reflexión ≤ 500 caracteres, 2026-12-11).

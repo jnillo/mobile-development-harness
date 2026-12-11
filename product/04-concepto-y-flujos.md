@@ -87,7 +87,7 @@
 - **Desde una coincidencia** → opción "agregarnos como contactos". ✅
 - Estar en contacto **desbloquea la distancia**: un contacto fuera de mis redes ve lo mismo que el público (Solo vibra o Actual), esté cerca o lejos. Todo contacto puede además **sintonizar a distancia**. Las redes dan más nivel (Completo) y acceso a mis canales. ✅ (2026-12-11)
 - 🟡 Se puede **eliminar** un contacto (y bloquear, como hoy).
-- **Vías para crear contacto** ✅ (2026-12-11): **invitación por enlace**, **petición a alguien cercano en el mapa** y el cierre de una **coincidencia**. **Sin búsqueda por nombre de usuario** en v1. La **petición en el mapa solo se puede enviar a quien tiene activado "Abierto a conocer"** ✅. 🟡 La petición no es en doble ciego (la otra persona sabe quién la envía) y, si no la acepta, caduca en silencio, sin rechazo visible.
+- **Vías para crear contacto** ✅ (2026-12-11): **invitación por enlace**, **petición a alguien cercano en el mapa** y el cierre de una **coincidencia**. **Sin búsqueda por nombre de usuario** en v1. La **petición en el mapa es el interés en doble ciego** ✅ (2026-12-11): ambas personas deben tener activado **"Abierto a conocer"**; cada una expresa su interés por el mood de la otra sin que esta lo sepa, y **si es mutuo se produce el contacto**. Si no, caduca en silencio. ❓ ¿El contacto nace directamente o sigue pasando por la coincidencia (elegir quedar, revelar canal o agregarse)?
 
 ### F8 · Redes
 - **Crear una red** (nombre libre: amigos, familia, apoyo…) y **añadir contactos**; una persona puede estar en varias. ✅
