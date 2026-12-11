@@ -123,7 +123,7 @@
 
 ### Foto de perfil ✅ (2026-12-11)
 - Hay foto de perfil. En los ajustes del perfil se elige si la ven quienes no son contactos; **por defecto, no**. Sin permiso se muestra el icono de la vibra o las iniciales. Los contactos siempre la ven.
-- ❓ Pendiente: si una persona cercana que no es contacto ve el nombre de usuario.
+- ✅ El **nombre de usuario** frente a no contactos también se configura en los ajustes del perfil. 🟡 Por defecto oculto, igual que la foto (pendiente de confirmar): sin permiso, quien no es contacto solo ve la vibra y el color.
 ## 5. Qué ve cada persona
 | Quién me mira | Qué ve |
 |---|---|
