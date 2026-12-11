@@ -57,7 +57,12 @@
 - **Objetivo: < 10 s desde la pantalla inicial hasta tener el mood creado** (elegir vibra + Crear mood). Añadir elementos o salir con él no cuenta. ✅
 
 ### F3 · Añadir un elemento (el streaming del día)
-1. Desde tu mood, **añadir**: elegir el tipo (canción/lista de Spotify, vídeo por enlace, reflexión, frase, palabra, color). ✅
+1. Desde tu mood, **añadir** (único punto de entrada para todo, también la música). ✅ (2026-12-11)
+   - **Texto:** se abre un editor a pantalla completa con el teclado listo. Un solo campo: la app clasifica sola según lo escrito: una palabra (≤ 30) → **palabra**; ≤ 60 → **frase**; ≤ 500 → **reflexión**. ✅
+   - **Multimedia:** música, vídeo y color tienen cada uno su propio flujo adaptado, distinto del de escribir. ✅
+     - **Música:** pegar enlace de Spotify (canción o lista) → vista previa (portada, título, artista o nombre de la lista) → poner como banda sonora. 🟡 Fragmento reproducible si Spotify lo permite.
+     - **Vídeo:** pegar enlace → vista previa embebida → publicar. Sin texto que lo acompañe en v1. ✅
+     - **Color:** elegir color → **cambia el color del mood** y queda en el historial. ✅
 2. Completarlo (pegar enlace, escribir…) y **publicarlo en tu mood**.
 3. El elemento se suma al recorrido con su **hora**; el mood **evoluciona** con todo lo añadido. ✅
 4. Si es música, pasa a ser la **banda sonora** del mood; la anterior queda en el historial. ✅
