@@ -20,3 +20,4 @@
 - **Vídeos cortos propios en el mood (tipo stories)** — ajuste de D-040 (2026-12-08): se aplazan por coste de almacenamiento; en v1 el vídeo es un enlace embebido.
 - **Fotos en el mood** — ajuste de D-040 (2026-12-08): se aplazan por coste de almacenamiento junto con los vídeos propios.
 - **Estadística del mood al terminar** — ajuste de D-040 (2026-12-08): al cerrar o caducar un mood se guarda una estadística suya.
+- **Moderación de textos y enlaces del mood** — 2026-12-11: fuera de v1; se implementa más adelante. Mientras, solo reportar y bloquear (riesgo R2).

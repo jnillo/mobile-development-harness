@@ -1,6 +1,6 @@
 # 04 — Concepto y flujos del mood (versión inicial)
 
-> Estado: **borrador v0.2 para revisar juntos** · 2026-12-10 (v0.1: 2026-12-08) · Basado en el ajuste de D-040 del 2026-12-08 (`02-decisiones.md`) y en `00-vision.md` §2b.
+> Estado: **v0.3 revisado con el usuario** · 2026-12-11 (v0.1: 2026-12-08; v0.2: 2026-12-10) · Basado en el ajuste de D-040 del 2026-12-08 (`02-decisiones.md`) y en `00-vision.md` §2b.
 > Solo texto: **sin diseño ni maquetas**. Describe qué hace la persona y qué pasa, no cómo se ve.
 > Convenciones: ✅ decidido por el usuario · 🟡 **supuesto mío** para que la descripción sea completa (revisar) · ❓ pregunta abierta.
 
@@ -36,7 +36,7 @@
 [Activo] ──24 h──────────▶ [Recuerdo] (automático)
 ```
 - ✅ Un mood nuevo **empieza como "Solo para mí"** (confirmado en las creatividades: "Empieza en Solo para mí").
-- 🟡 Solo hay **un mood activo** a la vez; para crear otro hay que cerrar el actual.
+- ✅ Solo hay **un mood activo** a la vez; para crear otro hay que cerrar el actual.
 - ✅ Al terminar (cierre o 24 h): las sintonías terminan y los intereses no mutuos se retiran en silencio. Los contactos no dependen del mood.
 
 ---
@@ -46,7 +46,7 @@
 ### F1 · Abrir la app (pantalla de llegada)
 - **Sin mood activo:** la llegada invita a **crear tu mood de hoy**. 🟡 También da acceso a los recuerdos.
 - **Con mood activo:** la llegada es **tu mood**: vibra, color, el recorrido de elementos, con quién lo compartes y, discreto, el **tiempo que le queda** (solo lo ve el dueño). ✅ Desde aquí: añadir un elemento, editar, salir o cambiar quién lo ve, cerrar.
-- **Navegación integrada en el mood, sin pestañas** ✅ (2026-12-11, opción B de las maquetas): la pantalla entera toma el color del mood y arriba flotan iconos: **perfil y ajustes** a un lado; **Cerca**, **Mis contactos** y **Recuerdos** al otro. Abajo, un botón flotante **Añadir**. La llegada es siempre el mood; todo lo demás se abre desde él. 🟡 Insignia con el número de contactos con mood activo sobre su icono; el resumen de visibilidad es un botón que abre "Quién lo ve".
+- **Navegación integrada en el mood, sin pestañas** ✅ (2026-12-11, opción B de las maquetas): la pantalla entera toma el color del mood y arriba flotan iconos: **perfil y ajustes** a un lado; **Cerca**, **Mis contactos** y **Recuerdos** al otro. Abajo, un botón flotante **Añadir**. La llegada es siempre el mood; todo lo demás se abre desde él. ✅ El resumen de visibilidad es un botón que abre "Quién lo ve". **Sin insignia** con el número de contactos activos: esa información se ve al entrar en Mis contactos.
 - **Crear el mood = empezar la sesión.** En la llegada solo hay dos caminos: crear (sin mood activo) o continuar (con mood activo). ✅
 
 ### F2 · Crear el mood
@@ -61,13 +61,13 @@
 2. Completarlo (pegar enlace, escribir…) y **publicarlo en tu mood**.
 3. El elemento se suma al recorrido con su **hora**; el mood **evoluciona** con todo lo añadido. ✅
 4. Si es música, pasa a ser la **banda sonora** del mood; la anterior queda en el historial. ✅
-- 🟡 Cada elemento se puede **borrar** mientras el mood está activo.
-- 🟡 Texto y enlaces pasan moderación antes de verse fuera (como la frase hoy).
+- ✅ Cada elemento se puede **borrar** mientras el mood está activo.
+- ✅ **Sin moderación en v1:** la moderación de textos y enlaces se implementa más adelante (`backlog-v2.md`). ⚠️ Riesgo R2 abierto mientras tanto: depende de reportar y bloquear.
 - **Sin límite de elementos** por mood. ✅ **Los textos sí tienen límite de tamaño** ✅; **reflexión ≤ 500 caracteres** ✅ (2026-12-11); **palabra ≤ 30** (una sola palabra) y **frase ≤ 60** ✅.
 
 ### F4 · Editar el mood
 - Cambiar la **vibra principal** o el **color** en cualquier momento; no reinicia las 24 h. ✅
-- 🟡 El cambio de vibra queda también en el recorrido (forma parte de cómo evolucionó el día).
+- ✅ El cambio de vibra queda también en el historial (forma parte de cómo evolucionó el día).
 - Quien te sintoniza ve los cambios en directo. ✅ (D-040)
 
 ### F5 · Salir con el mood (decidir quién lo ve)
@@ -79,14 +79,13 @@
 - **"Abierto a conocer" sigue siendo una opción del mood** ✅ (2026-12-11, "por ahora"): al salir en público eliges también si hoy estás abierto a conocer gente; solo así puedes enviar y recibir interés en doble ciego (entre no contactos cercanos). No disponible en "Solo para mí".
 
 ### F6 · Ver cómo me ven
-- 🟡 Antes o después de salir, puedo **previsualizar** mi mood tal como lo ve cada nivel (público, cada red).
+- ✅ Antes o después de salir, puedo **previsualizar** mi mood tal como lo ve cada nivel (público, cada red).
 
 ### F7 · Mis contactos
-- **Pedir contacto** a alguien que veo en Mood → la otra persona **acepta o ignora**. ✅ 🟡 Sin aviso de rechazo (coherente con D-040).
 - **Invitar por enlace** → quien lo abre y acepta queda en contacto. ✅
 - **Por interés mutuo en el mapa** → os hacéis contactos directamente (ver F10). ✅
 - Estar en contacto **desbloquea la distancia**: un contacto fuera de mis redes ve lo mismo que el público (Solo vibra o Actual), esté cerca o lejos. Todo contacto puede además **sintonizar a distancia**. Las redes dan más nivel (Completo) y acceso a mis canales. ✅ (2026-12-11)
-- 🟡 Se puede **eliminar** un contacto (y bloquear, como hoy).
+- ✅ Se puede **eliminar** y **bloquear** un contacto.
 - **Vías para crear contacto** ✅ (2026-12-11): **invitación por enlace** o **interés mutuo en doble ciego** con alguien cercano en el mapa (ambos con "Abierto a conocer"). **Sin búsqueda por nombre de usuario** en v1. Si el interés no es mutuo, caduca en silencio.
 
 ### F8 · Redes
@@ -100,7 +99,7 @@
 2. Como contacto, puedo **sintonizar a distancia**. ✅
 3. **Contactar:** un botón abre el canal externo que me deja ver (WhatsApp, Instagram…); no hay chat. ✅
 - **Mis contactos** ✅ (2026-12-11): lista con **dos secciones**: contactos **con mood activo** (con lo que me dejan ver) y **el resto**.
-- **Alerta de mood por contacto** ✅ (2026-12-11): en Mis contactos puedo activar, para cada contacto, una alerta con dos opciones: **todo** (cualquier actividad de su mood) o **solo al crear un mood nuevo**. Sirve para estar atento cuando alguien de mi gente tiene actividad. 🟡 Solo avisa de lo que ese contacto me deja ver (nada si su mood es "Solo para mí") y el contacto no sabe que tengo la alerta activada.
+- **Alerta de mood por contacto** ✅ (2026-12-11): en Mis contactos puedo activar, para cada contacto, una alerta con dos opciones: **todo** (cualquier actividad de su mood) o **solo al crear un mood nuevo**. Sirve para estar atento cuando alguien de mi gente tiene actividad. ✅ Solo avisa de lo que ese contacto me deja ver (nada si su mood es "Solo para mí") y el contacto no sabe que tengo la alerta activada.
 
 ### F10 · La calle (secundario)
 - **Compañía:** cuántas personas cerca sienten algo parecido (por vibra principal). "Solo para mí" no cuenta. ✅
@@ -111,7 +110,7 @@
 ### F11 · Cerrar el mood
 - **A mano:** cerrar → elegir **guardar como recuerdo** o **eliminar**. ✅
 - **A las 24 h:** pasa a recuerdo **automáticamente**. ✅
-- 🟡 Cerca del final, un aviso discreto de que el mood está a punto de terminar.
+- ✅ Cerca del final, un aviso discreto de que el mood está a punto de terminar.
 - Tras cerrar, la llegada vuelve al estado "sin mood" (F1). 🟡
 
 ### F12 · Recuerdos
@@ -152,4 +151,6 @@
 8. ~~¿Dónde veo los moods de mis contactos?~~ ✅ En Mis contactos (con mood activo / resto), con alerta de mood opcional por contacto (todo o solo mood nuevo).
 9. ~~¿Cómo llego a lo social?~~ ✅ Iconos flotantes arriba, integrados en el mood; sin pestañas.
 10. ~~¿"Solo vibra" incluye el color?~~ ✅ Sí: la vibra se ve con el color elegido por el usuario.
-11. Supuestos 🟡: mood nuevo en "Solo para mí", un mood activo a la vez, elementos borrables, moderación, vista previa por nivel, aviso de fin, eliminar contacto.
+11. ~~Supuestos~~ ✅ Confirmados (2026-12-11): un mood activo a la vez, elementos borrables, vista previa por nivel, aviso de fin, eliminar y bloquear contactos, alertas privadas, cambio de vibra en el historial, botón "Quién lo ve". Moderación: no en v1. Sin insignia de contactos.
+
+**Quedan como supuestos menores 🟡:** acceso a recuerdos desde la llegada sin mood; añadir un primer elemento al crear; tras cerrar, la llegada vuelve a "sin mood"; F20 y F30 sin más cambios.
