@@ -20,7 +20,7 @@
 | **Salir con el mood** | Decidir que otras personas lo vean (público y/o redes). ✅ |
 | **Nivel de visibilidad** | Cuánto ve alguien: **Completo** (todo el recorrido), **Actual** (vibra + color + banda sonora + lo último publicado), **Solo vibra**, **Solo para mí** (nada). ✅ |
 | **Público** | La red por defecto: la gente cercana (500 m, la calle). En el mood eliges **Solo vibra** (por defecto) o **Actual**; nunca Completo. ✅ |
-| **Banda sonora** | La última música publicada (canción o lista de Spotify; si es una lista, la lista); ocupa su propio sitio en el mood. ✅ |
+| **Banda sonora** | La última música publicada (canción o lista de Spotify; si es una lista, la lista); ocupa su propio sitio en el mood. Se muestra una sola cosa: el título de la canción o el nombre de la lista, nunca ambos. ✅ |
 | **Mis contactos** | Personas de Mood con las que tienes relación (petición aceptada o invitación por enlace). Ser contacto desbloquea la distancia: ver el mood y **sintonizar** a cualquier distancia. ✅ |
 | **Redes** | Grupos privados en los que organizas a tus contactos; las creas y nombras tú. Cada red tiene **permisos**: nivel de visibilidad (Actual o Completo) y qué canales ve. ✅ |
 | **Mis canales** | Tus vías externas (WhatsApp, Instagram, Telegram, otro) para que te contacten fuera de Mood. ✅ |
