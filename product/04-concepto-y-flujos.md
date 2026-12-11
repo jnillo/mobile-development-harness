@@ -46,7 +46,7 @@
 ### F1 · Abrir la app (pantalla de llegada)
 - **Sin mood activo:** la llegada invita a **crear tu mood de hoy**. 🟡 También da acceso a los recuerdos.
 - **Con mood activo:** la llegada es **tu mood**: vibra, color, el recorrido de elementos, con quién lo compartes y, discreto, el **tiempo que le queda** (solo lo ve el dueño). ✅ Desde aquí: añadir un elemento, editar, salir o cambiar quién lo ve, cerrar.
-- **Lo social** (calle, contactos) se alcanza desde aquí pero no es protagonista. ✅ ❓ Cómo se llega: pestañas, un acceso secundario…
+- **Navegación integrada en el mood, sin pestañas** ✅ (2026-12-11, opción B de las maquetas): la pantalla entera toma el color del mood y arriba flotan iconos: **perfil y ajustes** a un lado; **Cerca**, **Mis contactos** y **Recuerdos** al otro. Abajo, un botón flotante **Añadir**. La llegada es siempre el mood; todo lo demás se abre desde él. 🟡 Insignia con el número de contactos con mood activo sobre su icono; el resumen de visibilidad es un botón que abre "Quién lo ve".
 - **Crear el mood = empezar la sesión.** En la llegada solo hay dos caminos: crear (sin mood activo) o continuar (con mood activo). ✅
 
 ### F2 · Crear el mood
@@ -150,6 +150,6 @@
 6. ~~¿Dónde se pide contacto?~~ ✅ Invitación por enlace o interés mutuo en el mapa; sin búsqueda por nombre.
 7. ~~¿Redes predefinidas?~~ ✅ No: todas las crea el usuario.
 8. ~~¿Dónde veo los moods de mis contactos?~~ ✅ En Mis contactos (con mood activo / resto), con alerta de mood opcional por contacto (todo o solo mood nuevo).
-9. ¿Cómo llego a lo social desde la llegada?
+9. ~~¿Cómo llego a lo social?~~ ✅ Iconos flotantes arriba, integrados en el mood; sin pestañas.
 10. ¿"Solo vibra" incluye el color?
 11. Supuestos 🟡: mood nuevo en "Solo para mí", un mood activo a la vez, elementos borrables, moderación, vista previa por nivel, aviso de fin, eliminar contacto.
