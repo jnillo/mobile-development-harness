@@ -87,7 +87,7 @@
 - **Desde una coincidencia** → opción "agregarnos como contactos". ✅
 - Estar en contacto **desbloquea la distancia**: un contacto fuera de mis redes ve lo mismo que el público (Solo vibra o Actual), esté cerca o lejos. Todo contacto puede además **sintonizar a distancia**. Las redes dan más nivel (Completo) y acceso a mis canales. ✅ (2026-12-11)
 - 🟡 Se puede **eliminar** un contacto (y bloquear, como hoy).
-- ❓ ¿Dónde se puede pedir contacto: solo a quien veo en la calle, o también buscando por nombre?
+- **Vías para crear contacto** ✅ (2026-12-11): **invitación por enlace**, **petición a alguien cercano en el mapa** y el cierre de una **coincidencia**. **Sin búsqueda por nombre de usuario** en v1. ❓ ¿Pedir contacto en el mapa exige que la otra persona esté "Abierta a conocer"?
 
 ### F8 · Redes
 - **Crear una red** (nombre libre: amigos, familia, apoyo…) y **añadir contactos**; una persona puede estar en varias. ✅
@@ -146,7 +146,7 @@
 3. ~~¿Límite de elementos y de longitud?~~ ✅ Sin límite de elementos; los textos sí tienen límite (palabra 30, frase 60, reflexión 500 ✅).
 4. ~~¿Quién fija el nivel?~~ ✅ La red (Actual o Completo); el mood solo elige la visibilidad.
 5. ~~¿Qué pasa con "Abierto a conocer"?~~ ✅ Sigue como opción del mood al salir en público (por ahora).
-6. ¿Dónde se pide contacto (calle, búsqueda por nombre)?
+6. ~~¿Dónde se pide contacto?~~ ✅ Invitación por enlace o cercanía en el mapa (y coincidencia); sin búsqueda por nombre.
 7. ¿Redes predefinidas o todas creadas por el usuario?
 8. ¿Dónde veo los moods de mis contactos?
 9. ¿Cómo llego a lo social desde la llegada?
