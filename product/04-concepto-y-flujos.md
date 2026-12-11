@@ -62,7 +62,7 @@
    - **Multimedia:** música, vídeo y color tienen cada uno su propio flujo adaptado, distinto del de escribir. ✅
      - **Música:** pegar enlace de Spotify (canción o lista) → vista previa (portada, título, artista o nombre de la lista) → poner como banda sonora. 🟡 Fragmento reproducible si Spotify lo permite.
      - **Vídeo:** pegar enlace → vista previa embebida → publicar. Sin texto que lo acompañe en v1. ✅
-     - **Color:** elegir color → **cambia el color del mood** y queda en el historial. ✅
+     - **Color:** elegir color → **cambia el color del mood** y queda en el historial. ✅ Selector mixto: tonos derivados de la vibra, últimos colores usados y **"Personalizado" con selector libre** (tono, saturación, luminosidad); se puede volver al color de la vibra. Sin restricciones de color en v1; texto e iconos se ajustan solos (claro/oscuro) para mantener el contraste. ✅ (2026-12-11)
 2. Completarlo (pegar enlace, escribir…) y **publicarlo en tu mood**.
 3. El elemento se suma al recorrido con su **hora**; el mood **evoluciona** con todo lo añadido. ✅
 4. Si es música, pasa a ser la **banda sonora** del mood; la anterior queda en el historial. ✅
