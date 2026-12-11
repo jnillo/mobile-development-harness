@@ -85,7 +85,7 @@
 - **Pedir contacto** a alguien que veo en Mood → la otra persona **acepta o ignora**. ✅ 🟡 Sin aviso de rechazo (coherente con D-040).
 - **Invitar por enlace** → quien lo abre y acepta queda en contacto. ✅
 - **Desde una coincidencia** → opción "agregarnos como contactos". ✅
-- Estar en contacto **no da más visibilidad** por sí solo: un contacto fuera de mis redes ve lo mismo que el público. ✅
+- Estar en contacto **desbloquea la distancia**: un contacto fuera de mis redes ve lo mismo que el público (Solo vibra o Actual), esté cerca o lejos. Las redes dan más nivel (Completo) y más permisos (sintonizar a distancia, canales). ✅ (2026-12-11)
 - 🟡 Se puede **eliminar** un contacto (y bloquear, como hoy).
 - ❓ ¿Dónde se puede pedir contacto: solo a quien veo en la calle, o también buscando por nombre?
 
@@ -125,7 +125,7 @@
 |---|---|
 | Yo | Todo |
 | Contacto en una o varias de mis redes | El **nivel más alto** de esas redes (público incluido) |
-| Contacto fuera de mis redes | ❓ Lo mismo que el público (si está cerca); ¿y si está lejos? |
+| Contacto fuera de mis redes (cerca o lejos) | El nivel del público elegido en el mood (Solo vibra o Actual), **sin límite de distancia**: ser contacto desbloquea la distancia |
 | Desconocido cercano (< 500 m), en el mapa | El nivel del público elegido en el mood: Solo vibra (por defecto) o Actual |
 | Desconocido lejano | Nada |
 | Cualquiera, con mi mood en "Solo para mí" | Nada (y no cuento en la compañía) |
