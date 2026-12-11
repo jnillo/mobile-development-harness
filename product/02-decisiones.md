@@ -258,19 +258,19 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Redes privadas:** nadie sabe en qué redes de otro usuario está.
 - **Sintonizar a distancia (ajustado 2026-12-11):** todo contacto puede sintonizar a más de 500 m; no es un permiso de red. Es otra ventaja de ser contacto. Motivo: conocer el mood de tus contactos ayuda a mantener una red humana en persona (p. ej. ver que una amiga está triste y contactar para darle apoyo).
 - **Contactar a un contacto:** sin chat (D-040); se contacta fuera de la app, con un atajo que abre el canal externo (WhatsApp, Instagram…) que esa persona comparte con sus contactos. Descartados por ahora: gesto de apoyo dentro de la app y chat propio.
-- **Interés en doble ciego y coincidencia solo entre no contactos:** son una forma más de crear contacto entre desconocidos. Una coincidencia puede terminar también en **agregarse como contactos en Mood**, además de quedar o revelarse un canal externo.
+- **Interés en doble ciego solo entre no contactos (ajustado 2026-12-11):** ambos con "Abierto a conocer" y cercanos; **si es mutuo, se produce el contacto directamente**. Se elimina la coincidencia como paso intermedio (elección quedar / revelar canal, 48 h, límite de 3); para quedar se usan Mis canales según los permisos de red. F35 debe rehacerse.
 - **Permisos de cada red:** nivel de visibilidad del mood (actual o completo) y qué canales externos (WhatsApp, Instagram…) ve para contactarme.
 - **Nombre:** los grupos se llaman **redes** (de amigos, de vínculos, de familia, de apoyo…).
 - **Nivel actual:** muestra la vibra, el color, la **banda sonora** y lo último publicado (2026-12-10).
 - **Banda sonora (2026-12-10):** la última música publicada (canción o lista) queda como banda sonora del mood; si es una lista, la lista es la banda sonora. La vista actual muestra la banda sonora y el último elemento que no sea música (si no hay, solo la banda sonora); el historial, con las publicaciones de música, solo en la vista completa.
-- **Vías de contacto (2026-12-11):** invitación por enlace, interés en doble ciego con alguien cercano en el mapa (ambos con "Abierto a conocer"; si es mutuo, se produce el contacto); sin búsqueda por nombre de usuario.
+- **Vías de contacto (2026-12-11):** invitación por enlace o interés mutuo en doble ciego con alguien cercano en el mapa (ambos con "Abierto a conocer"); sin búsqueda por nombre de usuario.
 - **"Abierto a conocer" (2026-12-11, por ahora):** sigue siendo una opción del mood al salir en público; solo así se puede enviar y recibir interés en doble ciego (entre no contactos cercanos). Descartadas por ahora: quitarlo (estar visible = disponible) y moverlo a Ajustes.
 - **Nivel por red, visibilidad por mood (2026-12-10):** en el mood solo se elige la visibilidad (qué redes lo ven); el nivel (actual o completo) lo decide cada red en sus permisos.
 - **Límites (2026-12-10):** sin límite de elementos por mood; los textos (palabra, frase, reflexión) sí tienen límite de tamaño (palabra ≤ 30, frase ≤ 60 y reflexión ≤ 500 caracteres, 2026-12-11).
 - **Crear en < 10 s (2026-12-10):** desde la pantalla inicial hasta tener el mood creado (vibra + Crear mood); añadir elementos o salir no cuenta.
 - **Tiempo restante solo para el dueño (2026-12-10):** discreto y nunca visible para los demás.
 - **Sin reaccionar ni responder (2026-12-10):** el espectador no tiene esas acciones; se corrigen en las creatividades. **Nivel invisible:** se llama **"Solo para mí"** (no estoy sociable, este mood es solo para mí).
-- **Fin del mood y lo social:** las sintonías terminan, los intereses aún no mutuos se retiran en silencio y las coincidencias ya creadas siguen vivas (cambia F35 RF-10).
+- **Fin del mood y lo social:** las sintonías terminan y los intereses aún no mutuos se retiran en silencio; los contactos no dependen del mood.
 - **Crear y salir:** primero se crea el mood y después se decide salir con él; la visibilidad se puede editar en cualquier momento.
 - **Tiempo restante:** visible pero discreto.
 - **Estadística del mood al terminar:** a v2.

@@ -25,7 +25,7 @@
 | **Redes** | Grupos privados en los que organizas a tus contactos (amigos, familia, apoyo…). Cada red tiene **permisos**: nivel de visibilidad (Actual o Completo) y qué canales ve. ✅ |
 | **Mis canales** | Tus vías externas (WhatsApp, Instagram, Telegram, otro) para que te contacten fuera de Mood. ✅ |
 | **Recuerdo** | Un mood terminado: privado, con la hora y el contenido (nunca el lugar), sin caducidad, borrable. ✅ |
-| **Compañía, sintonizar, interés, coincidencia** | Lo social de la calle (escalera de D-040), ahora secundario. ✅ |
+| **Compañía, sintonizar, interés** | Lo social de la calle, ahora secundario. El interés mutuo crea un contacto (ya no hay coincidencia). ✅ |
 
 ## 3. Ciclo de vida del mood
 ```
@@ -37,7 +37,7 @@
 ```
 - ✅ Un mood nuevo **empieza como "Solo para mí"** (confirmado en las creatividades: "Empieza en Solo para mí").
 - 🟡 Solo hay **un mood activo** a la vez; para crear otro hay que cerrar el actual.
-- ✅ Al terminar (cierre o 24 h): las sintonías terminan, los intereses no mutuos se retiran en silencio y las coincidencias siguen.
+- ✅ Al terminar (cierre o 24 h): las sintonías terminan y los intereses no mutuos se retiran en silencio. Los contactos no dependen del mood.
 
 ---
 
@@ -46,7 +46,7 @@
 ### F1 · Abrir la app (pantalla de llegada)
 - **Sin mood activo:** la llegada invita a **crear tu mood de hoy**. 🟡 También da acceso a los recuerdos.
 - **Con mood activo:** la llegada es **tu mood**: vibra, color, el recorrido de elementos, con quién lo compartes y, discreto, el **tiempo que le queda** (solo lo ve el dueño). ✅ Desde aquí: añadir un elemento, editar, salir o cambiar quién lo ve, cerrar.
-- **Lo social** (calle, contactos, coincidencias) se alcanza desde aquí pero no es protagonista. ✅ ❓ Cómo se llega: pestañas, un acceso secundario…
+- **Lo social** (calle, contactos) se alcanza desde aquí pero no es protagonista. ✅ ❓ Cómo se llega: pestañas, un acceso secundario…
 - **Crear el mood = empezar la sesión.** En la llegada solo hay dos caminos: crear (sin mood activo) o continuar (con mood activo). ✅
 
 ### F2 · Crear el mood
@@ -76,7 +76,7 @@
 3. **Redes:** elegir qué redes lo ven; ninguna lo ve por defecto. ✅
 4. Confirmar. Cada persona ve el **nivel más alto** de las redes en que está (público incluido). ✅
 - **El nivel lo fija la red; el mood solo decide la visibilidad.** ✅ (2026-12-10) En cada mood eliges **quién lo ve** (qué redes); cada red decide en sus permisos si ve **Actual** o **Completo**. El mood no cambia el nivel de una red.
-- **"Abierto a conocer" sigue siendo una opción del mood** ✅ (2026-12-11, "por ahora"): al salir en público eliges también si hoy estás abierto a conocer gente; solo así apareces como posible coincidencia (interés en doble ciego entre no contactos cercanos). No disponible en "Solo para mí".
+- **"Abierto a conocer" sigue siendo una opción del mood** ✅ (2026-12-11, "por ahora"): al salir en público eliges también si hoy estás abierto a conocer gente; solo así puedes enviar y recibir interés en doble ciego (entre no contactos cercanos). No disponible en "Solo para mí".
 
 ### F6 · Ver cómo me ven
 - 🟡 Antes o después de salir, puedo **previsualizar** mi mood tal como lo ve cada nivel (público, cada red).
@@ -84,10 +84,10 @@
 ### F7 · Mis contactos
 - **Pedir contacto** a alguien que veo en Mood → la otra persona **acepta o ignora**. ✅ 🟡 Sin aviso de rechazo (coherente con D-040).
 - **Invitar por enlace** → quien lo abre y acepta queda en contacto. ✅
-- **Desde una coincidencia** → opción "agregarnos como contactos". ✅
+- **Por interés mutuo en el mapa** → os hacéis contactos directamente (ver F10). ✅
 - Estar en contacto **desbloquea la distancia**: un contacto fuera de mis redes ve lo mismo que el público (Solo vibra o Actual), esté cerca o lejos. Todo contacto puede además **sintonizar a distancia**. Las redes dan más nivel (Completo) y acceso a mis canales. ✅ (2026-12-11)
 - 🟡 Se puede **eliminar** un contacto (y bloquear, como hoy).
-- **Vías para crear contacto** ✅ (2026-12-11): **invitación por enlace**, **petición a alguien cercano en el mapa** y el cierre de una **coincidencia**. **Sin búsqueda por nombre de usuario** en v1. La **petición en el mapa es el interés en doble ciego** ✅ (2026-12-11): ambas personas deben tener activado **"Abierto a conocer"**; cada una expresa su interés por el mood de la otra sin que esta lo sepa, y **si es mutuo se produce el contacto**. Si no, caduca en silencio. ❓ ¿El contacto nace directamente o sigue pasando por la coincidencia (elegir quedar, revelar canal o agregarse)?
+- **Vías para crear contacto** ✅ (2026-12-11): **invitación por enlace** o **interés mutuo en doble ciego** con alguien cercano en el mapa (ambos con "Abierto a conocer"). **Sin búsqueda por nombre de usuario** en v1. Si el interés no es mutuo, caduca en silencio.
 
 ### F8 · Redes
 - **Crear una red** (nombre libre: amigos, familia, apoyo…) y **añadir contactos**; una persona puede estar en varias. ✅
@@ -104,8 +104,8 @@
 ### F10 · La calle (secundario)
 - **Compañía:** cuántas personas cerca sienten algo parecido (por vibra principal). "Solo para mí" no cuenta. ✅
 - **Sintonizar** a alguien cercano. ✅
-- **Interés en doble ciego → coincidencia**, solo entre **no contactos**. La coincidencia termina en quedar, revelar un canal o **agregarse como contactos**. ✅
-- 🟡 Sin cambios respecto a F20, F30 y F35 salvo lo anterior.
+- **Interés en doble ciego**, solo entre **no contactos** cercanos con "Abierto a conocer": si es mutuo, **os hacéis contactos directamente** (ya no hay coincidencia, elección de quedar/canal ni límite de 3). ✅ (2026-12-11)
+- 🟡 Sin cambios respecto a F20 y F30 salvo lo anterior. F35 se rehace.
 
 ### F11 · Cerrar el mood
 - **A mano:** cerrar → elegir **guardar como recuerdo** o **eliminar**. ✅
@@ -146,7 +146,7 @@
 3. ~~¿Límite de elementos y de longitud?~~ ✅ Sin límite de elementos; los textos sí tienen límite (palabra 30, frase 60, reflexión 500 ✅).
 4. ~~¿Quién fija el nivel?~~ ✅ La red (Actual o Completo); el mood solo elige la visibilidad.
 5. ~~¿Qué pasa con "Abierto a conocer"?~~ ✅ Sigue como opción del mood al salir en público (por ahora).
-6. ~~¿Dónde se pide contacto?~~ ✅ Invitación por enlace o cercanía en el mapa (y coincidencia); sin búsqueda por nombre.
+6. ~~¿Dónde se pide contacto?~~ ✅ Invitación por enlace o interés mutuo en el mapa; sin búsqueda por nombre.
 7. ¿Redes predefinidas o todas creadas por el usuario?
 8. ¿Dónde veo los moods de mis contactos?
 9. ¿Cómo llego a lo social desde la llegada?
