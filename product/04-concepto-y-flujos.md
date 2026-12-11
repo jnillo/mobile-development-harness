@@ -22,7 +22,7 @@
 | **Público** | La red por defecto: la gente cercana (500 m, la calle). En el mood eliges **Solo vibra** (por defecto) o **Actual**; nunca Completo. ✅ |
 | **Banda sonora** | La última música publicada (canción o lista de Spotify; si es una lista, la lista); ocupa su propio sitio en el mood. ✅ |
 | **Mis contactos** | Personas de Mood con las que tienes relación (petición aceptada o invitación por enlace). Ser contacto desbloquea la distancia: ver el mood y **sintonizar** a cualquier distancia. ✅ |
-| **Redes** | Grupos privados en los que organizas a tus contactos (amigos, familia, apoyo…). Cada red tiene **permisos**: nivel de visibilidad (Actual o Completo) y qué canales ve. ✅ |
+| **Redes** | Grupos privados en los que organizas a tus contactos; las creas y nombras tú. Cada red tiene **permisos**: nivel de visibilidad (Actual o Completo) y qué canales ve. ✅ |
 | **Mis canales** | Tus vías externas (WhatsApp, Instagram, Telegram, otro) para que te contacten fuera de Mood. ✅ |
 | **Recuerdo** | Un mood terminado: privado, con la hora y el contenido (nunca el lugar), sin caducidad, borrable. ✅ |
 | **Compañía, sintonizar, interés** | Lo social de la calle, ahora secundario. El interés mutuo crea un contacto (ya no hay coincidencia). ✅ |
@@ -90,7 +90,7 @@
 - **Vías para crear contacto** ✅ (2026-12-11): **invitación por enlace** o **interés mutuo en doble ciego** con alguien cercano en el mapa (ambos con "Abierto a conocer"). **Sin búsqueda por nombre de usuario** en v1. Si el interés no es mutuo, caduca en silencio.
 
 ### F8 · Redes
-- **Crear una red** (nombre libre: amigos, familia, apoyo…) y **añadir contactos**; una persona puede estar en varias. ✅
+- **Crear una red** (nombre libre, lo elige el usuario) y **añadir contactos**; una persona puede estar en varias. ✅
 - **Permisos de la red:** nivel de visibilidad (**Actual** o **Completo**) y **qué canales míos** ve. ✅ (Sintonizar a distancia ya no es permiso de red: lo tiene todo contacto.)
 - **Privadas:** nadie sabe en qué redes tuyas está. ✅
 - **Sin redes predefinidas ni sugeridas** ✅ (2026-12-11): todas las crea el usuario. No suponemos qué tipo de redes quiere (sugerir "Familia" o "Amigos" puede no encajar con cómo usa la app).
