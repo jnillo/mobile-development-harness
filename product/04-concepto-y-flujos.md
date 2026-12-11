@@ -99,7 +99,8 @@
 1. Veo el mood de un contacto con el nivel que **él** me da. ✅
 2. Como contacto, puedo **sintonizar a distancia**. ✅
 3. **Contactar:** un botón abre el canal externo que me deja ver (WhatsApp, Instagram…); no hay chat. ✅
-- ❓ ¿Dónde veo los moods de mis contactos: una lista "Mis contactos" con su mood de hoy, avisos…?
+- **Mis contactos** ✅ (2026-12-11): lista con **dos secciones**: contactos **con mood activo** (con lo que me dejan ver) y **el resto**.
+- **Alerta de mood por contacto** ✅ (2026-12-11): en Mis contactos puedo activar, para cada contacto, una alerta con dos opciones: **todo** (cualquier actividad de su mood) o **solo al crear un mood nuevo**. Sirve para estar atento cuando alguien de mi gente tiene actividad. 🟡 Solo avisa de lo que ese contacto me deja ver (nada si su mood es "Solo para mí") y el contacto no sabe que tengo la alerta activada.
 
 ### F10 · La calle (secundario)
 - **Compañía:** cuántas personas cerca sienten algo parecido (por vibra principal). "Solo para mí" no cuenta. ✅
@@ -148,7 +149,7 @@
 5. ~~¿Qué pasa con "Abierto a conocer"?~~ ✅ Sigue como opción del mood al salir en público (por ahora).
 6. ~~¿Dónde se pide contacto?~~ ✅ Invitación por enlace o interés mutuo en el mapa; sin búsqueda por nombre.
 7. ~~¿Redes predefinidas?~~ ✅ No: todas las crea el usuario.
-8. ¿Dónde veo los moods de mis contactos?
+8. ~~¿Dónde veo los moods de mis contactos?~~ ✅ En Mis contactos (con mood activo / resto), con alerta de mood opcional por contacto (todo o solo mood nuevo).
 9. ¿Cómo llego a lo social desde la llegada?
 10. ¿"Solo vibra" incluye el color?
 11. Supuestos 🟡: mood nuevo en "Solo para mí", un mood activo a la vez, elementos borrables, moderación, vista previa por nivel, aviso de fin, eliminar contacto.
