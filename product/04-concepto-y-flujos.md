@@ -120,6 +120,10 @@
 
 ---
 
+
+### Foto de perfil ✅ (2026-12-11)
+- Hay foto de perfil. En los ajustes del perfil se elige si la ven quienes no son contactos; **por defecto, no**. Sin permiso se muestra el icono de la vibra o las iniciales. Los contactos siempre la ven.
+- ❓ Pendiente: si una persona cercana que no es contacto ve el nombre de usuario.
 ## 5. Qué ve cada persona
 | Quién me mira | Qué ve |
 |---|---|
