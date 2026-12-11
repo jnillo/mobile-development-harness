@@ -135,7 +135,7 @@
 |---|---|---|---|---|---|
 | Completo | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Actual | ✓ | ✓ | ✓ | ✓ | — |
-| Solo vibra | ✓ | 🟡 ¿? | — | — | — |
+| Solo vibra | ✓ | ✓ | — | — | — |
 | Solo para mí | — | — | — | — | — |
 
 - **Vista actual:** banda sonora + el último elemento que no sea música; si no hay ninguno, solo la banda sonora. El **historial** (con las publicaciones de música) solo está en la vista completa. ✅
@@ -151,5 +151,5 @@
 7. ~~¿Redes predefinidas?~~ ✅ No: todas las crea el usuario.
 8. ~~¿Dónde veo los moods de mis contactos?~~ ✅ En Mis contactos (con mood activo / resto), con alerta de mood opcional por contacto (todo o solo mood nuevo).
 9. ~~¿Cómo llego a lo social?~~ ✅ Iconos flotantes arriba, integrados en el mood; sin pestañas.
-10. ¿"Solo vibra" incluye el color?
+10. ~~¿"Solo vibra" incluye el color?~~ ✅ Sí: la vibra se ve con el color elegido por el usuario.
 11. Supuestos 🟡: mood nuevo en "Solo para mí", un mood activo a la vez, elementos borrables, moderación, vista previa por nivel, aviso de fin, eliminar contacto.

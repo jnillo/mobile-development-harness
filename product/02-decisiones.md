@@ -261,6 +261,7 @@ Formato: ID · fecha · decisión · motivo · alternativas descartadas · docum
 - **Interés en doble ciego solo entre no contactos (ajustado 2026-12-11):** ambos con "Abierto a conocer" y cercanos; **si es mutuo, se produce el contacto directamente**. Se elimina la coincidencia como paso intermedio (elección quedar / revelar canal, 48 h, límite de 3); para quedar se usan Mis canales según los permisos de red. F35 debe rehacerse.
 - **Permisos de cada red:** nivel de visibilidad del mood (actual o completo) y qué canales externos (WhatsApp, Instagram…) ve para contactarme.
 - **Nombre:** los grupos se llaman **redes**.
+- **"Solo vibra" incluye el color (2026-12-11):** quien te ve con ese nivel ve la vibra con el color que has elegido.
 - **Navegación (2026-12-11):** sin barra de pestañas. La pantalla de llegada es siempre el mood, a pantalla completa con su color, y desde ella se abre todo: iconos flotantes arriba (perfil y ajustes; Cerca, Mis contactos, Recuerdos) y un botón flotante Añadir. Descartada: barra de pestañas (opción A).
 - **Mis contactos (2026-12-11):** lista con dos secciones (con mood activo y el resto). Por contacto se puede activar una **alerta de mood**: todo o solo al crear un mood nuevo.
 - **Sin redes predefinidas ni sugeridas (2026-12-11):** todas las crea el usuario; no se supone qué tipo de redes quiere.
