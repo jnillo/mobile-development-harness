@@ -76,7 +76,7 @@
 3. **Redes:** elegir qué redes lo ven; ninguna lo ve por defecto. ✅
 4. Confirmar. Cada persona ve el **nivel más alto** de las redes en que está (público incluido). ✅
 - **El nivel lo fija la red; el mood solo decide la visibilidad.** ✅ (2026-12-10) En cada mood eliges **quién lo ve** (qué redes); cada red decide en sus permisos si ve **Actual** o **Completo**. El mood no cambia el nivel de una red.
-- ❓ **"Abierto a conocer"** (apertura de D-040) no se ha revisado: ¿sigue siendo una opción del mood al salir a la calle?
+- **"Abierto a conocer" sigue siendo una opción del mood** ✅ (2026-12-11, "por ahora"): al salir en público eliges también si hoy estás abierto a conocer gente; solo así apareces como posible coincidencia (interés en doble ciego entre no contactos cercanos). No disponible en "Solo para mí".
 
 ### F6 · Ver cómo me ven
 - 🟡 Antes o después de salir, puedo **previsualizar** mi mood tal como lo ve cada nivel (público, cada red).
@@ -145,7 +145,7 @@
 2. ~~¿Mantenemos la meta de crear el mood en < 10 s?~~ ✅ Sí, desde la pantalla inicial hasta el mood creado.
 3. ~~¿Límite de elementos y de longitud?~~ ✅ Sin límite de elementos; los textos sí tienen límite (palabra 30, frase 60, reflexión 500 ✅).
 4. ~~¿Quién fija el nivel?~~ ✅ La red (Actual o Completo); el mood solo elige la visibilidad.
-5. ¿Qué pasa con "Abierto a conocer"?
+5. ~~¿Qué pasa con "Abierto a conocer"?~~ ✅ Sigue como opción del mood al salir en público (por ahora).
 6. ¿Dónde se pide contacto (calle, búsqueda por nombre)?
 7. ¿Redes predefinidas o todas creadas por el usuario?
 8. ¿Dónde veo los moods de mis contactos?
